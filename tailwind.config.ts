@@ -5,6 +5,7 @@ import type { Config } from "tailwindcss";
  * Night stadium (floodlit dark sections) + soft clay (bright, rounded, tactile sections), Ember orange throughout.
  */
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {

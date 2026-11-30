@@ -57,10 +57,10 @@ export function SetForm({ p, setNumber, initial, scrollIntoView, last, substitut
         e.preventDefault();
         submit();
       }}
-      className="scroll-mb-56 rounded-2xl bg-clay-lavender p-4"
+      className="scroll-mb-56 rounded-2xl bg-clay-lavender dark:bg-stadium-800 text-clay-ink dark:text-clay-canvas p-4"
     >
       <p className="font-bold">Set {setNumber} of {p.sets}</p>
-      {last && !substituted && <p className="text-sm text-clay-muted">{lastTimeText(last)}</p>}
+      {last && !substituted && <p className="text-sm text-clay-muted dark:text-stadium-300">{lastTimeText(last)}</p>}
       <div className="mt-3 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
         {fields.includes("reps") && <NumberField label="Reps" value={reps} onChange={setReps} />}
         {fields.includes("load") && <NumberField label="Load" unit="kg" value={load} onChange={setLoad} step={loadStep(load)} decimal />}

@@ -126,7 +126,12 @@ export function WorkoutCard({ t }: { t: TodayData }) {
   const resume = p.logStatus === "draft";
   return (
     <Card labelledBy="hero-title" tone="ember">
-      <p className="text-sm font-semibold text-ember-800">Today’s workout, week {p.weekNumber}</p>
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold text-ember-800">Today’s workout, week {p.weekNumber}</p>
+        <Link to="/m/workouts" className="text-xs font-bold text-ember-800 underline underline-offset-4">
+          Workout Studio
+        </Link>
+      </div>
       <h2 id="hero-title" className="mt-1 text-2xl font-bold tracking-tight">{p.title}</h2>
       <p className="mt-1 text-clay-muted">
         {p.exerciseCount} exercises, about {p.minutes} min
@@ -142,9 +147,14 @@ export function WorkoutCard({ t }: { t: TodayData }) {
           New plan from {coach(p.authorName)}, {formatDayMonth(p.startedOn)}
         </p>
       )}
-      <Button3DLink to={`/m/workout/${p.date}`} size="lg" haptic className="mt-5 w-full">
-        {resume ? "Continue workout" : "Start workout"}
-      </Button3DLink>
+      <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
+        <Button3DLink to={`/m/workout/${p.date}`} size="lg" haptic className="flex-1">
+          {resume ? "Continue workout" : "Start workout"}
+        </Button3DLink>
+        <Button3DLink to={`/m/workout/${p.date}/overview`} variant="white" size="lg" className="sm:w-auto">
+          3D Overview
+        </Button3DLink>
+      </div>
       {resume && <p className="mt-3 text-center text-sm text-clay-muted">Your sets are saved. Carry on where you stopped.</p>}
     </Card>
   );

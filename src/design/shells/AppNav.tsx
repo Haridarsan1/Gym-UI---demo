@@ -40,9 +40,14 @@ export const NAV_PAD = "sm:pl-[5.5rem] lg:pl-64";
  */
 export function NavRail({ brand, raised, groups, footer, className }: { brand?: ReactNode; raised?: RaisedNav; groups: NavGroup[]; footer?: ReactNode; className?: string }) {
   const item = ({ isActive }: { isActive: boolean }) =>
-    cn("flex min-h-[3.5rem] w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-center text-[0.7rem] font-semibold leading-tight transition-colors", isActive ? "bg-white text-ember-700 shadow-sm" : "text-clay-muted hover:bg-white/70 hover:text-clay-ink");
+    cn(
+      "flex min-h-[3.5rem] w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-center text-[0.7rem] font-semibold leading-tight transition-colors",
+      isActive
+        ? "bg-white dark:bg-stadium-800 text-ember-700 dark:text-ember-400 shadow-sm"
+        : "text-clay-muted dark:text-stadium-300 hover:bg-white/70 dark:hover:bg-stadium-800 hover:text-clay-ink dark:hover:text-clay-canvas"
+    );
   return (
-    <nav aria-label="Main" className={cn("print-hide fixed inset-y-0 left-0 z-40 hidden w-[5.5rem] flex-col items-center border-r border-clay-line bg-clay-peach/60 py-4 sm:flex lg:hidden", className)}>
+    <nav aria-label="Main" className={cn("print-hide fixed inset-y-0 left-0 z-40 hidden w-[5.5rem] flex-col items-center border-r border-clay-line dark:border-stadium-800 bg-clay-peach/60 dark:bg-stadium-900 py-4 sm:flex lg:hidden", className)}>
       {brand && <div className="mb-3">{brand}</div>}
       {raised && (
         <div className="mb-3 flex flex-col items-center gap-1">
@@ -73,9 +78,14 @@ export function NavRail({ brand, raised, groups, footer, className }: { brand?: 
  */
 export function NavSidebar({ brand, raised, groups, footer, className }: { brand: ReactNode; raised?: RaisedNav; groups: NavGroup[]; footer?: ReactNode; className?: string }) {
   const item = ({ isActive }: { isActive: boolean }) =>
-    cn("flex min-h-[2.75rem] items-center gap-3 rounded-xl px-3 text-[0.95rem] transition-colors", isActive ? "bg-ember-50 font-semibold text-ember-700" : "text-clay-muted hover:bg-white hover:text-clay-ink");
+    cn(
+      "flex min-h-[2.75rem] items-center gap-3 rounded-xl px-3 text-[0.95rem] transition-colors",
+      isActive
+        ? "bg-ember-50 dark:bg-stadium-800 font-semibold text-ember-700 dark:text-ember-400"
+        : "text-clay-muted dark:text-stadium-300 hover:bg-white dark:hover:bg-stadium-800 hover:text-clay-ink dark:hover:text-clay-canvas"
+    );
   return (
-    <aside className={cn("print-hide fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-clay-line bg-clay-peach/60 lg:flex", className)}>
+    <aside className={cn("print-hide fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-clay-line dark:border-stadium-800 bg-clay-peach/60 dark:bg-stadium-900 lg:flex", className)}>
       <div className="px-5 pb-4 pt-6">{brand}</div>
       <nav aria-label="Main" className="flex flex-1 flex-col overflow-y-auto px-3 pb-4">
         {raised && (

@@ -64,6 +64,25 @@
     border-radius: 1rem;
     box-shadow: inset 0 2px 5px rgba(35, 28, 53, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
   }
+  .dark .clay {
+    background: #121a2e;
+    color: #fbf8f4;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 12px 24px -10px rgba(0, 0, 0, 0.45);
+  }
+  .dark .clay-flat {
+    background: #121a2e;
+    color: #fbf8f4;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 8px 18px -10px rgba(0, 0, 0, 0.35);
+  }
+  .dark .clay-well {
+    background: #1c2640;
+    color: #fbf8f4;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+  }
   /* White text on this gradient is 4.7:1 at its lightest point and higher below (a test checks it stays at 4.5:1 or more). */
   .clay-ember {
     background: linear-gradient(150deg, #d14000 0%, #c23c00 50%, #ae3600 100%);

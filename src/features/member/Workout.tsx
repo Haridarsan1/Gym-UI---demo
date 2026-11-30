@@ -9,6 +9,7 @@ import { EmptyState } from "@/design/States";
 import { isApiError } from "@/api";
 import { Session } from "@/features/member/workout/Session";
 import { formatWeekdayDate } from "@/lib/when";
+import { WorkoutThemeProvider } from "@/features/member/workout/WorkoutTheme";
 
 /** Workout session (W03, T05, W01). Opens today’s workout for logging, or says why it can’t be logged. */
 export default function Workout() {
@@ -25,9 +26,11 @@ export default function Workout() {
     );
   }
   return (
-    <QueryBoundary query={query} errorTitle="We couldn’t open your workout" skeleton={<WorkoutSkeleton />}>
-      {(w) => (w.blockedReason ? <Blocked w={w} /> : <><h1 className="sr-only">{w.title}</h1><Session view={w} /></>)}
-    </QueryBoundary>
+    <WorkoutThemeProvider>
+      <QueryBoundary query={query} errorTitle="We couldn’t open your workout" skeleton={<WorkoutSkeleton />}>
+        {(w) => (w.blockedReason ? <Blocked w={w} /> : <><h1 className="sr-only">{w.title}</h1><Session view={w} /></>)}
+      </QueryBoundary>
+    </WorkoutThemeProvider>
   );
 }
 

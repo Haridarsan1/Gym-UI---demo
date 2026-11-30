@@ -30,7 +30,8 @@ export function PlayShell({ area, todaysWorkout }: { area: "member" | "trainer";
   const { session } = useSession();
   const me = useMe();
   // Logging a workout takes the whole screen at every width: the navigation steps aside for the session’s own controls.
-  const immersive = area === "member" && /^\/m\/workout\/[^/]+\/?$/.test(useLocation().pathname);
+  const loc = useLocation().pathname;
+  const immersive = area === "member" && /^\/m\/workout(\/|$)/.test(loc) && !loc.includes("/complete");
   const tabs = tabsFor(area, can);
   const left = tabs.slice(0, 2);
   const right = tabs.slice(2);
@@ -64,7 +65,7 @@ export function PlayShell({ area, todaysWorkout }: { area: "member" | "trainer";
   );
 
   return (
-    <div className={cn("min-h-dvh bg-clay-canvas pb-[calc(9.5rem+env(safe-area-inset-bottom,0px))] text-clay-ink sm:pb-0", !immersive && NAV_PAD)}>
+    <div className={cn("min-h-dvh bg-clay-canvas dark:bg-stadium-950 pb-[calc(9.5rem+env(safe-area-inset-bottom,0px))] text-clay-ink dark:text-clay-canvas sm:pb-0", !immersive && NAV_PAD)}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
         Skip to content
       </a>
@@ -87,12 +88,14 @@ export function PlayShell({ area, todaysWorkout }: { area: "member" | "trainer";
           />
         </>
       )}
-      <header className="print-hide sticky top-0 z-30 border-b border-clay-line bg-clay-canvas/90 backdrop-blur sm:hidden">
-        <div className="mx-auto flex h-16 max-w-2xl items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top,0px)]">
-          {brand(false)}
-          <AvatarMenu />
-        </div>
-      </header>
+      {!immersive && (
+        <header className="print-hide sticky top-0 z-30 border-b border-clay-line bg-clay-canvas/90 backdrop-blur sm:hidden">
+          <div className="mx-auto flex h-16 max-w-2xl items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top,0px)]">
+            {brand(false)}
+            <AvatarMenu />
+          </div>
+        </header>
+      )}
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1200px] px-4 py-6 focus:outline-none sm:px-8 sm:py-8 lg:px-10">
         <GymBanners staff={area === "trainer"} />
         <Outlet />
