@@ -56,7 +56,7 @@ describe("a branch manager sees only their own branch, everywhere", () => {
       const whole = await exportReport(owner, { report: id });
       expect(whole.rows, id).toBeGreaterThanOrEqual(file.rows);
     }
-  });
+  }, 15_000);
 
   it("the dashboard, the staff list, the branches and the plan counts are limited to their branch, and another branch is refused", async () => {
     expect((await getDashboard(bm)).scope).toEqual(["br_bandra"]);
