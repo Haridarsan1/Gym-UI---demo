@@ -7,6 +7,8 @@
   "scripts": {
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
+    "db:migrate": "tsx src/db/migrate.cli.ts",
+    "db:generate": "drizzle-kit generate",
     "dev": "tsx watch src/main.ts",
     "start": "tsx src/main.ts",
     "typecheck": "tsc --noEmit -p .",
