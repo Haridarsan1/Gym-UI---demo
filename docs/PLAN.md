@@ -178,6 +178,8 @@ Optional expansion (POS, chat, wearables, nutrition) is out of scope until rollo
 | Confetti | `canvas-confetti` (lazy) | ~4 KB, loaded only when celebrating |
 | Drag to reorder | `@dnd-kit/core` and `@dnd-kit/sortable` (approved and confirmed for M2; exact pins, published at least two weeks before they are added) | Program builder only, in its own chunk. Move up and Move down buttons stay for keyboard users |
 | Demo database | Dexie (IndexedDB) with seed + reset | Survives refresh; reset button for demos |
+| Repositories (M6B) | `src/api/repo/`: interfaces scoped to one gym, Dexie as the first implementation | API code stops importing Dexie, so the same service code can later run on the server against Postgres. See [docs/BACKEND.md](BACKEND.md) |
+| Server (M6B, approved, not yet installed) | Fastify, Postgres with Drizzle, pg-boss; AWS (RDS and a container service); the web app stays on Vercel | Decided after M6. Added, pinned, when the server skeleton starts. See [docs/BACKEND.md](BACKEND.md) |
 | Offline | `vite-plugin-pwa`; offline workout drafts and queue | W03 drafts, gym basements have bad signal |
 | Tests | Vitest (domain rules), Playwright (acceptance flows) | A01–A05 automated |
 
@@ -407,8 +409,19 @@ Build notes: [docs/milestones/M6.md](milestones/M6.md)
 
 ### M6B · Real backend
 
-Not planned in detail yet. It starts after M6 is approved.
+The audit, decisions, schema and server layout are in [docs/BACKEND.md](BACKEND.md). Work is on branch `m6b-backend`; the demo keeps working at every step.
 
+- [x] Step 1: backend plan written (`docs/BACKEND.md`)
+- [ ] Step 2: crypto-random QR tokens (new and imported members)
+- [ ] Step 3: repository interfaces with Dexie as the first implementation, contract tests and a ratchet test
+- [ ] Step 4: identity (`context.ts`, `memberInvites.ts`) on repositories
+- [ ] Step 5: check-in and pass on repositories
+- [ ] Convert the rest of `src/api/` to repositories (members, memberships, billing, credits, bookings, training); the ratchet test lists what is left
+- [ ] Server skeleton: Fastify, Drizzle migrations for the BACKEND.md schema, row-level security, auth
+- [ ] First slice over HTTP (identity, members, check-in) behind a flag
+- [ ] Transaction-heavy modules with concurrency tests (billing, credits, bookings)
+- [ ] Reports and dashboard as SQL
+- [ ] Jobs (membership transitions, credit expiry, reminders, email outbox, support expiry), photo storage, gateway webhook
 - [ ] Backup-restore check (A05): a restore in a test environment
 - [ ] MFA for owners and platform admins (S04)
 - [ ] Switch from the demo API to HTTP (the same signatures in `src/api/`)
@@ -429,6 +442,16 @@ Not planned in detail yet. It starts after M6 is approved.
 | Member login | Both: phone number + OTP, and email + password |
 | Mascot | No mascot; use effects only (3D buttons, path, celebrations, streaks, haptics) |
 | Message channels | Email only |
+
+**Confirmed for the real backend (M6B)**
+
+| Decision | Choice |
+|---|---|
+| Naming | `tenantId` in TypeScript, `gym_id` in SQL; the repository layer maps between them |
+| Identity | One identity across gyms. The gym comes from the URL (`/g/:slug`, a subdomain later). A gym picker only when an identity belongs to more than one gym and there is no slug |
+| Server | Fastify, Postgres with Drizzle, pg-boss. AWS (RDS and a container service) for the server; the web app stays on Vercel |
+| Encryption and files | RDS encryption at rest for launch. Assessments: restricted row-level security and an audit event for every staff view; health text goes through `seal()` and `open()` so column encryption can be added later. Photos: a private S3 bucket with signed URLs |
+| First migration | Includes classes, class series, waitlist entries, leads and lead events. Equipment and incidents are deferred to M7 |
 
 **Confirmed after M0**
 

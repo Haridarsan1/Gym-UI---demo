@@ -1,0 +1,217 @@
+# Ember backend plan (M6B)
+
+How Ember moves from demo mode (seeded IndexedDB behind `src/api/`) to a real multi-tenant Postgres backend, without breaking the demo on the way. The checklist is in [docs/PLAN.md](PLAN.md#m6b--real-backend); this file holds the reasoning, the schema and the order of work.
+
+Written after an audit of `docs/REQUIREMENTS.md` against the code at the end of M6. Counts below come from searching the source and are approximate.
+
+## 1. Decisions
+
+| Decision | Choice |
+|---|---|
+| Naming | `tenantId` stays in TypeScript. The SQL column is `gym_id`. The repository layer maps between them. |
+| Identity | One identity (email or phone) across gyms. A person can be a member at one gym and staff at another. |
+| Which gym | Resolved from the URL: `/g/:slug` now, a subdomain later. A gym picker appears only when an identity belongs to more than one gym and there is no slug. |
+| Server | Fastify, Postgres with Drizzle, pg-boss for jobs. On AWS: RDS and a container service (ECS or App Runner, still to choose). The web app stays on Vercel. |
+| API origin | The API lives on a subdomain of the web app’s domain, so cookies work. CORS is limited to the web origin. |
+| Encryption | RDS encryption at rest for launch. Assessments get restricted row-level security and an audit event for every staff view. Health free text goes through one `seal()` and `open()` module (identity functions at first) so column encryption can be added later without touching callers. |
+| Photos and logos | A private S3 bucket. The database stores the object key. Downloads use short-lived signed URLs, issued only after the consent check, and write a `photo.view` audit event. |
+| First migration | Includes `classes`, `class_series`, `waitlist_entries`, `leads` and `lead_events`, so release 2 does not need a second migration. Their screens stay in M7. Equipment and incidents are deferred. |
+
+Dependencies for the server (Fastify, Drizzle, pg-boss) are approved but are not installed yet. They are added when the server skeleton starts, pinned and at least two weeks old, like every other dependency.
+
+## 2. Audit: requirements against the code
+
+**Built in demo mode:** all five roles; branches and role limits; members, trainers and assignments; assessments and goals; the exercise library; versioned plans and logs with charts; plans, memberships, renewals and the lifecycle; invoices, payments, refunds and credit notes; the credit ledger; check-in; bookings; policies; reports; member import; platform subscriptions and support access; the audit log. A01 to A04 pass; A05 passes except the backup restore.
+
+**Missing, or a type with no behaviour:**
+
+| Area | State |
+|---|---|
+| O01 classes | `GymClass` and `db.classes` exist but no code reads or writes them. No class booking, recurrence or capacity. |
+| O02 waitlists | No record. Only a `waitlistEnabled` flag. |
+| O03 leads and trials | No record. Only a `leadSource` string on `Member`, so no conversion history. |
+| O05 equipment and incidents | Nothing. Deferred. |
+| O04 reminders | The email log records what would be sent. No scheduler, no outbox, and a retry is a staff click. Inactivity and renewal reminders cannot fire. |
+| M06 credit expiry | The ledger sums `expiry` entries but nothing writes one. |
+| S04 | No real login, MFA, encryption or file access control. Data requests are recorded but no staff screen or job fulfils them. |
+| S05, S06 | No backup restore, monitoring or server-side performance measurement. |
+| M04 gateway | Simulated. No webhook signature check and no per-gym gateway settings. |
+| SaaS billing | `SaasInvoice` has a status but no payment record. |
+| O06, O07 | The leads, class utilisation and class no-show reports need the missing modules. |
+
+## 3. Audit: data-model gaps
+
+1. **Nested arrays that need to be rows:** `Invoice.lines`, `Membership.freezes`, `GatewaySettlement.lines`, `Goal.history`, `WorkoutLog.corrections`, `Branch.rooms`, `Branch.hours`, `StaffRole.branchIds`. Rooms are referenced by `Booking.roomId` and `GymClass.roomId` but live inside a branch’s JSON, so no foreign key is possible. Prescriptions and logged sets are nested JSON, so volume by exercise (P02), personal records and “archive but keep history” (W01) cannot be queried.
+2. **Identity:** a `User` belongs to one gym with one role, and the role is repeated on `StaffRole`. A trainer cannot work at two gyms. The member invite token is stored in plain text on `Member`.
+3. **Branch scope is uneven.** Invoices, payments, bookings and check-ins carry `branchId`. Refunds, credit entries, memberships and all training records do not, so a branch manager’s scope needs a join through the member.
+4. **Tax:** a rate per line in basis points, but no tax settings, no stored CGST, SGST or IGST breakup, no SAC code, and no discount reason or approver.
+5. **Gateway events** keep no raw payload, signature or provider name, and uniqueness is not per gym and provider.
+6. **Records with no tenant or a nullable one:** `Exercise` (the Ember library), `AuditEvent` (platform events), `User` (platform administrators), and the global `SaasPlan`, `meta` and `idempotency`.
+
+## 4. Audit: blockers to multi-tenant Postgres
+
+1. **Isolation is hand-written.** About 184 `.get(id)` calls and about 42 explicit tenant comparisons. Dexie has no row-level security, so a missed check leaks. `memberInvites.ts` scans every gym’s members to find a token. Fix: row-level security with `SET LOCAL app.gym_id`, and, in the browser, tenant-scoped repositories (section 7).
+2. **Idempotency is not tenant-safe.** `runOnce(key)` uses one global table and every `&idempotencyKey` index is globally unique. Some primary keys are built from client input (`inv_chg_${key}`, `rq_${key}`, `ci_${key}`). A colliding key from another gym would return or collide with that gym’s record.
+3. **Concurrency relies on Dexie.** About 80 `db.transaction("rw", db.tables, …)` blocks assume one writer at a time. Postgres defaults to READ COMMITTED. Each one needs review: invoice numbers (`allocateNumber` is a read then a put), visit decrement on check-in, credit reservation, booking slot (`&slotKey` becomes a partial unique index), class capacity.
+4. **Whole-table reads.** About 284 `toArray()` calls filter in JavaScript, and reports and the dashboard aggregate in the browser. They need SQL aggregates to meet the 2 s p95 target (S06).
+5. **No repository seam.** Nearly every file in `src/api/` imports `db` and takes a browser session. `open()` also seeds demo data inside every call. The functions in `src/domain/` are pure and move over unchanged.
+6. **QR tokens are guessable.** The import builds them as `qr-${memberId}-${hash}` with a 31-multiplier string hash, and new members get only 32 random bits. Being fixed first in M6B (section 8). The deterministic tokens in the demo seed stay, because they are public sample data and `pass.test.ts` pins their format.
+7. **Media is stored in rows** (progress photos in `Measurement.mediaRef`, logos in `Tenant.logoUrl`, as data URLs).
+8. **Time-driven state has no executor:** membership transitions, freeze end, credit expiry, support-session expiry (done lazily on read today), reminders, auto-renew.
+9. **Audit is not atomic or append-only.** Events are separate statements, not part of the action’s transaction, and nothing blocks an update or delete.
+10. **No authentication:** no passwords, OTP, sessions, rate limits or MFA, and support-access impersonation has no server-side token.
+
+## 5. Schema
+
+**Conventions**
+
+- UUIDv7 primary keys, generated by the server. Never derived from client input.
+- Every tenant table has `gym_id uuid not null` as its first column and a unique `(gym_id, id)`. Child tables use composite foreign keys `(gym_id, parent_id)`, so a reference to another gym’s row is impossible.
+- Row-level security on every tenant table: `USING (gym_id = current_setting('app.gym_id')::uuid)`. The API opens each request’s transaction with `SET LOCAL app.gym_id` and a non-owner database role.
+- Gym-wide isolation is in the database. Branch, role and “own record” scope stays in `permissions.ts`, called from each module’s `policy.ts`.
+- Money is `bigint` paise, with `CHECK` constraints on totals. Times are `timestamptz`, dates are `date`. Enums are `text` with a `CHECK`. Mutable tables have `created_at`, `updated_at` and `version`.
+- Platform tables (no `gym_id`) are reachable only by the platform role. `audit_events.gym_id` is null for platform events.
+
+```
+-- PLATFORM (no gym_id)
+saas_plans, saas_plan_limits
+gyms(id = the gym_id, slug unique, name, legal_name, gstin, address, tz, currency, logo_key, settings jsonb)
+gym_subscriptions(gym_id, saas_plan_id, state, trial_ends_at, renews_on, past_due_since, suspended_on, canceled_on)
+saas_invoices(gym_id, …)  saas_payments(gym_id, …)  plan_requests(gym_id, …)
+support_sessions(gym_id, admin_identity_id, reason, started_at, expires_at, ended_at, ended_by)
+
+-- IDENTITY AND ACCESS
+identities(id, email citext unique, phone unique, password_hash, status)      -- one person, all gyms
+auth_factors(identity_id, kind, secret_ref)  auth_sessions  otp_challenges
+gym_users(gym_id, id, identity_id, kind[staff|member], status)
+staff(gym_id, id, gym_user_id, role, refund_limit_paise, can_override_checkin, max_overrides_per_day,
+      max_discount_bp, can_manage_frontline, can_view_client_health)
+staff_branches(gym_id, staff_id, branch_id)
+invites(gym_id, id, gym_user_id, token_hash, expires_at, used_at)
+
+-- ORGANISATION
+branches(gym_id, id, name, city, address, state_code, invoice_prefix, active)
+branch_hours(gym_id, branch_id, weekday, opens, closes)   rooms(gym_id, id, branch_id, name, capacity)
+gym_policies(gym_id pk, …)   tax_rates(gym_id, id, name, rate_bp, sac)   number_series(gym_id, prefix, fy, last)
+
+-- MEMBERS
+members(gym_id, id, gym_user_id null, home_branch_id, name, phone, email, dob, gender,
+        qr_token_hash, qr_rotated_at, lead_id null, joined_on, archived_at)
+member_contact_links(gym_id, member_id, other_member_id)
+trainer_assignments(gym_id, id, member_id, trainer_staff_id, effective_from, effective_to, assigned_by, reason)
+consents(gym_id, id, member_id, scope, granted_at, withdrawn_at, notice_version, recorded_by)
+member_settings  data_requests  import_batches  import_rows(gym_id, batch_id, row_no, status, errors jsonb)
+
+-- LEADS (first migration, screens in M7)
+leads(gym_id, id, source, name, phone, email, stage, assigned_staff_id, trial_at, follow_up_on, converted_member_id)
+lead_events(gym_id, id, lead_id, at, kind, actor_id, detail jsonb)           -- conversion history
+
+-- PLANS AND MEMBERSHIPS
+membership_plans(gym_id, id, name, kind, price_paise, tax_rate_bp, duration_days, visits, class_entitlements,
+                 pt_credits, effective_from, effective_to, max_discount_bp, grace_days, active)
+plan_branches(gym_id, plan_id, branch_id)
+memberships(gym_id, id, member_id, plan_id, terms jsonb /* snapshot of the sale */, status, starts_on, ends_on,
+            visits_remaining, grace_until, cancel_effective_on, auto_renew, renews_membership_id, upgrade_of, invoice_id)
+membership_freezes(gym_id, membership_id, from_date, to_date, reason)
+  UNIQUE (gym_id, invoice_id) WHERE invoice_id IS NOT NULL                   -- one invoice buys one membership
+
+-- BILLING
+invoices(gym_id, id, number, branch_id, member_id, membership_id, place_of_supply, issued_on, due_on, subtotal_paise,
+         discount_paise, discount_reason, discount_approved_by, total_paise, status, purpose jsonb)
+  UNIQUE (gym_id, number)
+invoice_lines(gym_id, invoice_id, line_no, description, qty, unit_paise, sac)
+invoice_tax_lines(gym_id, invoice_id, kind[cgst|sgst|igst], rate_bp, amount_paise)
+payments(gym_id, id, invoice_id, member_id, branch_id, method, amount_paise, status, received_at, received_by,
+         receipt_number, reference, gateway_event_id, failure_reason, reconciliation_status, settlement_line_id,
+         idempotency_key)  UNIQUE (gym_id, idempotency_key)
+refunds(gym_id, id, payment_id, invoice_id, branch_id, amount_paise, reason, status, requested_by, approved_by, credits_reversed)
+refund_requests  credit_notes  credit_note_lines  day_closes
+gateway_accounts(gym_id, provider, key_ref)
+gateway_events(gym_id, id, provider, provider_event_id, type, raw jsonb, signature_ok, deliveries, payment_id)
+  UNIQUE (gym_id, provider, provider_event_id)
+gateway_settlements(gym_id, …)  settlement_lines(gym_id, settlement_id, reference, amount_paise)
+
+-- CREDITS (append-only: a trigger refuses UPDATE and DELETE)
+credit_ledger(gym_id, id, member_id, membership_id, kind, credits, direction, booking_id, ref_entry_id,
+              expires_on, reason, created_by, idempotency_key)               -- the balance is a view
+
+-- SCHEDULING AND ENTRY
+trainer_availability  trainer_shifts  trainer_leave
+class_series(gym_id, id, branch_id, room_id, trainer_id, rrule, capacity, waitlist_enabled)
+classes(gym_id, id, series_id, starts_at, ends_at, capacity, status)
+waitlist_entries(gym_id, id, class_id, member_id, position, offered_at, status)
+bookings(gym_id, id, member_id, branch_id, kind, trainer_id, class_id, room_id, starts_at, ends_at, status,
+         credit_entry_id, slot_key, idempotency_key)
+  UNIQUE (gym_id, slot_key) WHERE status = 'booked'                           -- A03
+  optional EXCLUDE USING gist (gym_id WITH =, trainer_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE status = 'booked'
+check_ins(gym_id, id, member_id, branch_id, membership_id, at, method, result, visit_debited, recorded_by,
+          overridden_by, override_reason, idempotency_key)
+
+-- TRAINING
+exercises(gym_id NULL = the Ember library, …)  exercise_substitutions
+program_templates  template_days  template_prescriptions
+workout_programs  workout_plan_versions(gym_id, id, member_id, program_id, version_no, status, starts_on, author_id)
+plan_days  plan_prescriptions                                                 -- immutable once published
+workout_logs(gym_id, id, member_id, plan_version_id, week_idx, day_idx, status, entered_by, entered_by_role,
+             effort, notes, idempotency_key)
+workout_log_entries  workout_log_sets  workout_log_corrections                -- the original is kept
+goals  goal_history  measurements  progress_media(gym_id, id, measurement_id, object_key, consent_id)
+assessments        -- health data: restricted policy, health text through seal()/open()
+trainer_reviews  badge_awards
+
+-- COMMUNICATION
+email_templates  email_outbox(gym_id, id, template, to, subject, body, status, attempts, next_attempt_at, provider_msg_id)
+
+-- SYSTEM
+audit_events(gym_id NULL for platform, actor, actor_role, at, action, reason, entity_type, entity_id, member_id, details)
+   -- partitioned by month, insert only (no UPDATE or DELETE grant); written in the action’s transaction
+idempotency_keys(gym_id, actor_id, route, key, request_hash, response, expires_at)
+   -- primary key (gym_id, actor_id, route, key); the same key with a different request_hash returns 409
+job_runs
+```
+
+Deferred: `equipment`, `maintenance_tasks`, `service_records`, `incidents` (restricted), `incident_actions` (M7).
+
+## 6. Server folder structure
+
+The server lives in the same repository so `src/domain/` and the Zod types are shared.
+
+```
+packages/shared/            domain/ and types/ moved out of src/, used by the web app and the server
+server/src/
+  main.ts  app.ts  config/
+  db/
+    client.ts  withGym.ts       one transaction per request: SET LOCAL app.gym_id, non-owner role
+    migrations/  rls/  seeds/   (seeds replace src/demo/seed*.ts)
+  http/
+    middleware/                 auth  gymContext (from /g/:slug)  idempotency  rateLimit  errors  audit
+    routes/                     member/ trainer/ desk/ owner/ admin/ webhooks/
+  modules/<name>/               identity tenancy members training scheduling checkin
+                                memberships billing credits comms reports platform compliance
+    service.ts                  the business flow; calls the shared domain functions
+    repo.ts                     the only place that writes SQL
+    policy.ts                   wraps permissions.ts: branch, role and own-record scope
+    dto.ts                      Zod input and output, matching today’s view-model shapes
+  integrations/                 payments/ (gateway)  mail/  storage/ (S3)  crypto/ (seal, open)
+  jobs/                         membershipTransitions creditExpiry reminders emailOutbox supportExpiry waitlistOffers
+  test/                         tenancy.spec.ts: every route, called with another gym’s token, must answer 404
+src/api/                        becomes a thin HTTP client with the same signatures and hooks
+```
+
+## 7. Migration order
+
+1. **Repository seam (browser).** Interfaces in `src/api/repo/` with Dexie as the first implementation. Every method is scoped to one gym by construction, so `get(id)` of another gym’s row returns nothing. A reusable contract test (`describeRepoContract`) runs against Dexie now and against Drizzle later. A ratchet test (`src/api/repoBoundary.test.ts`) lists the files that may still import `@/demo/db` and shrinks as files move. Converted in this order: identity (`context.ts`, `memberInvites.ts`), then check-in and pass, then members, memberships, billing, credits, bookings, training.
+2. **Server skeleton.** Fastify, Drizzle, migrations for the schema above, RLS, the `withGym` transaction helper, auth.
+3. **First vertical slice on the server:** identity, members, check-in. The web app calls it over HTTP behind a flag; demo mode stays the default.
+4. **Transaction-heavy modules** (billing, credits, bookings), each with concurrency tests for the races in section 4.
+5. **Reports and dashboard as SQL.**
+6. **Jobs, media and the gateway webhook.**
+7. **Isolation test and a backup-restore drill** (A05), then MFA for owners and administrators (S04).
+
+## 8. QR tokens, and found while converting
+
+- **QR tokens (next step, not yet done):** new members and imported members will get `qr-` plus 130 random bits from `crypto.getRandomValues`. The desk pass code is the first 18 characters after `qr-`, about 90 bits. Existing tokens keep working because nothing is migrated. The server will store only a hash (`qr_token_hash`) and rotate it on request.
+- **Found while converting:**
+  - `CheckIn` has no idempotency key and its id is derived from the client’s key (`ci_${key}`). On the server the id is generated and the key is a unique column.
+  - Some ids are built from client input: `inv_chg_${key}`, `rq_${key}`. The same fix applies.
+  - The desk’s QR lookup scans every member of the gym. In SQL it compares a hash on an index.
