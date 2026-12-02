@@ -1,9 +1,13 @@
 import { db } from "@/demo/db";
-import type { AuditRepo, BranchRepo, CheckInRepo, EmailLogRepo, GymRepo } from "@/api/repo/ports";
+import type { AuditRepo, BranchRepo, CheckInRepo, EmailLogRepo, GymRepo, PolicyRepo } from "@/api/repo/ports";
 import { assertOwn, inRange, own, ownAll } from "@/api/repo/dexie/scope";
 
 export const gym = (t: string): GymRepo => ({
   get: () => db.tenants.get(t),
+});
+
+export const policies = (t: string): PolicyRepo => ({
+  get: () => db.gymPolicies.where("tenantId").equals(t).first(),
 });
 
 export const branches = (t: string): BranchRepo => ({

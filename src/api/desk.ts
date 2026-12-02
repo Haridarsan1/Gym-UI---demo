@@ -1,4 +1,4 @@
-import { db } from "@/demo/db";
+import { repos } from "@/api/repo";
 import { assertCan, open } from "@/api/context";
 import { now } from "@/api/clock";
 import { ApiError } from "@/api/errors";
@@ -29,8 +29,8 @@ export async function openDesk(session: Session | null, action: Action): Promise
   assertCan(principal, action);
   const clock = now();
   // An Ember administrator inside this gym under a support session: every call is a line in the gym’s own audit log (R01, S05).
-  if (principal.support) await db.auditEvents.add({ id: `ae_sup_${crypto.randomUUID()}`, tenantId: principal.tenantId, actorId: principal.userId, actorRole: "platform_admin", at: clock.toISOString(), action: "support.access.action", entityType: "screen", entityId: action, details: { opened: action, session: principal.support.sessionId } });
-  const branches = principal.role === "owner" ? (await db.branches.where("tenantId").equals(principal.tenantId).toArray()).map((b) => b.id) : principal.branchIds;
+  if (principal.support) await repos.forGym(principal.tenantId).audit.append({ id: `ae_sup_${crypto.randomUUID()}`, tenantId: principal.tenantId, actorId: principal.userId, actorRole: "platform_admin", at: clock.toISOString(), action: "support.access.action", entityType: "screen", entityId: action, details: { opened: action, session: principal.support.sessionId } });
+  const branches = principal.role === "owner" ? (await repos.forGym(principal.tenantId).branches.list()).map((b) => b.id) : principal.branchIds;
   return { principal, tenantId: principal.tenantId, branchIds: branches, today: todayIST(clock), nowIso: clock.toISOString() };
 }
 
@@ -41,8 +41,8 @@ export function assertInBranch(c: DeskContext, action: Action, branchId: string,
 
 /** A member the caller may see: in their gym and one of their branches. Otherwise “not found”, so a member’s existence is not revealed. */
 export async function memberInScope(c: DeskContext, action: Action, memberId: string): Promise<Member> {
-  const m = await db.members.get(memberId);
-  if (!m || m.tenantId !== c.tenantId || !c.branchIds.includes(m.homeBranchId)) throw new ApiError("not_found", "We couldn’t find this member. They may belong to another branch.");
+  const m = await repos.forGym(c.tenantId).members.get(memberId);
+  if (!m || !c.branchIds.includes(m.homeBranchId)) throw new ApiError("not_found", "We couldn’t find this member. They may belong to another branch.");
   assertInBranch(c, action, m.homeBranchId, { memberId: m.id });
   return m;
 }

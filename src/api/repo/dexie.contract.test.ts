@@ -19,6 +19,7 @@ describeRepoContract("Dexie", () => ({
     await db.payments.bulkAdd(f.payments);
     await db.checkIns.bulkAdd(f.checkIns);
     await db.emailLog.bulkAdd(f.emailLog);
+    await db.gymPolicies.bulkAdd(f.gymPolicies);
   },
   auditCount: (tenantId) => db.auditEvents.where("tenantId").equals(tenantId).count(),
 }));

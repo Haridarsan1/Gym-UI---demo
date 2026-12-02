@@ -1,4 +1,4 @@
-import type { AuditEvent, Branch, CheckIn, Consent, EmailLogEntry, Invoice, Member, Membership, Payment, StaffRole, Tenant, User } from "@/domain/types";
+import type { AuditEvent, Branch, CheckIn, Consent, EmailLogEntry, GymPolicies, Invoice, Member, Membership, Payment, StaffRole, Tenant, User } from "@/domain/types";
 
 /**
  * The data the API needs, as interfaces. This file is portable: no Dexie, no browser types, nothing but the domain records, so the same service code can
@@ -65,6 +65,11 @@ export interface GymRepo {
   get(): Promise<Tenant | undefined>;
 }
 
+export interface PolicyRepo {
+  /** This gym’s policies row, or `undefined` for a gym that has none yet (callers fall back to the old defaults). */
+  get(): Promise<GymPolicies | undefined>;
+}
+
 export interface BranchRepo {
   get(id: string): Promise<Branch | undefined>;
   list(): Promise<Branch[]>;
@@ -109,6 +114,7 @@ export interface AuditRepo {
 export interface GymRepos {
   readonly tenantId: string;
   gym: GymRepo;
+  policies: PolicyRepo;
   users: UserRepo;
   staff: StaffRepo;
   members: MemberRepo;

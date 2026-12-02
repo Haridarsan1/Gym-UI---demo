@@ -2,7 +2,7 @@ import { db } from "@/demo/db";
 import type { GymRepos, Repos } from "@/api/repo/ports";
 import { consents, members, staff, users } from "@/api/repo/dexie/people";
 import { invoices, memberships, payments } from "@/api/repo/dexie/money";
-import { audit, branches, checkIns, emailLog, gym } from "@/api/repo/dexie/ops";
+import { audit, branches, checkIns, emailLog, gym, policies } from "@/api/repo/dexie/ops";
 
 /**
  * The browser’s implementation: IndexedDB through Dexie. Together with `src/demo/` this is the only code that may import the database.
@@ -11,7 +11,7 @@ import { audit, branches, checkIns, emailLog, gym } from "@/api/repo/dexie/ops";
  */
 export function dexieGymRepos(tenantId: string): GymRepos {
   const t = tenantId;
-  return { tenantId: t, gym: gym(t), users: users(t), staff: staff(t), members: members(t), consents: consents(t), branches: branches(t), memberships: memberships(t), invoices: invoices(t), payments: payments(t), checkIns: checkIns(t), emailLog: emailLog(t), audit: audit(t) };
+  return { tenantId: t, gym: gym(t), policies: policies(t), users: users(t), staff: staff(t), members: members(t), consents: consents(t), branches: branches(t), memberships: memberships(t), invoices: invoices(t), payments: payments(t), checkIns: checkIns(t), emailLog: emailLog(t), audit: audit(t) };
 }
 
 export const dexieRepos: Repos = {

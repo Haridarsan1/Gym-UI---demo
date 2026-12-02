@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { TenantMismatchError, type Repos } from "@/api/repo/ports";
-import type { AuditEvent, Branch, CheckIn, Consent, EmailLogEntry, Invoice, Member, Membership, Payment, StaffRole, Tenant, User } from "@/domain/types";
+import type { AuditEvent, Branch, CheckIn, Consent, EmailLogEntry, GymPolicies, Invoice, Member, Membership, Payment, StaffRole, Tenant, User } from "@/domain/types";
 
 /**
  * The behaviour every repository implementation must have. It is written once, against the `Repos` interface, and run against Dexie now
@@ -9,7 +9,7 @@ import type { AuditEvent, Branch, CheckIn, Consent, EmailLogEntry, Invoice, Memb
  */
 export interface Fixtures {
   tenants: Tenant[]; users: User[]; staffRoles: StaffRole[]; members: Member[]; consents: Consent[]; branches: Branch[]; memberships: Membership[];
-  invoices: Invoice[]; payments: Payment[]; checkIns: CheckIn[]; emailLog: EmailLogEntry[];
+  invoices: Invoice[]; payments: Payment[]; checkIns: CheckIn[]; emailLog: EmailLogEntry[]; gymPolicies: GymPolicies[];
 }
 
 export interface RepoHarness {
@@ -46,6 +46,11 @@ const checkIn = (id: string, tenantId: string, memberId: string, over: Partial<C
 const consent = (id: string, tenantId: string, memberId: string): Consent => ({ id, tenantId, memberId, scope: "photos", grantedAt: at, noticeVersion: "1", recordedBy: "u" });
 const staffRole = (id: string, tenantId: string, userId: string): StaffRole => ({ id, tenantId, userId, role: "front_desk", branchIds: [tenantId === A ? "br_a" : "br_b"], limits: { refundLimitPaise: 0, canOverrideCheckIn: false, maxDiscountBp: 0, canViewClientHealth: false } });
 const email = (id: string, tenantId: string, campaign: string): EmailLogEntry => ({ id, tenantId, template: "member_invite", subject: "s", body: "b", status: "sent", campaign, sentAt: at });
+const policies = (id: string, tenantId: string, graceDays: number): GymPolicies => ({
+  id, tenantId, cancellationCutoffHours: 12, lateCancelConsumesCredit: true, noShowConsumesCredit: true, streakThresholdPercent: 75, bookingHorizonDays: 14, sessionMinutes: 60,
+  membersMayChooseTrainer: false, reviewCadenceDays: 28, missedWorkoutsThreshold: 2, missedWorkoutsWindowDays: 7, creditExpiryWarningDays: 14, noShowAfterMinutes: 10, markWindowHours: 48,
+  partialPaymentsEnabled: false, freezeMinDays: 7, freezeMaxDays: 30, maxFreezesPerMembership: 2, cancellationFeePaise: 0, repeatScanWindowMinutes: 10, graceDays, reminderGapDays: 3,
+});
 const audit = (id: string, tenantId: string): AuditEvent => ({ id, tenantId, actorId: "u", actorRole: "owner", at, action: "record.edit", entityType: "x", entityId: "y" });
 
 export function fixtures(): Fixtures {
@@ -71,6 +76,7 @@ export function fixtures(): Fixtures {
       checkIn("ci_b1", B, "mem_b1"),
     ],
     emailLog: [email("em_a1", A, "inv_k1"), email("em_b1", B, "inv_k1")],
+    gymPolicies: [policies("pol_a", A, 3), policies("pol_b", B, 9)],
   };
 }
 
@@ -93,6 +99,7 @@ export function describeRepoContract(name: string, make: () => RepoHarness): voi
         expect((await a.checkIns.get("ci_a1"))?.id).toBe("ci_a1");
         expect((await a.emailLog.get("em_a1"))?.id).toBe("em_a1");
         expect((await a.gym.get())?.id).toBe(A);
+        expect((await a.policies.get())?.graceDays).toBe(3);
       });
 
       it("treats another gym’s row exactly like a row that does not exist", async () => {
@@ -103,6 +110,9 @@ export function describeRepoContract(name: string, make: () => RepoHarness): voi
         expect(await a.emailLog.get("em_b1")).toBeUndefined();
         expect(await a.members.getMany(["mem_a1", "mem_b1", "mem_nobody"])).toMatchObject([{ id: "mem_a1" }]);
         expect(await a.users.getMany(["u_desk_a", "u_desk_b", "u_admin"])).toMatchObject([{ id: "u_desk_a" }]);
+        // Gym B’s policies are never shown to gym A, and a gym with no row gets nothing (callers fall back to the old defaults).
+        expect((await h.repos.forGym(B).policies.get())?.graceDays).toBe(9);
+        expect(await h.repos.forGym("gym_none").policies.get()).toBeUndefined();
       });
 
       it("never lists another gym’s rows", async () => {
