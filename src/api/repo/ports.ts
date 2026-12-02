@@ -1,4 +1,4 @@
-import type { AuditEvent, Branch, CheckIn, Consent, EmailLogEntry, GymPolicies, Invoice, Member, Membership, Payment, StaffRole, Tenant, User } from "@/domain/types";
+import type { AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, Payment, StaffRole, Tenant, TrainerAssignment, TrainerReview, User, WorkoutLog, WorkoutPlanVersion } from "@/domain/types";
 
 /**
  * The data the API needs, as interfaces. This file is portable: no Dexie, no browser types, nothing but the domain records, so the same service code can
@@ -99,6 +99,36 @@ export interface CheckInRepo {
   countOverridesBy(userId: string, fromIso: string, toIso: string): Promise<number>;
 }
 
+export interface TrainerAssignmentRepo {
+  listForMember(memberId: string): Promise<TrainerAssignment[]>;
+}
+
+export interface PlanVersionRepo {
+  /** Published versions only: a draft belongs to the trainer and is never part of a member’s view. */
+  listPublishedForMember(memberId: string): Promise<WorkoutPlanVersion[]>;
+}
+
+export interface WorkoutLogRepo {
+  listForMember(memberId: string): Promise<WorkoutLog[]>;
+}
+
+export interface CreditLedgerRepo {
+  listForMember(memberId: string): Promise<CreditLedgerEntry[]>;
+}
+
+export interface BookingRepo {
+  listForMember(memberId: string): Promise<Booking[]>;
+}
+
+export interface ReviewRepo {
+  listForMember(memberId: string): Promise<TrainerReview[]>;
+}
+
+export interface ExerciseRepo {
+  /** In the order asked, `undefined` for an id that is not visible. A gym sees its own exercises and Ember’s shared library (no gym), never another gym’s. */
+  getMany(ids: string[]): Promise<Array<Exercise | undefined>>;
+}
+
 export interface EmailLogRepo {
   add(row: EmailLogEntry): Promise<void>;
   get(id: string): Promise<EmailLogEntry | undefined>;
@@ -123,6 +153,13 @@ export interface GymRepos {
   memberships: MembershipRepo;
   invoices: InvoiceRepo;
   payments: PaymentRepo;
+  trainerAssignments: TrainerAssignmentRepo;
+  planVersions: PlanVersionRepo;
+  workoutLogs: WorkoutLogRepo;
+  creditLedger: CreditLedgerRepo;
+  bookings: BookingRepo;
+  reviews: ReviewRepo;
+  exercises: ExerciseRepo;
   checkIns: CheckInRepo;
   emailLog: EmailLogRepo;
   audit: AuditRepo;

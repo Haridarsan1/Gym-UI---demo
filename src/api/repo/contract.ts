@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { TenantMismatchError, type Repos } from "@/api/repo/ports";
-import type { AuditEvent, Branch, CheckIn, Consent, EmailLogEntry, GymPolicies, Invoice, Member, Membership, Payment, StaffRole, Tenant, User } from "@/domain/types";
+import type { AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, Payment, StaffRole, Tenant, TrainerAssignment, TrainerReview, User, WorkoutLog, WorkoutPlanVersion } from "@/domain/types";
 
 /**
  * The behaviour every repository implementation must have. It is written once, against the `Repos` interface, and run against Dexie now
@@ -10,6 +10,7 @@ import type { AuditEvent, Branch, CheckIn, Consent, EmailLogEntry, GymPolicies, 
 export interface Fixtures {
   tenants: Tenant[]; users: User[]; staffRoles: StaffRole[]; members: Member[]; consents: Consent[]; branches: Branch[]; memberships: Membership[];
   invoices: Invoice[]; payments: Payment[]; checkIns: CheckIn[]; emailLog: EmailLogEntry[]; gymPolicies: GymPolicies[];
+  trainerAssignments: TrainerAssignment[]; workoutPlanVersions: WorkoutPlanVersion[]; workoutLogs: WorkoutLog[]; creditLedger: CreditLedgerEntry[]; bookings: Booking[]; trainerReviews: TrainerReview[]; exercises: Exercise[];
 }
 
 export interface RepoHarness {
@@ -51,6 +52,17 @@ const policies = (id: string, tenantId: string, graceDays: number): GymPolicies 
   membersMayChooseTrainer: false, reviewCadenceDays: 28, missedWorkoutsThreshold: 2, missedWorkoutsWindowDays: 7, creditExpiryWarningDays: 14, noShowAfterMinutes: 10, markWindowHours: 48,
   partialPaymentsEnabled: false, freezeMinDays: 7, freezeMaxDays: 30, maxFreezesPerMembership: 2, cancellationFeePaise: 0, repeatScanWindowMinutes: 10, graceDays, reminderGapDays: 3,
 });
+const assignment = (id: string, tenantId: string, memberId: string): TrainerAssignment => ({ id, tenantId, memberId, trainerId: "u_trainer", effectiveFrom: "2026-01-01", assignedBy: "u" });
+const planVersion = (id: string, tenantId: string, memberId: string, status: WorkoutPlanVersion["status"]): WorkoutPlanVersion => ({ id, tenantId, memberId, programId: `prog_${memberId}`, versionNumber: 1, name: id, status, startsOn: "2026-11-01", authorId: "u_trainer", days: [] });
+const workoutLog = (id: string, tenantId: string, memberId: string): WorkoutLog => ({
+  id, tenantId, memberId, planVersionId: "pv", weekIndex: 0, dayIndex: 0, scheduledOn: "2026-11-02", status: "completed", entries: [], enteredBy: memberId, enteredByRole: "member", corrections: [], idempotencyKey: `idem-${id}`,
+});
+const credit = (id: string, tenantId: string, memberId: string): CreditLedgerEntry => ({ id, tenantId, memberId, kind: "purchase", credits: 5, createdBy: "u", createdAt: at, idempotencyKey: `idem-${id}` });
+const booking = (id: string, tenantId: string, memberId: string): Booking => ({
+  id, tenantId, memberId, branchId: tenantId === A ? "br_a" : "br_b", kind: "pt_session", trainerId: "u_trainer", startsAt: at, endsAt: "2026-11-17T07:30:00.000Z", status: "booked", createdBy: "u", createdAt: at, idempotencyKey: `idem-${id}`,
+});
+const review = (id: string, tenantId: string, memberId: string): TrainerReview => ({ id, tenantId, memberId, kind: "shared_review", authorId: "u_trainer", body: "Good week.", createdAt: at });
+const exercise = (id: string, tenantId: string | null): Exercise => ({ id, tenantId, name: id, category: "strength", muscleGroups: [], equipment: [], instructions: "", substitutionIds: [], archived: false });
 const audit = (id: string, tenantId: string): AuditEvent => ({ id, tenantId, actorId: "u", actorRole: "owner", at, action: "record.edit", entityType: "x", entityId: "y" });
 
 export function fixtures(): Fixtures {
@@ -77,6 +89,13 @@ export function fixtures(): Fixtures {
     ],
     emailLog: [email("em_a1", A, "inv_k1"), email("em_b1", B, "inv_k1")],
     gymPolicies: [policies("pol_a", A, 3), policies("pol_b", B, 9)],
+    trainerAssignments: [assignment("ta_a1", A, "mem_a1"), assignment("ta_b1", B, "mem_b1")],
+    workoutPlanVersions: [planVersion("pv_a1", A, "mem_a1", "published"), planVersion("pv_a2", A, "mem_a1", "draft"), planVersion("pv_b1", B, "mem_b1", "published")],
+    workoutLogs: [workoutLog("wl_a1", A, "mem_a1"), workoutLog("wl_b1", B, "mem_b1")],
+    creditLedger: [credit("cl_a1", A, "mem_a1"), credit("cl_b1", B, "mem_b1")],
+    bookings: [booking("bk_a1", A, "mem_a1"), booking("bk_b1", B, "mem_b1")],
+    trainerReviews: [review("tr_a1", A, "mem_a1"), review("tr_b1", B, "mem_b1")],
+    exercises: [exercise("ex_a", A), exercise("ex_shared", null), exercise("ex_b", B)],
   };
 }
 
@@ -113,6 +132,32 @@ export function describeRepoContract(name: string, make: () => RepoHarness): voi
         // Gym B’s policies are never shown to gym A, and a gym with no row gets nothing (callers fall back to the old defaults).
         expect((await h.repos.forGym(B).policies.get())?.graceDays).toBe(9);
         expect(await h.repos.forGym("gym_none").policies.get()).toBeUndefined();
+      });
+
+      it("answers what the member app reads about one member, and gives another gym’s member nothing", async () => {
+        expect((await a.trainerAssignments.listForMember("mem_a1")).map((x) => x.id)).toEqual(["ta_a1"]);
+        expect((await a.planVersions.listPublishedForMember("mem_a1")).map((x) => x.id)).toEqual(["pv_a1"]);
+        expect((await a.workoutLogs.listForMember("mem_a1")).map((x) => x.id)).toEqual(["wl_a1"]);
+        expect((await a.creditLedger.listForMember("mem_a1")).map((x) => x.id)).toEqual(["cl_a1"]);
+        expect((await a.bookings.listForMember("mem_a1")).map((x) => x.id)).toEqual(["bk_a1"]);
+        expect((await a.reviews.listForMember("mem_a1")).map((x) => x.id)).toEqual(["tr_a1"]);
+        expect((await a.invoices.listForMember("mem_a1")).map((x) => x.id)).toEqual(["inv_a1"]);
+        expect((await a.payments.listForMember("mem_a1")).map((x) => x.id)).toEqual(["pay_a1"]);
+        // The same asks with gym B’s member id.
+        expect(await a.trainerAssignments.listForMember("mem_b1")).toEqual([]);
+        expect(await a.planVersions.listPublishedForMember("mem_b1")).toEqual([]);
+        expect(await a.workoutLogs.listForMember("mem_b1")).toEqual([]);
+        expect(await a.creditLedger.listForMember("mem_b1")).toEqual([]);
+        expect(await a.bookings.listForMember("mem_b1")).toEqual([]);
+        expect(await a.reviews.listForMember("mem_b1")).toEqual([]);
+        expect(await a.invoices.listForMember("mem_b1")).toEqual([]);
+        expect(await a.payments.listForMember("mem_b1")).toEqual([]);
+      });
+
+      it("shows a gym its own exercises and Ember’s shared library, in the order asked, and never another gym’s", async () => {
+        const got = await a.exercises.getMany(["ex_shared", "ex_b", "ex_a", "ex_nobody"]);
+        expect(got.map((e) => e?.id)).toEqual(["ex_shared", undefined, "ex_a", undefined]);
+        expect((await h.repos.forGym(B).exercises.getMany(["ex_a", "ex_shared", "ex_b"])).map((e) => e?.id)).toEqual([undefined, "ex_shared", "ex_b"]);
       });
 
       it("never lists another gym’s rows", async () => {

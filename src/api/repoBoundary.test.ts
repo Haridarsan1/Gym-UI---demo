@@ -28,7 +28,6 @@ const STILL_ON_DEXIE = [
   "library.ts",
   "lifecycle.ts",
   "me.ts",
-  "member.ts",
   "memberImport.ts",
   "memberProfile.ts",
   "members.ts",

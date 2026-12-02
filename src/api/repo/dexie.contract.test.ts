@@ -20,6 +20,13 @@ describeRepoContract("Dexie", () => ({
     await db.checkIns.bulkAdd(f.checkIns);
     await db.emailLog.bulkAdd(f.emailLog);
     await db.gymPolicies.bulkAdd(f.gymPolicies);
+    await db.trainerAssignments.bulkAdd(f.trainerAssignments);
+    await db.workoutPlanVersions.bulkAdd(f.workoutPlanVersions);
+    await db.workoutLogs.bulkAdd(f.workoutLogs);
+    await db.creditLedger.bulkAdd(f.creditLedger);
+    await db.bookings.bulkAdd(f.bookings);
+    await db.trainerReviews.bulkAdd(f.trainerReviews);
+    await db.exercises.bulkAdd(f.exercises);
   },
   auditCount: (tenantId) => db.auditEvents.where("tenantId").equals(tenantId).count(),
 }));

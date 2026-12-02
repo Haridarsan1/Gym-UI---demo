@@ -1,4 +1,4 @@
-import { db } from "@/demo/db";
+import { repos } from "@/api/repo";
 import { assertCan, open } from "@/api/context";
 import { now } from "@/api/clock";
 import { ApiError } from "@/api/errors";
@@ -111,23 +111,24 @@ export async function getToday(session: Session | null): Promise<TodayData> {
   const c = await openMember(session);
   for (const a of ["membership.read", "workoutplan.read", "workoutlog.read", "booking.read", "credits.read", "review.read", "invoice.read"] as const) assertCan(c.principal, a, c.resource);
 
-  const member = await db.members.get(c.memberId);
+  const r = repos.forGym(c.tenantId);
+  const member = await r.members.get(c.memberId);
   if (!member) throw new ApiError("not_found", "We couldn’t find your membership record. Ask the front desk.");
   const [tenant, memberships, assignments, versions, logs, ledger, bookings, reviews, invoices, policies, users, branches] = await Promise.all([
-    db.tenants.get(c.tenantId),
-    db.memberships.where("memberId").equals(c.memberId).toArray(),
-    db.trainerAssignments.where("memberId").equals(c.memberId).toArray(),
-    db.workoutPlanVersions.where("memberId").equals(c.memberId).filter((v) => v.status === "published").toArray(),
-    db.workoutLogs.where("memberId").equals(c.memberId).toArray(),
-    db.creditLedger.where("memberId").equals(c.memberId).toArray(),
-    db.bookings.where("memberId").equals(c.memberId).toArray(),
-    db.trainerReviews.where("memberId").equals(c.memberId).toArray(),
-    db.invoices.where("memberId").equals(c.memberId).toArray(),
-    db.gymPolicies.where("tenantId").equals(c.tenantId).first(),
-    db.users.where("tenantId").equals(c.tenantId).toArray(),
-    db.branches.where("tenantId").equals(c.tenantId).toArray(),
+    r.gym.get(),
+    r.memberships.listForMember(c.memberId),
+    r.trainerAssignments.listForMember(c.memberId),
+    r.planVersions.listPublishedForMember(c.memberId),
+    r.workoutLogs.listForMember(c.memberId),
+    r.creditLedger.listForMember(c.memberId),
+    r.bookings.listForMember(c.memberId),
+    r.reviews.listForMember(c.memberId),
+    r.invoices.listForMember(c.memberId),
+    r.policies.get(),
+    r.users.listByGym(),
+    r.branches.list(),
   ]);
-  const payments = invoices.length ? await db.payments.where("memberId").equals(c.memberId).toArray() : [];
+  const payments = invoices.length ? await r.payments.listForMember(c.memberId) : [];
   const policy: Pick<GymPolicies, "cancellationCutoffHours" | "lateCancelConsumesCredit" | "streakThresholdPercent"> = policies ?? { cancellationCutoffHours: 12, lateCancelConsumesCredit: true, streakThresholdPercent: 75 };
   const userName = new Map(users.map((u) => [u.id, u.name]));
   const trainerId = assignmentOn(assignments, c.today)?.trainerId;
@@ -154,7 +155,7 @@ export async function getToday(session: Session | null): Promise<TodayData> {
     plan = { state: "rest", versionName: p.version.name, next: next ? { date: next.date, title: next.day.title } : undefined };
   } else {
     const main = [...p.day.prescriptions].filter((x) => x.section === "main").sort((x, y) => x.order - y.order);
-    const named = await db.exercises.bulkGet(main.slice(0, 3).map((x) => x.exerciseId));
+    const named = await r.exercises.getMany(main.slice(0, 3).map((x) => x.exerciseId));
     plan = {
       state: "workout", date: c.today, title: p.day.title, exerciseCount: main.length, minutes: estimateMinutes(p.day),
       exercises: named.map((e) => e?.name ?? "Exercise"), moreExercises: Math.max(0, main.length - 3),
