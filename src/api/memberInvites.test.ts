@@ -111,3 +111,32 @@ describe("the link, and who has joined", () => {
     expect(profile.app).toMatchObject({ status: "invited", invitedOn: "2026-11-17", email: "tara@example.in" });
   });
 });
+
+describe("the invitation token", () => {
+  const tokens = async (k: string) => {
+    const ms = await imported();
+    await inviteMembers(owner, { memberIds: ms.map((m) => m.id), key: k });
+    const all = (await db.members.toArray()).filter((m) => m.appInvite);
+    return { ms, byName: new Map(all.map((m) => [m.name, m.appInvite!.token])) };
+  };
+
+  it("is inv_ and 26 random base32 characters, and is not made from the member’s id or the invitation’s key", async () => {
+    const k = key();
+    const { ms, byName } = await tokens(k);
+    for (const m of ms.filter((x) => byName.has(x.name))) {
+      const t = byName.get(m.name)!;
+      expect(t).toMatch(/^inv_[a-z2-7]{26}$/);
+      expect(t).not.toContain(m.id);
+      expect(t).not.toContain(k);
+    }
+  });
+
+  it("differs between members, and for the same member and key after the demo is reset", async () => {
+    const k = "inv-key-fixed";
+    const first = (await tokens(k)).byName;
+    expect(new Set(first.values()).size).toBe(first.size);
+    await resetDemo();
+    const second = (await tokens(k)).byName;
+    for (const [name, t] of first) expect(second.get(name)).not.toBe(t);
+  });
+});

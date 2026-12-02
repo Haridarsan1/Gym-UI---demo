@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { newQrToken } from "@/domain/qrToken";
+import { newInviteToken, newQrToken } from "@/domain/qrToken";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -30,5 +30,25 @@ describe("newQrToken", () => {
   it("refuses to make a weaker token when there is no secure random source", () => {
     vi.stubGlobal("crypto", undefined);
     expect(() => newQrToken()).toThrow(/secure random/);
+  });
+});
+
+describe("newInviteToken", () => {
+  it("is inv_ and 26 lowercase base32 characters", () => {
+    expect(newInviteToken()).toMatch(/^inv_[a-z2-7]{26}$/);
+  });
+
+  it("does not repeat (1,000 tokens, all different)", () => {
+    expect(new Set(Array.from({ length: 1000 }, newInviteToken)).size).toBe(1000);
+  });
+
+  it("takes its bytes from crypto.getRandomValues, with no Math.random fallback, and refuses without a secure source", () => {
+    const random = vi.spyOn(Math, "random");
+    const getRandomValues = vi.fn((a: Uint8Array) => a.fill(31));
+    vi.stubGlobal("crypto", { getRandomValues });
+    expect(newInviteToken()).toBe(`inv_${"7".repeat(26)}`);
+    expect(random).not.toHaveBeenCalled();
+    vi.stubGlobal("crypto", undefined);
+    expect(() => newInviteToken()).toThrow(/secure random/);
   });
 });

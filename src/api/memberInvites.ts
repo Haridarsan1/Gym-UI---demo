@@ -7,6 +7,7 @@ import { hasConsent, render, wordingFor } from "@/api/mail";
 import { policiesFor } from "@/api/policies";
 import { buildAuditEvent } from "@/domain/audit";
 import { istDateOf } from "@/domain/dates";
+import { newInviteToken } from "@/domain/qrToken";
 import { appStatus, validateJoin, whyNotInvited, type AppStatus, type JoinDraft } from "@/domain/memberInvite";
 import type { Consent, Member, Tenant } from "@/domain/types";
 import type { Session } from "@/app/session";
@@ -15,7 +16,6 @@ import type { Session } from "@/app/session";
  * App invitations (S01): an email with a link, through the delivery log, so it can fail and be retried like any other. The link opens a page where the member sets up their login, by phone and a
  * code or by email and a password (simulated in demo mode: the code is on the screen and no password is kept). Branch scope is the caller’s: a branch manager or front desk invites only their own branch’s members.
  */
-const hash = (t: string) => [...t].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36);
 
 export interface InviteResult { sent: number; failed: number; skipped: Array<{ memberId: string; name: string; reason: string }>; repeated: boolean }
 const Input = z.object({ memberIds: z.array(z.string().min(1)).min(1).max(500), key: z.string().min(8) });
@@ -27,7 +27,7 @@ async function inviteOne(tx: GymRepos, c: DeskContext, m: Member, tenantName: st
     await tx.emailLog.add({ id: `em_inv_${key}_${m.id}`, tenantId: c.tenantId, memberId: m.id, template: "member_invite", to: m.email, subject: "App invitation", body: "", status: "skipped", detail: block.reason, campaign: `inv_${key}`, sentAt: c.nowIso });
     return { reason: block.reason };
   }
-  const token = `inv_${hash(`${m.id}${key}`)}${hash(`${key}${m.id}x`)}`;
+  const token = newInviteToken();
   const link = `https://app.ember.example/join/${token}`;
   const text = render(wordingFor(tenant, "member_invite"), { first_name: m.name.split(" ")[0] ?? m.name, gym: tenantName, invite_link: link });
   const id = `em_inv_${key}_${m.id}`;
