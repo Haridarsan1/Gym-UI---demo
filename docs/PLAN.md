@@ -416,8 +416,12 @@ The audit, decisions, schema and server layout are in [docs/BACKEND.md](BACKEND.
 - [x] Step 3: repository interfaces with Dexie as the first implementation, contract tests (`src/api/repo/contract.ts`) and a ratchet test (`src/api/repoBoundary.test.ts`)
 - [x] Step 4: identity (`context.ts`, `memberInvites.ts`) on repositories. Return-visit JS grew 1.0 KB gzipped per area (`/m` 145.0 to 146.0 KB of 170 KB); revisit when more ports land
 - [x] Step 5: check-in and pass on repositories (no further bundle growth: `/m` 146.0 KB, `/desk` 151.4 KB return visit)
-- [ ] Convert the rest of `src/api/` to repositories (members, memberships, billing, credits, bookings, training); the ratchet test lists what is left
-- [ ] Server skeleton: Fastify, Drizzle migrations for the BACKEND.md schema, row-level security, auth
+- [x] Step 6: app invitation tokens are 130 random bits (not a hash of the member id); `policies.ts`, `desk.ts` and `member.ts` on repositories (`/m` 146.2 KB return visit)
+- [ ] Server skeleton: `server/` with its own package.json, Fastify, Postgres in Docker, pg-boss smoke test (dependencies pinned)
+- [ ] Drizzle migrations for the tables behind the existing ports, and RLS (`FORCE ROW LEVEL SECURITY`, policy on `current_setting('app.gym_id')`, set per transaction)
+- [ ] The existing contract suite (`describeRepoContract`) green on Postgres, unchanged. **Before converting any more files**
+- [ ] Convert the rest of `src/api/` to repositories (members, memberships, billing, credits, bookings, training), one aggregate at a time, each adding its repository to Dexie, Postgres and the contract suite; the ratchet test lists what is left
+- [ ] Auth on the server
 - [ ] First slice over HTTP (identity, members, check-in) behind a flag
 - [ ] Transaction-heavy modules with concurrency tests (billing, credits, bookings)
 - [ ] Reports and dashboard as SQL
