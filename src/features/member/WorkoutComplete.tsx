@@ -45,8 +45,8 @@ function WorkoutCompleteInner() {
     <div className="space-y-6 max-w-3xl mx-auto pb-16 p-1 sm:p-2">
       <header className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-w-accent-fg">
-            {formatWeekdayDate(date)} · Summary
+          <p className="text-xs font-semibold text-w-accent-fg">
+            {formatWeekdayDate(date)}, summary
           </p>
           <h1 className="text-2xl font-extrabold tracking-tight text-w-ink sm:text-3xl">
             Workout Complete

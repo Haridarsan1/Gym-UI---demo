@@ -20,7 +20,7 @@ export default function Program() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-w-subtle">Your training plan, week by week</p>
+          <p className="text-xs font-semibold text-w-subtle">Your training plan, week by week</p>
           <h1 className="text-[1.8rem] font-bold leading-tight tracking-tight text-w-ink lg:text-[2.2rem]">Program</h1>
         </div>
         <Link
@@ -73,7 +73,7 @@ function ProgramContent({ p }: { p: ProgramData }) {
           <div className="space-y-1">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-w-champagne-soft px-3 py-1 text-xs font-semibold text-w-champagne-fg">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Current plan · Version {p.current!.versionNumber}
+              Current plan, version {p.current!.versionNumber}
             </span>
             <h2 id="plan-title" className="pt-1 text-xl font-bold tracking-tight text-w-ink sm:text-2xl">
               {p.current!.name}
@@ -144,13 +144,13 @@ function ProgramContent({ p }: { p: ProgramData }) {
           <WeekPath days={week.days} onOpen={open} selected={shown} inline={split} />
         </section>
         {split && (
-          <div className="w-card sticky top-6 p-6">
+          <section aria-label="Selected workout" className="w-card sticky top-6 p-6">
             {shown ? (
               <PreviewBody date={shown} />
             ) : (
               <p className="text-w-muted">A rest week. Pick another week on the left to preview its workouts.</p>
             )}
-          </div>
+          </section>
         )}
       </div>
       {!split && <PreviewSheet date={preview} onClose={() => setPreview(null)} />}

@@ -36,7 +36,8 @@ test.describe("Review on a phone", () => {
     // The same browser keeps the demo database; switch to the member.
     await page.evaluate(() => localStorage.removeItem("ember.session"));
     await signInAs(page, "u_member_arjun", "/m/progress/reviews");
-    await expect(page.getByText("Bench is moving well. Keep the same loads this week.")).toBeVisible();
+    // The latest shared review is shown twice (the highlight and the list), so look at the first.
+    await expect(page.getByText("Bench is moving well. Keep the same loads this week.").first()).toBeVisible();
     await expect(page.getByText("Mention the shoulder")).toHaveCount(0);
   });
 

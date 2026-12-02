@@ -84,7 +84,7 @@ function WorkoutHomeContent({
 
   const targetMuscles = workout ? Array.from(new Set(workout.exercises.flatMap((x) => x.exercise.muscleGroups))) : [];
   const targetLabel = targetMuscles.length
-    ? targetMuscles.slice(0, 2).map((m) => m.charAt(0).toUpperCase() + m.slice(1)).join(" · ")
+    ? targetMuscles.slice(0, 2).map((m) => m.charAt(0).toUpperCase() + m.slice(1)).join(", ")
     : isWorkout
       ? "Full session"
       : "Recovery";
@@ -95,7 +95,7 @@ function WorkoutHomeContent({
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-w-subtle">Guided 3D Fitness &amp; Movement Library</p>
+          <p className="text-xs font-semibold text-w-subtle">Guided 3D Fitness &amp; Movement Library</p>
           <h1 className="text-[1.8rem] font-bold leading-tight tracking-tight text-w-ink lg:text-[2.2rem]">Workout Studio</h1>
         </div>
         <Link
@@ -110,8 +110,8 @@ function WorkoutHomeContent({
       {/* Assigned by Coach vs Discoverable Library */}
       <section aria-labelledby="assigned-heading" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="assigned-heading" className="text-xs font-semibold uppercase tracking-[0.08em] text-w-subtle">
-            Assigned for you · {formatWeekdayDate(t.today)}
+          <h2 id="assigned-heading" className="text-xs font-semibold text-w-subtle">
+            Assigned for you, {formatWeekdayDate(t.today)}
           </h2>
           {t.trainerName && <span className="text-xs font-medium text-w-muted">Coach {t.trainerName.split(" ")[0]}</span>}
         </div>
@@ -134,8 +134,8 @@ function WorkoutHomeContent({
                 </div>
                 <h3 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">{title}</h3>
                 <p className="mt-1.5 text-sm text-[#B4ABA0]">
-                  {exerciseCount} exercises · ~{minutes} min
-                  {program?.current ? ` · ${program.current.name}` : ""}
+                  {exerciseCount} exercises, about {minutes} min
+                  {program?.current ? `, ${program.current.name}` : ""}
                 </p>
                 {exercises.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-1.5">
@@ -165,7 +165,7 @@ function WorkoutHomeContent({
               <div className="flex flex-col justify-between gap-4 border-t border-w-border bg-w-surface p-6 lg:border-l lg:border-t-0">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-[0.08em] text-w-subtle">Weekly rhythm</span>
+                    <span className="text-xs font-semibold text-w-subtle">Weekly rhythm</span>
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-w-accent-fg">
                       <Flame className="h-3.5 w-3.5" aria-hidden="true" />
                       {t.streakWeeks}-week streak
@@ -345,7 +345,7 @@ function WorkoutHomeContent({
                       <h3 className="mt-2.5 font-bold text-w-ink">{ex.name}</h3>
                       <p className="mt-1 text-xs capitalize text-w-muted">
                         {ex.muscleGroups.join(", ")}
-                        {ex.equipment.length ? ` · ${ex.equipment.join(", ")}` : ""}
+                        {ex.equipment.length ? `, ${ex.equipment.join(", ")}` : ""}
                       </p>
                     </div>
                     <Link

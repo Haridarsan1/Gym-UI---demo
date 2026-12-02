@@ -253,7 +253,7 @@ test.describe("No credits, a frozen membership, and nothing booked", () => {
     await signInAs(page, "u_member_priya", "/m/bookings");
     const c = credits(page);
     await expect(c.getByText("No training sessions left")).toBeVisible();
-    await expect(c).toContainText("Each personal-training session you book holds one session credit.");
+    await expect(c).toContainText("Each 1:1 session holds one credit.");
     await expect(c.getByRole("link", { name: "Buy more sessions" })).toHaveAttribute("href", "/m/membership?buy=sessions");
     await expect(page.getByRole("button", { name: "Book a session" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "No sessions booked" })).toBeVisible();

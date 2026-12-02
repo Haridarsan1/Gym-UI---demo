@@ -61,6 +61,8 @@
     overflow-anchor: none;
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
+    /* On phones the tab bar and its raised action sit over the bottom edge: a control scrolled or focused into view must land above it. */
+    scroll-padding-bottom: 7rem;
     -webkit-text-size-adjust: 100%;
     background: #fbf8f4;
   }

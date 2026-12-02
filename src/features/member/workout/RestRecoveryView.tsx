@@ -92,7 +92,7 @@ export function RestRecoveryView({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <p className="text-xs font-semibold text-clay-muted dark:text-stadium-300 truncate">
-                {over ? "Rest complete" : `Next: Set ${nextSetNumber}/${totalSets} · ${upcomingExerciseName}`}
+                {over ? "Rest complete" : `Next: set ${nextSetNumber} of ${totalSets}, ${upcomingExerciseName}`}
               </p>
             </div>
             <p role="timer" aria-live="off" className="font-display text-3xl font-extrabold tabular-nums leading-none text-clay-ink dark:text-white">
@@ -194,7 +194,7 @@ export function RestRecoveryView({
           <span role="timer" aria-live="off" className="font-display text-5xl font-extrabold text-clay-ink dark:text-white tracking-tight tabular-nums">
             {timeFormatted}
           </span>
-          <span className="text-[0.68rem] font-bold uppercase tracking-wider text-clay-muted dark:text-stadium-400 mt-0.5">
+          <span className="text-[0.68rem] font-bold text-clay-muted dark:text-stadium-400 mt-0.5">
             {paused ? "Paused" : over ? "Ready" : "Remaining"}
           </span>
         </div>
@@ -208,7 +208,7 @@ export function RestRecoveryView({
 
       {/* Upcoming Set Preview Card */}
       <div className="rounded-2xl bg-white/90 dark:bg-stadium-800/90 p-3.5 border border-clay-line/80 dark:border-stadium-700 text-left space-y-1">
-        <p className="text-[0.68rem] font-bold uppercase tracking-wider text-ember-700 dark:text-ember-400">Next Up</p>
+        <p className="text-[0.68rem] font-bold text-ember-700 dark:text-ember-400">Next Up</p>
         <div className="flex items-center justify-between gap-2">
           <h4 className="text-sm font-bold text-clay-ink dark:text-white truncate">
             {upcomingExerciseName}

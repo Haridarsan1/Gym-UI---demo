@@ -75,7 +75,7 @@ export function WeeklySchedule({
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-7 gap-1.5 sm:gap-2" role="listbox" aria-label="Days of the week">
+      <div className="-mx-4 mt-3 grid grid-cols-7 gap-0.5 sm:mx-0 sm:gap-2" role="listbox" aria-label="Days of the week">
         {days.map((day, idx) => {
           const isToday = day === today;
           const isSelected = selectedDay === day;
@@ -102,6 +102,7 @@ export function WeeklySchedule({
               <span className={`text-[0.68rem] font-semibold tracking-wide ${isSelected ? "text-white/85" : "text-w-muted"}`}>
                 {WEEKDAYS[idx]}
               </span>
+              {" "}
               <span className="mt-0.5 font-display text-xl font-extrabold leading-none tabular">
                 {dayNum}
               </span>

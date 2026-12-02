@@ -4,12 +4,12 @@ import { Tooltip } from "@/design/Tooltip";
 import { cn } from "@/lib/format";
 
 /** Compact 1-click Light/Dark toggle for shell headers and sidebars. */
-export function ThemeToggleButton({ className }: { className?: string }) {
+export function ThemeToggleButton({ className, tooltipAlign }: { className?: string; tooltipAlign?: "center" | "end" }) {
   const { resolved, toggle } = useTheme();
   const isDark = resolved === "dark";
   const label = isDark ? "Switch to light theme" : "Switch to dark theme";
   return (
-    <Tooltip label={label}>
+    <Tooltip label={label} align={tooltipAlign}>
       <button
         type="button"
         onClick={toggle}

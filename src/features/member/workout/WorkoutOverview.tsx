@@ -56,8 +56,8 @@ function OverviewContent({
       {/* Header Card */}
       <header className="w-card space-y-4 p-6 sm:p-8">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-w-accent-fg">
-            {formatWeekdayDate(w.date)} · Week {w.weekNumber}
+          <p className="text-xs font-semibold text-w-accent-fg">
+            {formatWeekdayDate(w.date)}, week {w.weekNumber}
           </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-w-ink sm:text-4xl">
             {w.title}
@@ -179,7 +179,7 @@ function OverviewContent({
                       <h3 className="truncate text-base font-bold text-w-ink sm:text-lg">
                         {x.exercise.name}
                       </h3>
-                      <span className="rounded-md bg-w-accent-soft px-2 py-0.5 text-[0.68rem] font-bold uppercase text-w-accent-fg">
+                      <span className="rounded-md bg-w-accent-soft px-2 py-0.5 text-[0.68rem] font-bold text-w-accent-fg">
                         {p.section}
                       </span>
                     </div>

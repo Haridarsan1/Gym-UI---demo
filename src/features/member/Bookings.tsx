@@ -97,6 +97,7 @@ function BookingsHero({
                   <span className="font-display text-5xl font-extrabold leading-none text-white tabular">
                     {d.credits.available}
                   </span>
+                  {" "}
                   <span className="text-sm font-semibold text-white/80">
                     {d.credits.available === 1 ? "session left" : "sessions left"}
                   </span>

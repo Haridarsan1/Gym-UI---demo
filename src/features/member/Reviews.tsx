@@ -66,7 +66,7 @@ function ReviewsHero({ latest, latestCheckIn, totalReviews }: { latest?: ReviewV
             <span>Coaching journal, private notes stay with your coach</span>
           </div>
           <h1 className="mt-3 font-display text-[2.35rem] font-extrabold leading-[0.95] tracking-tight text-white sm:text-[3.1rem]">
-            Reviews &amp; check-ins
+            Reviews and check-ins
           </h1>
           <p className="mt-2.5 max-w-[54ch] text-sm leading-relaxed text-white/80 sm:text-[0.95rem]">
             Shared feedback from your trainer alongside your training check-ins, effort, and recovery signals.
@@ -105,7 +105,7 @@ function ReviewsHero({ latest, latestCheckIn, totalReviews }: { latest?: ReviewV
                 </div>
               </div>
               {latest.unread && (
-                <span className="rounded-full bg-[#fc5200] px-2.5 py-1 text-xs font-bold text-white">New</span>
+                <span className="rounded-full bg-ember-650 px-2.5 py-1 text-xs font-bold text-white">New</span>
               )}
             </div>
             <blockquote className="mt-3.5 border-l-2 border-[#fc5200] pl-3.5 text-[0.95rem] leading-relaxed text-white/95">

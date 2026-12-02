@@ -58,7 +58,7 @@ function WorkoutRow({ day, state, onOpen, selected, inline }: { day: ProgramDay;
           <Icon className="h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-xs font-semibold uppercase tracking-[0.06em] text-w-subtle">{formatWeekdayDate(day.date)}</span>
+          <span className="block text-xs font-semibold text-w-subtle">{formatWeekdayDate(day.date)}</span>
           <span className="block truncate text-lg font-bold text-w-ink">{day.title}</span>
           <span className="block text-sm text-w-muted">
             {look.label}, {day.exerciseCount} exercises, about {day.minutes} min

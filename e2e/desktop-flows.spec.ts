@@ -56,7 +56,7 @@ for (const width of WIDTHS) {
       const before = await completed();
       await noSideways(page, "Progress");
 
-      await nav(page, "Today").click();
+      await nav(page, "Home").click();
       await nav(page, /^Start (today’s )?workout$/).click();
       await expect(page.getByRole("heading", { name: "Arm circles", level: 2 })).toBeVisible();
       await logRemainingSets(page);
@@ -146,7 +146,7 @@ for (const width of WIDTHS) {
       await expect(d.getByRole("status")).toContainText("Renewed");
       await d.getByRole("button", { name: "Done" }).click();
       await expect(d).toHaveCount(0);
-      await nav(page, "Today").click();
+      await nav(page, "Home").click();
       await expect(page.getByRole("complementary", { name: "Payment due" })).toHaveCount(0);
       expect((await readStore(page, "invoices")).filter((i) => i.memberId === "mem_priya" && i.status === "open")).toHaveLength(0);
       expect(problems).toEqual([]);
