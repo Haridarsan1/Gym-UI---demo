@@ -6,6 +6,7 @@ import { openOwner, type OwnerContext } from "@/api/owner";
 import { ptPricingFor } from "@/api/ptPricing";
 import { buildAuditEvent } from "@/domain/audit";
 import { addDays } from "@/domain/dates";
+import { newQrToken } from "@/domain/qrToken";
 import { MAX_ROWS, previewImport, type Preview, type PreviewRow } from "@/domain/memberImport";
 import type { Consent, CreditLedgerEntry, ImportBatch, Member, Membership } from "@/domain/types";
 import type { Session } from "@/app/session";
@@ -84,7 +85,7 @@ export async function runMemberImport(session: Session | null, raw: RunImportInp
       const links = [...new Set([...sharesWith, ...laterSharing])];
       const joined = r.startsOn ?? c.today;
       const member: Member = {
-        id: memberId, tenantId: c.tenantId, name: r.name, phone: r.phone, email: r.email, dateOfBirth: r.dateOfBirth, gender: r.gender, homeBranchId: r.branchId!, joinedOn: joined > c.today ? c.today : joined, qrToken: `qr-${memberId}-${hash(`${memberId}qr`)}`,
+        id: memberId, tenantId: c.tenantId, name: r.name, phone: r.phone, email: r.email, dateOfBirth: r.dateOfBirth, gender: r.gender, homeBranchId: r.branchId!, joinedOn: joined > c.today ? c.today : joined, qrToken: newQrToken(),
         leadSource: r.leadSource ?? "Imported", sharesContactWith: links.length ? links : undefined, importBatchId: batchId,
       };
       await db.members.add(member);

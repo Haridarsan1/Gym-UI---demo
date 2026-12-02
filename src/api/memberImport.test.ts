@@ -55,6 +55,17 @@ describe("the preview", () => {
 });
 
 describe("running it", () => {
+  it("gives every imported member a random pass token that is not made from their id", async () => {
+    const r = await run();
+    const batch = (await db.importBatches.get(r.batchId))!;
+    const made = await db.members.where("id").anyOf(batch.created).toArray();
+    expect(made.length).toBe(7);
+    for (const m of made) {
+      expect(m.qrToken).toMatch(/^qr-[a-z2-7]{26}$/);
+      expect(m.qrToken).not.toContain(m.id);
+    }
+    expect(new Set(made.map((m) => m.qrToken)).size).toBe(7);
+  });
   it("makes each good and shared row’s member with the plan and balances the file gives, and leaves the rest", async () => {
     const r = await run();
     expect(r).toMatchObject({ created: 7, withProblems: 2, leftOut: 0, shared: 2, memberships: 4, credits: 1, repeated: false });

@@ -55,7 +55,7 @@ Dependencies for the server (Fastify, Drizzle, pg-boss) are approved but are not
 3. **Concurrency relies on Dexie.** About 80 `db.transaction("rw", db.tables, …)` blocks assume one writer at a time. Postgres defaults to READ COMMITTED. Each one needs review: invoice numbers (`allocateNumber` is a read then a put), visit decrement on check-in, credit reservation, booking slot (`&slotKey` becomes a partial unique index), class capacity.
 4. **Whole-table reads.** About 284 `toArray()` calls filter in JavaScript, and reports and the dashboard aggregate in the browser. They need SQL aggregates to meet the 2 s p95 target (S06).
 5. **No repository seam.** Nearly every file in `src/api/` imports `db` and takes a browser session. `open()` also seeds demo data inside every call. The functions in `src/domain/` are pure and move over unchanged.
-6. **QR tokens are guessable.** The import builds them as `qr-${memberId}-${hash}` with a 31-multiplier string hash, and new members get only 32 random bits. Being fixed first in M6B (section 8). The deterministic tokens in the demo seed stay, because they are public sample data and `pass.test.ts` pins their format.
+6. **QR tokens were guessable.** The import built them as `qr-${memberId}-${hash}` with a 31-multiplier string hash, and new members got only 32 random bits. Fixed in M6B step 2 (section 8). The deterministic tokens in the demo seed stay, because they are public sample data and `pass.test.ts` pins their format. The deterministic tokens in the demo seed stay, because they are public sample data and `pass.test.ts` pins their format.
 7. **Media is stored in rows** (progress photos in `Measurement.mediaRef`, logos in `Tenant.logoUrl`, as data URLs).
 8. **Time-driven state has no executor:** membership transitions, freeze end, credit expiry, support-session expiry (done lazily on read today), reminders, auto-renew.
 9. **Audit is not atomic or append-only.** Events are separate statements, not part of the action’s transaction, and nothing blocks an update or delete.
@@ -210,7 +210,7 @@ src/api/                        becomes a thin HTTP client with the same signatu
 
 ## 8. QR tokens, and found while converting
 
-- **QR tokens (next step, not yet done):** new members and imported members will get `qr-` plus 130 random bits from `crypto.getRandomValues`. The desk pass code is the first 18 characters after `qr-`, about 90 bits. Existing tokens keep working because nothing is migrated. The server will store only a hash (`qr_token_hash`) and rotate it on request.
+- **QR tokens (done):** new members and imported members get `qr-` plus 130 random bits from `crypto.getRandomValues`. The desk pass code is the first 18 characters after `qr-`, about 90 bits. Existing tokens keep working because nothing is migrated. The seed’s deterministic tokens are left as they are. The server will store only a hash (`qr_token_hash`) and rotate it on request.
 - **Found while converting:**
   - `CheckIn` has no idempotency key and its id is derived from the client’s key (`ci_${key}`). On the server the id is generated and the key is a unique column.
   - Some ids are built from client input: `inv_chg_${key}`, `rq_${key}`. The same fix applies.

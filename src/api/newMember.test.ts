@@ -92,7 +92,8 @@ describe("registering a member", () => {
     expect(r.payment!.receiptNumber).toMatch(/^RCP-2026-\d{4}$/);
     const m = (await db.members.get(r.memberId))!;
     expect(m).toMatchObject({ homeBranchId: "br_andheri", joinedOn: "2026-11-17", leadSource: "Walk-in", phone: "9876543210" });
-    expect(m.qrToken).toMatch(/^qr-mem_w_/);
+    expect(m.qrToken).toMatch(/^qr-[a-z2-7]{26}$/);
+    expect(m.qrToken).not.toContain(m.id);
     const consents = (await db.consents.where("memberId").equals(r.memberId).toArray()).map((c) => c.scope).sort();
     expect(consents).toEqual(["assessments", "data_processing", "photos"]);
     expect((await db.consents.where("memberId").equals(r.memberId).first())).toMatchObject({ noticeVersion: "2026-01", recordedBy: "u_desk_andheri" });

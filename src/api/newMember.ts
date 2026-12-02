@@ -10,6 +10,7 @@ import { buildAuditEvent } from "@/domain/audit";
 import { now } from "@/api/clock";
 import { amountDuePaise, invoiceTotals, placeOfSupplyFor, type InvoiceTotals } from "@/domain/billing";
 import { addDays } from "@/domain/dates";
+import { newQrToken } from "@/domain/qrToken";
 import { Member as MemberSchema } from "@/domain/types/core";
 import type { CreditLedgerEntry, EmailLogEntry, Invoice, Member, Membership, MembershipPlan, Payment, TrainerAssignment } from "@/domain/types";
 import { formatDate, formatRupees } from "@/lib/when";
@@ -197,7 +198,7 @@ export async function registerMember(session: Session | null, raw: RegisterInput
     // Everything is valid: write it.
     const member: Member = {
       id: memberId, tenantId: c.tenantId, name: input.member.name.replace(/\s+/g, " "), phone: input.member.phone, email: input.member.email, dateOfBirth: input.member.dateOfBirth, gender: input.member.gender,
-      homeBranchId: input.branchId, joinedOn: c.today, qrToken: `qr-${memberId}-${(globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36)).replace(/-/g, "").slice(0, 8)}`, emergencyContact: input.member.emergencyContact, leadSource: input.member.leadSource?.trim() || undefined,
+      homeBranchId: input.branchId, joinedOn: c.today, qrToken: newQrToken(), emergencyContact: input.member.emergencyContact, leadSource: input.member.leadSource?.trim() || undefined,
       sharesContactWith: dup.sharing.length ? dup.sharing.map((x) => x.memberId) : undefined,
     };
     await db.members.add(member);

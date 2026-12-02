@@ -412,7 +412,7 @@ Build notes: [docs/milestones/M6.md](milestones/M6.md)
 The audit, decisions, schema and server layout are in [docs/BACKEND.md](BACKEND.md). Work is on branch `m6b-backend`; the demo keeps working at every step.
 
 - [x] Step 1: backend plan written (`docs/BACKEND.md`)
-- [ ] Step 2: crypto-random QR tokens (new and imported members)
+- [x] Step 2: crypto-random QR tokens (new and imported members)
 - [ ] Step 3: repository interfaces with Dexie as the first implementation, contract tests and a ratchet test
 - [ ] Step 4: identity (`context.ts`, `memberInvites.ts`) on repositories
 - [ ] Step 5: check-in and pass on repositories
