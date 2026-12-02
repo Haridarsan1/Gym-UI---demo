@@ -16,7 +16,13 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] }
+    "paths": {
+      "@/domain/*": ["packages/shared/src/domain/*"],
+      "@/lib/when": ["packages/shared/src/lib/when.ts"],
+      "@/api/repo/ports": ["packages/shared/src/repo/ports.ts"],
+      "@/api/repo/contract": ["packages/shared/src/repo/contract.ts"],
+      "@/*": ["src/*"]
+    }
   },
-  "include": ["src", "e2e", "playwright.config.ts", "vitest.config.ts"]
+  "include": ["src", "packages/shared/src", "config", "e2e", "playwright.config.ts", "vitest.config.ts"]
 }

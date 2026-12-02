@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath, URL } from "node:url";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { sharedAliases } from "./config/shared-aliases";
 
 /**
  * The home page is loaded lazily so that the app routes (/m, /t, /desk…) and the login and signup pages don’t download
@@ -109,6 +110,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: [
+      ...sharedAliases,
       { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
       // Dexie’s modern build (no legacy syntax) instead of the one its package wrapper picks.
       { find: /^dexie$/, replacement: fileURLToPath(new URL("./node_modules/dexie/dist/modern/dexie.mjs", import.meta.url)) },

@@ -38,6 +38,7 @@ Add the `test` and `e2e` scripts in milestone M0 if they don’t exist yet.
 ## Architecture rules
 
 - **Screens never touch storage directly.** All data goes through `src/api/` (TanStack Query hooks on top). In demo mode `src/api/` is backed by the Dexie database in `src/demo/`; later it becomes HTTP calls with the same signatures.
+- **Shared code lives in `packages/shared/`** (`src/domain/`, the repository ports and contract suite in `src/repo/`, `src/lib/when.ts`) and is imported by the same names as before (`@/domain/…`, `@/api/repo/ports`); aliases in `tsconfig.json`, `config/shared-aliases.ts` and `server/tsconfig.json` point there. No Dexie, React or browser APIs in it. It is not an npm workspace.
 - **API code reaches data through repositories** (`src/api/repo/`, bound to one gym, one implementation per backend). New files never import `@/demo/db`; `src/api/repoBoundary.test.ts` lists the files not yet converted, and the list only shrinks. Plan: `docs/BACKEND.md`.
 - **Business rules live in `src/domain/` as pure TypeScript functions** with unit tests: membership lifecycle (M02), check-in eligibility and scan window (M05), credit ledger (M06), billing, taxes and refunds (M03, M04), metrics (P02, P03), report definitions (O07), permissions (S03).
 - **Permissions:** every route, navigation item, button and API call checks `src/domain/permissions.ts`. Deny by default. Members see only their own records; trainers only assigned members; branch managers only their branches; desk staff never see assessments or progress photos.

@@ -1,0 +1,10 @@
+{
+  "name": "@ember/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Code the web app and the server both run: the domain rules and types, the repository ports and their contract suite, and (from M6B step 2) the portable services. Imported by path alias, not installed: this is not an npm workspace, so the web app's install and build are unchanged.",
+  "type": "module",
+  "peerDependencies": {
+    "zod": "4.6.7"
+  }
+}

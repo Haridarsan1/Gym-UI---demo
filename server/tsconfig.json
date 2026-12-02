@@ -13,7 +13,14 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
-    "paths": { "@/*": ["../src/*"], "@server/*": ["src/*"] }
+    "paths": {
+      "@/domain/*": ["../packages/shared/src/domain/*"],
+      "@/lib/when": ["../packages/shared/src/lib/when.ts"],
+      "@/api/repo/ports": ["../packages/shared/src/repo/ports.ts"],
+      "@/api/repo/contract": ["../packages/shared/src/repo/contract.ts"],
+      "@/*": ["../src/*"],
+      "@server/*": ["src/*"]
+    }
   },
   "include": ["src", "vitest.config.ts", "drizzle.config.ts"]
 }
