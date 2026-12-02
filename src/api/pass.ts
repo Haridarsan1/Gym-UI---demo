@@ -1,5 +1,5 @@
 import { policiesFor } from "@/api/policies";
-import { db } from "@/demo/db";
+import { repos } from "@/api/repo";
 import { assertCan } from "@/api/context";
 import { ApiError } from "@/api/errors";
 import { openMember } from "@/api/member";
@@ -74,9 +74,10 @@ export async function getPass(session: Session | null): Promise<PassData> {
   const c = await openMember(session);
   assertCan(c.principal, "checkin.read", c.resource);
   assertCan(c.principal, "membership.read", c.resource);
+  const g = repos.forGym(c.tenantId);
   const [member, tenant, memberships, checkIns, branches, invoices, payments] = await Promise.all([
-    db.members.get(c.memberId), db.tenants.get(c.tenantId), db.memberships.where("memberId").equals(c.memberId).toArray(), db.checkIns.where("memberId").equals(c.memberId).toArray(),
-    db.branches.where("tenantId").equals(c.tenantId).toArray(), db.invoices.where("memberId").equals(c.memberId).toArray(), db.payments.where("memberId").equals(c.memberId).toArray(),
+    g.members.get(c.memberId), g.gym.get(), g.memberships.listForMember(c.memberId), g.checkIns.listForMember(c.memberId),
+    g.branches.list(), g.invoices.listForMember(c.memberId), g.payments.listForMember(c.memberId),
   ]);
   if (!member) throw new ApiError("not_found", "We couldn’t find your membership record. Ask the front desk.");
   const branchName = new Map(branches.map((b) => [b.id, b.name]));
@@ -123,12 +124,12 @@ export interface ScanResult {
 export async function simulateDoorScan(session: Session | null): Promise<ScanResult> {
   const c = await openMember(session);
   assertCan(c.principal, "checkin.read", c.resource);
-  return db.transaction("rw", db.tables, async () => {
-    const member = await db.members.get(c.memberId);
+  return repos.transaction(c.tenantId, async (g) => {
+    const member = await g.members.get(c.memberId);
     if (!member) throw new ApiError("not_found", "We couldn’t find your membership record. Ask the front desk.");
     const [memberships, recent, invoices, payments, staff] = await Promise.all([
-      db.memberships.where("memberId").equals(c.memberId).toArray(), db.checkIns.where("memberId").equals(c.memberId).toArray(), db.invoices.where("memberId").equals(c.memberId).toArray(),
-      db.payments.where("memberId").equals(c.memberId).toArray(), db.staffRoles.where("tenantId").equals(c.tenantId).toArray(),
+      g.memberships.listForMember(c.memberId), g.checkIns.listForMember(c.memberId), g.invoices.listForMember(c.memberId),
+      g.payments.listForMember(c.memberId), g.staff.listByGym(),
     ]);
     const current = currentMembership(memberships);
     const dues = invoices.some((i) => (i.status === "open" || i.status === "partially_paid") && !isUnpaidCart(i, payments.filter((p) => p.invoiceId === i.id)) && amountDuePaise(i, payments.filter((p) => p.invoiceId === i.id)) > 0);
@@ -136,11 +137,11 @@ export async function simulateDoorScan(session: Session | null): Promise<ScanRes
     const d = checkInDecision({ membership: current, branchId: member.homeBranchId, today: c.today, nowIso: c.nowIso, recent, hasOpenDues: dues, scanWindowMinutes: policy.repeatScanWindowMinutes, gymGraceDays: policy.graceDays });
     const message = d.reason ? denyText(d.reason, current ? { startsOn: current.startsOn, endsOn: current.endsOn, freezeTo: current.freezes.at(-1)?.to } : undefined) : d.result === "repeat_scan" ? "You scanned a moment ago, so no extra visit was used." : "Checked in.";
     const door = staff.find((s) => s.role === "front_desk" && s.branchIds.includes(member.homeBranchId))?.userId ?? staff.find((s) => s.role === "owner")?.userId ?? c.principal.userId;
-    await db.checkIns.add({
+    await g.checkIns.add({
       id: `ci_${c.memberId}_${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}${Math.random().toString(36).slice(2)}`}`, tenantId: c.tenantId, memberId: c.memberId, branchId: member.homeBranchId, membershipId: current?.id, at: c.nowIso, method: "qr",
       result: d.result, message: d.reason ? message : undefined, visitDebited: d.visitDebited, recordedBy: door,
     });
-    if (d.visitDebited && current) await db.memberships.update(current.id, { visitsRemaining: Math.max(0, (current.visitsRemaining ?? 1) - 1) });
+    if (d.visitDebited && current) await g.memberships.update(current.id, { visitsRemaining: Math.max(0, (current.visitsRemaining ?? 1) - 1) });
     return { result: d.result, message, at: c.nowIso };
   });
 }

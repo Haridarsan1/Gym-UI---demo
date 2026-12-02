@@ -1,4 +1,4 @@
-import { db } from "@/demo/db";
+import { repos, type GymRepos } from "@/api/repo";
 import { assertCan } from "@/api/context";
 import { ApiError } from "@/api/errors";
 import { assertInBranch, memberInScope, openDesk, type DeskContext } from "@/api/desk";
@@ -7,7 +7,7 @@ import { now } from "@/api/clock";
 import { checkInDecision, enteredOk, staffDenyText, type DenyReason } from "@/domain/checkin";
 import { amountDuePaise, isUnpaidCart } from "@/domain/billing";
 import { policiesFor } from "@/api/policies";
-import { istDateOf } from "@/domain/dates";
+import { istDateOf, istDayRange } from "@/domain/dates";
 import { currentMembership } from "@/domain/membership";
 import type { CheckIn, Member } from "@/domain/types";
 import type { Session } from "@/app/session";
@@ -28,21 +28,15 @@ export interface MemberHit {
   status?: string;
 }
 
-const digits = (s: string) => s.replace(/\D/g, "");
-
 /** Members at the desk’s branches whose name, phone or code matches. Needs two characters. */
 export async function searchMembers(session: Session | null, query: string): Promise<MemberHit[]> {
   const c = await openDesk(session, "checkin.record");
   const q = query.trim().toLowerCase();
   if (q.length < 2) return [];
-  const [members, branches, memberships] = await Promise.all([db.members.where("tenantId").equals(c.tenantId).toArray(), db.branches.where("tenantId").equals(c.tenantId).toArray(), db.memberships.where("tenantId").equals(c.tenantId).toArray()]);
+  const g = repos.forGym(c.tenantId);
+  const hits = await g.members.search({ branchIds: c.branchIds, query: q, limit: 8 });
+  const [branches, memberships] = await Promise.all([g.branches.list(), g.memberships.listForMembers(hits.map((m) => m.id))]);
   const bn = new Map(branches.map((b) => [b.id, b.name]));
-  const d = digits(q);
-  const hits = members
-    .filter((m) => !m.archivedAt && c.branchIds.includes(m.homeBranchId))
-    .filter((m) => m.name.toLowerCase().includes(q) || (d.length >= 3 && digits(m.phone).includes(d)) || m.qrToken.toLowerCase().includes(q) || m.id.toLowerCase() === q)
-    .sort((a, b) => Number(b.name.toLowerCase().startsWith(q)) - Number(a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name))
-    .slice(0, 8);
   return hits.map((m) => {
     const cur = currentMembership(memberships.filter((x) => x.memberId === m.id));
     return { memberId: m.id, name: m.name, phone: m.phone, branchName: bn.get(m.homeBranchId) ?? "", planName: cur?.terms.name, status: cur?.status };
@@ -101,16 +95,16 @@ function parse(raw: CheckInInput): CheckInInput {
 
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }).replace(/\b(am|pm)\b/i, (m) => m.toLowerCase());
 
-async function outcomeFor(_c: DeskContext, row: CheckIn, member: Member, canOverride: boolean, repeated: boolean): Promise<CheckInOutcome> {
+async function outcomeFor(g: GymRepos, row: CheckIn, member: Member, canOverride: boolean, repeated: boolean): Promise<CheckInOutcome> {
   const [memberships, invoices, payments, branch, users] = await Promise.all([
-    db.memberships.where("memberId").equals(member.id).toArray(), db.invoices.where("memberId").equals(member.id).toArray(), db.payments.where("memberId").equals(member.id).toArray(),
-    db.branches.get(row.branchId), row.overriddenBy ? db.users.get(row.overriddenBy) : Promise.resolve(undefined),
+    g.memberships.listForMember(member.id), g.invoices.listForMember(member.id), g.payments.listForMember(member.id),
+    g.branches.get(row.branchId), row.overriddenBy ? g.users.get(row.overriddenBy) : Promise.resolve(undefined),
   ]);
   const cur = currentMembership(memberships);
   const owed = invoices.filter((i) => (i.status === "open" || i.status === "partially_paid") && !isUnpaidCart(i, payments.filter((p) => p.invoiceId === i.id)));
   const dueAmounts = owed.map((i) => amountDuePaise(i, payments.filter((p) => p.invoiceId === i.id))).filter((n) => n > 0);
   const first = member.name.split(" ")[0] ?? member.name;
-  const earlier = (await db.checkIns.where("memberId").equals(member.id).toArray()).filter((x) => x.id !== row.id && enteredOk(x.result) && x.result !== "repeat_scan" && x.branchId === row.branchId && Date.parse(x.at) <= Date.parse(row.at)).sort((a, b) => b.at.localeCompare(a.at))[0];
+  const earlier = (await g.checkIns.listForMember(member.id)).filter((x) => x.id !== row.id && enteredOk(x.result) && x.result !== "repeat_scan" && x.branchId === row.branchId && Date.parse(x.at) <= Date.parse(row.at)).sort((a, b) => b.at.localeCompare(a.at))[0];
   const over = !!cur && cur.endsOn !== undefined && cur.endsOn < istDateOf(row.at);
   const reason = (row.message ? (/^reason:(\w+)/.exec(row.message)?.[1] as DenyReason | undefined) : undefined);
   const headline =
@@ -147,16 +141,14 @@ export async function checkInMember(session: Session | null, raw: CheckInInput):
   const c = await openDesk(session, "checkin.record");
   assertInBranch(c, "checkin.record", input.branchId);
   if (!input.memberId && !input.token) throw new ApiError("invalid", "Choose a member or scan a pass.");
-  return db.transaction("rw", db.tables, async () => {
+  return repos.transaction(c.tenantId, async (g) => {
     const id = `ci_${input.key}`;
-    const again = await db.checkIns.get(id);
-    let member: Member | undefined;
-    if (input.token) member = (await db.members.where("tenantId").equals(c.tenantId).toArray()).find((m) => m.qrToken === input.token);
-    else member = await db.members.get(input.memberId!);
-    if (!member || member.tenantId !== c.tenantId || member.archivedAt) throw new ApiError("not_found", input.token ? "That pass isn’t one of this gym’s. Search for the member instead." : "We couldn’t find this member.");
-    if (again) return outcomeFor(c, again, member, canOverrideNow(c, again.branchId), true);
+    const again = await g.checkIns.get(id);
+    const member: Member | undefined = input.token ? await g.members.findByQrToken(input.token) : await g.members.get(input.memberId!);
+    if (!member || member.archivedAt) throw new ApiError("not_found", input.token ? "That pass isn’t one of this gym’s. Search for the member instead." : "We couldn’t find this member.");
+    if (again) return outcomeFor(g, again, member, canOverrideNow(c, again.branchId), true);
     const [memberships, recent, invoices, payments] = await Promise.all([
-      db.memberships.where("memberId").equals(member.id).toArray(), db.checkIns.where("memberId").equals(member.id).toArray(), db.invoices.where("memberId").equals(member.id).toArray(), db.payments.where("memberId").equals(member.id).toArray(),
+      g.memberships.listForMember(member.id), g.checkIns.listForMember(member.id), g.invoices.listForMember(member.id), g.payments.listForMember(member.id),
     ]);
     const cur = currentMembership(memberships);
     const dues = invoices.some((i) => (i.status === "open" || i.status === "partially_paid") && !isUnpaidCart(i, payments.filter((p) => p.invoiceId === i.id)) && amountDuePaise(i, payments.filter((p) => p.invoiceId === i.id)) > 0);
@@ -166,9 +158,9 @@ export async function checkInMember(session: Session | null, raw: CheckInInput):
       id, tenantId: c.tenantId, memberId: member.id, branchId: input.branchId, membershipId: cur?.id, at: c.nowIso, method: input.method, result: d.result,
       message: d.reason ? `reason:${d.reason}` : undefined, visitDebited: d.visitDebited, recordedBy: c.principal.userId,
     };
-    await db.checkIns.add(row);
-    if (d.visitDebited && cur) await db.memberships.update(cur.id, { visitsRemaining: Math.max(0, (cur.visitsRemaining ?? 1) - 1) });
-    return outcomeFor(c, row, member, canOverrideNow(c, input.branchId), false);
+    await g.checkIns.add(row);
+    if (d.visitDebited && cur) await g.memberships.update(cur.id, { visitsRemaining: Math.max(0, (cur.visitsRemaining ?? 1) - 1) });
+    return outcomeFor(g, row, member, canOverrideNow(c, input.branchId), false);
   });
 }
 
@@ -188,24 +180,25 @@ export async function overrideCheckIn(session: Session | null, raw: OverrideInpu
   const c = await openDesk(session, "checkin.override");
   const reason = input.reason.trim();
   if (reason.length < 3) throw new ApiError("invalid", "Say why you are letting them in. The reason is kept and audited.");
-  return db.transaction("rw", db.tables, async () => {
+  return repos.transaction(c.tenantId, async (g) => {
     const id = `ci_${input.key}`;
-    const denied = await db.checkIns.get(input.checkInId);
-    if (!denied || denied.tenantId !== c.tenantId) throw new ApiError("not_found", "We couldn’t find that check-in.");
+    const denied = await g.checkIns.get(input.checkInId);
+    if (!denied) throw new ApiError("not_found", "We couldn’t find that check-in.");
     assertInBranch(c, "checkin.override", denied.branchId);
     const member = await memberInScope(c, "checkin.record", denied.memberId);
-    const prior = await db.checkIns.get(id);
-    if (prior) return outcomeFor(c, prior, member, false, true);
+    const prior = await g.checkIns.get(id);
+    if (prior) return outcomeFor(g, prior, member, false, true);
     const cap = c.principal.limits?.maxOverridesPerDay;
     if (cap != null) {
-      const used = (await db.checkIns.where("tenantId").equals(c.tenantId).filter((x) => x.result === "override" && x.recordedBy === c.principal.userId && istDateOf(x.at) === c.today).toArray()).length;
+      const day = istDayRange(c.today);
+      const used = await g.checkIns.countOverridesBy(c.principal.userId, day.from, day.to);
       if (used >= cap) throw new ApiError("forbidden", `You have used your ${cap} ${cap === 1 ? "override" : "overrides"} for today. Ask a manager to let ${member.name.split(" ")[0]} in.`);
     }
     if (denied.result !== "denied") throw new ApiError("conflict", "That check-in wasn’t turned away, so there is nothing to override.");
     const row: CheckIn = { id, tenantId: c.tenantId, memberId: member.id, branchId: denied.branchId, membershipId: denied.membershipId, at: c.nowIso, method: "desk", result: "override", message: denied.message, visitDebited: false, recordedBy: c.principal.userId, overriddenBy: c.principal.userId, overrideReason: reason };
-    await db.checkIns.add(row);
-    await db.auditEvents.add(buildAuditEvent(c.principal, { action: "checkin.override", reason, entityType: "check_in", entityId: id, memberId: member.id, details: { denied: denied.message?.replace("reason:", "") ?? null, branchId: denied.branchId } }, `ae_${crypto.randomUUID()}`, now()));
-    return outcomeFor(c, row, member, false, false);
+    await g.checkIns.add(row);
+    await g.audit.append(buildAuditEvent(c.principal, { action: "checkin.override", reason, entityType: "check_in", entityId: id, memberId: member.id, details: { denied: denied.message?.replace("reason:", "") ?? null, branchId: denied.branchId } }, `ae_${crypto.randomUUID()}`, now()));
+    return outcomeFor(g, row, member, false, false);
   });
 }
 
@@ -235,10 +228,13 @@ export interface TodayData {
 export async function getTodayCheckIns(session: Session | null, branchId: string): Promise<TodayData> {
   const c = await openDesk(session, "checkin.read");
   assertInBranch(c, "checkin.read", branchId);
-  const [rows, members, users, branch] = await Promise.all([db.checkIns.where("tenantId").equals(c.tenantId).toArray(), db.members.where("tenantId").equals(c.tenantId).toArray(), db.users.where("tenantId").equals(c.tenantId).toArray(), db.branches.get(branchId)]);
+  const g = repos.forGym(c.tenantId);
+  const day = istDayRange(c.today);
+  const [rows, branch] = await Promise.all([g.checkIns.listForBranchBetween(branchId, day.from, day.to), g.branches.get(branchId)]);
+  const mine = rows.sort((a, b) => b.at.localeCompare(a.at));
+  const [members, users] = await Promise.all([g.members.getMany([...new Set(mine.map((r) => r.memberId))]), g.users.getMany([...new Set(mine.map((r) => r.recordedBy))])]);
   const name = new Map(members.map((m) => [m.id, m.name]));
   const staff = new Map(users.map((u) => [u.id, u.name]));
-  const mine = rows.filter((r) => r.branchId === branchId && istDateOf(r.at) === c.today).sort((a, b) => b.at.localeCompare(a.at));
   return {
     today: c.today, branchName: branch?.name ?? "",
     entered: new Set(mine.filter((r) => enteredOk(r.result)).map((r) => r.memberId)).size, denied: mine.filter((r) => r.result === "denied").length, overrides: mine.filter((r) => r.result === "override").length,

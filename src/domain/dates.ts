@@ -28,6 +28,11 @@ export function istDateTime(date: string, time: string): string {
   return new Date(Date.parse(`${date}T${time}:00Z`) - 5.5 * 3600_000).toISOString();
 }
 
+/** One India calendar day as two instants: from midnight up to, but not including, the next midnight. A timestamp `t` is on `date` exactly when `from <= t < to`, so a database can use its time index. */
+export function istDayRange(date: string): { from: string; to: string } {
+  return { from: istDateTime(date, "00:00"), to: istDateTime(addDays(date, 1), "00:00") };
+}
+
 /** The India time (HH:mm) of an ISO timestamp. */
 export function istTime(iso: string): string {
   return new Date(Date.parse(iso) + 5.5 * 3600_000).toISOString().slice(11, 16);
