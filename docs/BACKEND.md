@@ -201,6 +201,8 @@ src/api/                        becomes a thin HTTP client with the same signatu
 ## 7. Migration order
 
 1. **Repository seam (browser).** Interfaces in `src/api/repo/` with Dexie as the first implementation. Every method is scoped to one gym by construction, so `get(id)` of another gym’s row returns nothing. A reusable contract test (`describeRepoContract`) runs against Dexie now and against Drizzle later. A ratchet test (`src/api/repoBoundary.test.ts`) lists the files that may still import `@/demo/db` and shrinks as files move. Converted in this order: identity (`context.ts`, `memberInvites.ts`), then check-in and pass, then members, memberships, billing, credits, bookings, training.
+
+   Built (step 3): `src/api/repo/ports.ts` (portable interfaces), `dexie/` (the implementation), `contract.ts` (the shared suite: isolation for every method, scoped writes, the named cross-gym reads, transaction rollback including the audit event), and `repoBoundary.test.ts` (the ratchet). A `GymRepos` is bound to one gym: another gym’s row looks like a row that does not exist, and writing a row that carries another gym’s id throws `TenantMismatchError`. `Repos.global` has exactly two reads that cannot know the gym yet: a login by id, and an invitation by token.
 2. **Server skeleton.** Fastify, Drizzle, migrations for the schema above, RLS, the `withGym` transaction helper, auth.
 3. **First vertical slice on the server:** identity, members, check-in. The web app calls it over HTTP behind a flag; demo mode stays the default.
 4. **Transaction-heavy modules** (billing, credits, bookings), each with concurrency tests for the races in section 4.
@@ -215,3 +217,5 @@ src/api/                        becomes a thin HTTP client with the same signatu
   - `CheckIn` has no idempotency key and its id is derived from the client’s key (`ci_${key}`). On the server the id is generated and the key is a unique column.
   - Some ids are built from client input: `inv_chg_${key}`, `rq_${key}`. The same fix applies.
   - The desk’s QR lookup scans every member of the gym. In SQL it compares a hash on an index.
+  - **The member invitation token is guessable too.** `memberInvites.ts` makes it as `inv_` plus two 31-multiplier string hashes of the member id and the batch key. The join page has no session, so the link is the only proof of identity. It needs the same fix as the QR token (random, stored as a hash, with an expiry). Not yet changed.
+  - Unconverted helpers (`policiesFor`, `memberInScope`, `openDesk`, `openMember`) still read the database directly. They join the same Dexie transaction, so files can be converted one at a time. `gymPolicies` and the desk and member context are the next ports.

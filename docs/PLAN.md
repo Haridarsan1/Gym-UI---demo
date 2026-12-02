@@ -413,7 +413,7 @@ The audit, decisions, schema and server layout are in [docs/BACKEND.md](BACKEND.
 
 - [x] Step 1: backend plan written (`docs/BACKEND.md`)
 - [x] Step 2: crypto-random QR tokens (new and imported members)
-- [ ] Step 3: repository interfaces with Dexie as the first implementation, contract tests and a ratchet test
+- [x] Step 3: repository interfaces with Dexie as the first implementation, contract tests (`src/api/repo/contract.ts`) and a ratchet test (`src/api/repoBoundary.test.ts`)
 - [ ] Step 4: identity (`context.ts`, `memberInvites.ts`) on repositories
 - [ ] Step 5: check-in and pass on repositories
 - [ ] Convert the rest of `src/api/` to repositories (members, memberships, billing, credits, bookings, training); the ratchet test lists what is left

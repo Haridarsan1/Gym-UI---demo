@@ -1,0 +1,27 @@
+import { db } from "@/demo/db";
+import type { GymRepos, Repos } from "@/api/repo/ports";
+import { consents, members, staff, users } from "@/api/repo/dexie/people";
+import { invoices, memberships, payments } from "@/api/repo/dexie/money";
+import { audit, branches, checkIns, emailLog, gym } from "@/api/repo/dexie/ops";
+
+/**
+ * The browser’s implementation: IndexedDB through Dexie. Together with `src/demo/` this is the only code that may import the database.
+ * `transaction` keeps the demo’s old guarantee (one writer at a time across every table), and Dexie lets code that has not been converted yet, and still
+ * uses `db` directly, join the same transaction, so files can move to repositories one at a time.
+ */
+export function dexieGymRepos(tenantId: string): GymRepos {
+  const t = tenantId;
+  return { tenantId: t, gym: gym(t), users: users(t), staff: staff(t), members: members(t), consents: consents(t), branches: branches(t), memberships: memberships(t), invoices: invoices(t), payments: payments(t), checkIns: checkIns(t), emailLog: emailLog(t), audit: audit(t) };
+}
+
+export const dexieRepos: Repos = {
+  forGym: dexieGymRepos,
+  transaction: (tenantId, fn) => db.transaction("rw", db.tables, () => fn(dexieGymRepos(tenantId))),
+  global: {
+    users: { get: (id) => db.users.get(id) },
+    members: {
+      // A scan of every gym, kept behind this one name. Postgres looks up a hash of the token on an index.
+      findByInviteToken: async (token) => (await db.members.toArray()).find((m) => m.appInvite?.token === token),
+    },
+  },
+};

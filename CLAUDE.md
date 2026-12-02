@@ -33,6 +33,7 @@ Add the `test` and `e2e` scripts in milestone M0 if they don’t exist yet.
 ## Architecture rules
 
 - **Screens never touch storage directly.** All data goes through `src/api/` (TanStack Query hooks on top). In demo mode `src/api/` is backed by the Dexie database in `src/demo/`; later it becomes HTTP calls with the same signatures.
+- **API code reaches data through repositories** (`src/api/repo/`, bound to one gym, one implementation per backend). New files never import `@/demo/db`; `src/api/repoBoundary.test.ts` lists the files not yet converted, and the list only shrinks. Plan: `docs/BACKEND.md`.
 - **Business rules live in `src/domain/` as pure TypeScript functions** with unit tests: membership lifecycle (M02), check-in eligibility and scan window (M05), credit ledger (M06), billing, taxes and refunds (M03, M04), metrics (P02, P03), report definitions (O07), permissions (S03).
 - **Permissions:** every route, navigation item, button and API call checks `src/domain/permissions.ts`. Deny by default. Members see only their own records; trainers only assigned members; branch managers only their branches; desk staff never see assessments or progress photos.
 - **Idempotency:** workout submissions, payments, gateway events and imports carry an idempotency key; repeating them must not create duplicates.
