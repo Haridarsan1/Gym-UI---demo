@@ -31,7 +31,7 @@ export function Goals({ goals }: { goals: GoalView[] }) {
               <li key={g.id} className="rounded-xl border border-w-border bg-w-surface-alt p-4">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="font-bold leading-snug text-w-ink">{g.title}</h3>
-                  <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${done ? "bg-w-sage-soft text-w-sage" : g.status === "active" ? "bg-w-ember-soft text-w-ember" : "bg-w-surface text-w-muted border border-w-border"}`}>
+                  <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${done ? "bg-w-sage-soft text-w-sage-fg" : g.status === "active" ? "bg-w-ember-soft text-w-ember" : "bg-w-surface text-w-muted border border-w-border"}`}>
                     {done && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                     {GOAL_STATUS_WORDS[g.status]}
                   </span>

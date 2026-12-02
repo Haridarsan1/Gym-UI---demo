@@ -196,6 +196,8 @@ test.describe("Templates on a phone", () => {
     await expect(page.getByText("Shared with the gym", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Archive" }).click();
     await expect(page.getByText("Template archived")).toBeVisible();
+    // The toast pauses while the pointer is over it and sits over the button that replaces Archive, so close it first, as a person would.
+    await page.getByRole("button", { name: "Dismiss" }).click();
     await page.getByRole("button", { name: "Restore" }).click();
     await expect(page.getByText("Template restored")).toBeVisible();
   });

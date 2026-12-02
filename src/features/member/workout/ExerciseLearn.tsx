@@ -78,7 +78,7 @@ function ExerciseLearnInner() {
         <div className="space-y-5">
           <div className="clay dark:bg-stadium-900 p-6 rounded-[2rem] border border-transparent dark:border-stadium-700 space-y-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-ember-700 dark:text-ember-400">
+              <p className="text-xs font-bold text-ember-700 dark:text-ember-400">
                 Instructional Demonstration
               </p>
               <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-clay-ink dark:text-white">

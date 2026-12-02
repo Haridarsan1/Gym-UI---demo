@@ -172,7 +172,6 @@ export function WorkoutCard({ t }: { t: TodayData }) {
         </span>
         {p.newPlan && (
           <>
-            <span aria-hidden="true" className="text-[#5C554E]">·</span>
             <span className="inline-flex rounded-full bg-[#B7A2C9]/20 px-2.5 py-0.5 text-xs font-semibold text-[#D1C2DF]">
               New plan from {coach(p.authorName)}, {formatDayMonth(p.startedOn)}
             </span>

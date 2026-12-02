@@ -40,7 +40,7 @@ function Preview({ w, onClose }: { w: WorkoutView; onClose?: () => void }) {
     <div>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-w-subtle">{formatWeekdayDate(w.date)} · Week {w.weekNumber}</p>
+          <p className="text-xs font-semibold text-w-subtle">{formatWeekdayDate(w.date)}, week {w.weekNumber}</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-w-ink">{w.title}</h2>
           <p className="mt-1 text-sm text-w-muted">
             {w.exercises.filter((x) => x.prescription.section === "main").length} exercises, about {w.minutes} min. {w.versionName}, version {w.versionNumber}.
@@ -54,7 +54,7 @@ function Preview({ w, onClose }: { w: WorkoutView; onClose?: () => void }) {
       </div>
       {sections.map(({ s, items }) => (
         <section key={s} aria-label={SECTION[s]} className="mt-5">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-w-subtle">{SECTION[s]}</h3>
+          <h3 className="text-xs font-semibold text-w-subtle">{SECTION[s]}</h3>
           <ul className="mt-2 space-y-2.5">
             {items.map((x) => {
               const did = entryFor(w.entries, x.prescription);

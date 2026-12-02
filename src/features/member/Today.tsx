@@ -30,7 +30,7 @@ function TodayContent({ t }: { t: TodayData }) {
   const head = (
     <header className="flex flex-wrap items-end justify-between gap-3">
       <div className="space-y-1">
-        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-w-subtle">{formatWeekdayDate(t.today)}</p>
+        <p className="text-xs font-semibold text-w-subtle">{formatWeekdayDate(t.today)}</p>
         <h1 className="text-[1.8rem] font-bold leading-tight tracking-tight text-w-ink lg:text-[2.2rem]">
           {greeting(t.nowIso)}, {t.firstName}
         </h1>

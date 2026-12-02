@@ -403,7 +403,7 @@ export function ExerciseViewer({
               type="button"
               onClick={handlePlayToggle}
               aria-label={isPlaying ? "Pause demonstration" : "Play demonstration"}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-ember-600 text-white hover:bg-ember-700 active:scale-95 transition-transform"
+              className="flex h-11 w-11 items-center justify-center rounded-xl bg-ember-600 text-white hover:bg-ember-700 active:scale-95 transition-transform"
             >
               {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
             </button>
@@ -411,7 +411,7 @@ export function ExerciseViewer({
               type="button"
               onClick={handleReplay}
               aria-label="Replay exercise sequence"
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-clay-muted dark:text-stadium-300 hover:bg-clay-lavender dark:hover:bg-stadium-800 hover:text-clay-ink transition-colors"
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-clay-muted dark:text-stadium-300 hover:bg-clay-lavender dark:hover:bg-stadium-800 hover:text-clay-ink transition-colors"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -419,7 +419,7 @@ export function ExerciseViewer({
               type="button"
               onClick={handleSpeedToggle}
               aria-label={`Playback speed: ${currentSpeed}x`}
-              className="flex h-9 min-w-[2.5rem] items-center justify-center rounded-xl px-2 text-xs font-bold text-clay-muted dark:text-stadium-300 hover:bg-clay-lavender dark:hover:bg-stadium-800 hover:text-clay-ink transition-colors"
+              className="flex h-11 min-w-[2.75rem] items-center justify-center rounded-xl px-2 text-xs font-bold text-clay-muted dark:text-stadium-300 hover:bg-clay-lavender dark:hover:bg-stadium-800 hover:text-clay-ink transition-colors"
             >
               {currentSpeed}x
             </button>

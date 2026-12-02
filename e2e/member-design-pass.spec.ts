@@ -25,12 +25,10 @@ const endMembershipIn = (page: Page, days: number) =>
 test.describe("Today: Arjun, design pass", () => {
   test.beforeEach(async ({ page }) => signInAs(page, "u_member_arjun", "/m"));
 
-  test("the workout card is a warm Ember-tinted surface with the first three exercises and +N more", async ({ page }) => {
+  test("the workout card is a dark hero surface with the first three exercises and +N more", async ({ page }) => {
     const hero = page.getByRole("region", { name: "Upper body and core" });
-    const bg = await hero.evaluate((el) => getComputedStyle(el).backgroundImage);
-    expect(bg).toContain("linear-gradient");
-    expect(bg).toContain("rgb(255, 244, 236)"); // ember-50
-    expect(bg).toContain("rgb(255, 230, 214)"); // ember-100
+    // The redesign made the hero a flat near-black card (#1B1917) with light text, not an Ember-tinted gradient.
+    await expect(hero).toHaveCSS("background-color", "rgb(27, 25, 23)");
     await expect(hero.getByRole("list", { name: "Exercises" }).getByRole("listitem")).toHaveCount(4);
     await expect(hero.getByRole("link", { name: "Start workout" })).toBeVisible();
   });
@@ -76,14 +74,14 @@ test.describe("Today: Arjun, design pass", () => {
     expect(await today.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   });
 
-  test("a membership ending within 7 days gets an amber card with a Renew button", async ({ page }) => {
+  test("a membership ending within 7 days gets a champagne card with a Renew button", async ({ page }) => {
     await expect(page.getByRole("complementary", { name: "Membership ending soon" })).toHaveCount(0); // 21 days left
     await endMembershipIn(page, 3);
     await page.reload();
     const card = page.getByRole("complementary", { name: "Membership ending soon" });
     await expect(card).toContainText("ends in 3 days");
     await expect(card.getByRole("link", { name: "Renew" })).toHaveAttribute("href", "/m/membership?renew=1");
-    await expect(card).toHaveCSS("background-color", "rgb(255, 241, 214)");
+    await expect(card).toHaveCSS("background-color", "rgb(245, 239, 225)");
     await endMembershipIn(page, 8);
     await page.reload();
     await expect(page.getByRole("complementary", { name: "Membership ending soon" })).toHaveCount(0);

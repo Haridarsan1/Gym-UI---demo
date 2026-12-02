@@ -55,7 +55,7 @@ export function ExerciseStep({
     <section aria-labelledby={headingId} className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-w-subtle">{SECTION[p.section]}</p>
+          <p className="text-xs font-semibold text-w-subtle">{SECTION[p.section]}</p>
           <h2 id={headingId} tabIndex={-1} className="mt-1 text-[1.7rem] font-bold leading-tight tracking-tight text-w-ink focus:outline-none">
             {shown.name}
           </h2>
