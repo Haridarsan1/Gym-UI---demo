@@ -117,7 +117,7 @@ export function StaffShell({ area }: { area: StaffArea }) {
                 <span className="sr-only sm:not-sr-only">Search</span>
                 <kbd className="ml-1 hidden rounded-md border border-w-border bg-w-surface-alt px-1.5 py-0.5 text-[11px] font-sans text-w-muted sm:inline">⌘K</kbd>
               </button>
-              <ThemeToggleButton className="lg:hidden" />
+              <ThemeToggleButton className="lg:hidden" tooltipAlign="end" />
               <div className="shrink-0 sm:hidden">
                 <AvatarMenu />
               </div>

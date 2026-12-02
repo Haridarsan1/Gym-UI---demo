@@ -16,6 +16,7 @@ export function SessionsCard({ t }: { t: TodayData }) {
       </div>
       <div className="mt-3 flex items-baseline gap-2">
         <span className="font-display text-5xl font-extrabold leading-none text-w-ink tabular">{credits.available}</span>
+        {" "}
         <span className="text-sm text-w-muted">{credits.available === 1 ? "session left" : "sessions left"}</span>
       </div>
       {b ? (
