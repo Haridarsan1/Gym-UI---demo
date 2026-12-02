@@ -1,4 +1,4 @@
-import { bigint, customType, date, timestamp } from "drizzle-orm/pg-core";
+import { bigint, date, jsonb, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Column helpers. Dates in the domain are ISO strings (`2026-11-17`) and instants are ISO date-times, so `date` columns are read as strings and instants
@@ -10,4 +10,4 @@ export const day = (name: string) => date(name, { mode: "string" });
 export const paise = (name: string) => bigint(name, { mode: "number" });
 
 /** A jsonb column typed as `T`: for nested values a port returns inside one record, until a module normalises them into tables. */
-export const json = <T>(name: string) => customType<{ data: T; driverData: unknown }>({ dataType: () => "jsonb" })(name);
+export const json = <T>(name: string) => jsonb(name).$type<T>();

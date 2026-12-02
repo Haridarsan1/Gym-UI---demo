@@ -1,0 +1,68 @@
+import { and, count, eq, gte, lt } from "drizzle-orm";
+import type { AuditRepo, BranchRepo, CheckInRepo, EmailLogRepo, GymRepo, PolicyRepo } from "@/api/repo/ports";
+import * as s from "@server/db/schema";
+import type { Run } from "@server/db/postgres/client";
+import { assertOwn } from "@server/db/postgres/scope";
+import { auditToRow, branchFromRow, checkInFromRow, checkInToRow, emailFromRow, emailToRow, gymFromRow, policiesFromRow } from "@server/db/postgres/rows";
+
+export const gym = (t: string, run: Run): GymRepo => ({
+  get: async () => {
+    const [r] = await run((tx) => tx.select().from(s.gyms).where(eq(s.gyms.id, t)));
+    return r ? gymFromRow(r) : undefined;
+  },
+});
+
+export const policies = (t: string, run: Run): PolicyRepo => ({
+  get: async () => {
+    const [r] = await run((tx) => tx.select().from(s.gymPolicies).where(eq(s.gymPolicies.gymId, t)).limit(1));
+    return r ? policiesFromRow(r) : undefined;
+  },
+});
+
+export const branches = (t: string, run: Run): BranchRepo => ({
+  get: async (id) => {
+    const [r] = await run((tx) => tx.select().from(s.branches).where(and(eq(s.branches.gymId, t), eq(s.branches.id, id))));
+    return r ? branchFromRow(r) : undefined;
+  },
+  list: async () => (await run((tx) => tx.select().from(s.branches).where(eq(s.branches.gymId, t)))).map(branchFromRow),
+});
+
+export const checkIns = (t: string, run: Run): CheckInRepo => ({
+  get: async (id) => {
+    const [r] = await run((tx) => tx.select().from(s.checkIns).where(and(eq(s.checkIns.gymId, t), eq(s.checkIns.id, id))));
+    return r ? checkInFromRow(r) : undefined;
+  },
+  add: async (row) => {
+    assertOwn(t, row, "Check-in");
+    await run((tx) => tx.insert(s.checkIns).values(checkInToRow(row)));
+  },
+  listForMember: async (memberId) => (await run((tx) => tx.select().from(s.checkIns).where(and(eq(s.checkIns.gymId, t), eq(s.checkIns.memberId, memberId))))).map(checkInFromRow),
+  // `timestamptz` compares instants, so offsets in the stored values do not matter.
+  listForBranchBetween: async (branchId, fromIso, toIso) =>
+    (await run((tx) => tx.select().from(s.checkIns).where(and(eq(s.checkIns.gymId, t), eq(s.checkIns.branchId, branchId), gte(s.checkIns.at, new Date(fromIso)), lt(s.checkIns.at, new Date(toIso)))))).map(checkInFromRow),
+  countOverridesBy: async (userId, fromIso, toIso) => {
+    const [r] = await run((tx) =>
+      tx.select({ n: count() }).from(s.checkIns).where(and(eq(s.checkIns.gymId, t), eq(s.checkIns.result, "override"), eq(s.checkIns.recordedBy, userId), gte(s.checkIns.at, new Date(fromIso)), lt(s.checkIns.at, new Date(toIso)))),
+    );
+    return r?.n ?? 0;
+  },
+});
+
+export const emailLog = (t: string, run: Run): EmailLogRepo => ({
+  add: async (row) => {
+    assertOwn(t, row, "Email");
+    await run((tx) => tx.insert(s.emailLog).values(emailToRow(row)));
+  },
+  get: async (id) => {
+    const [r] = await run((tx) => tx.select().from(s.emailLog).where(and(eq(s.emailLog.gymId, t), eq(s.emailLog.id, id))));
+    return r ? emailFromRow(r) : undefined;
+  },
+  listByCampaign: async (campaign) => (await run((tx) => tx.select().from(s.emailLog).where(and(eq(s.emailLog.gymId, t), eq(s.emailLog.campaign, campaign))))).map(emailFromRow),
+});
+
+export const audit = (t: string, run: Run): AuditRepo => ({
+  append: async (event) => {
+    assertOwn(t, event, "Audit event");
+    await run((tx) => tx.insert(s.auditEvents).values(auditToRow(event)));
+  },
+});
