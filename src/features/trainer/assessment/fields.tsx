@@ -26,7 +26,7 @@ export function ToggleChips<T extends string | number>({ label, options, value, 
           <button
             key={String(o.value)} type="button" role={multiple ? undefined : "radio"} aria-checked={multiple ? undefined : on} aria-pressed={multiple ? on : undefined}
             onClick={() => onChange(multiple ? (on ? value.filter((x) => x !== o.value) : [...value, o.value]) : [o.value])}
-            className={cn("min-h-[2.75rem] min-w-[2.75rem] cursor-pointer rounded-full px-4 text-sm font-semibold", on ? "bg-clay-ink text-white" : "bg-clay-lavender")}
+            className={cn("min-h-[2.75rem] min-w-[2.75rem] cursor-pointer rounded-xl border px-4 text-sm font-semibold transition-colors", on ? "border-clay-ink bg-clay-ink text-white dark:border-ember-500 dark:bg-ember-600" : "border-clay-line bg-white text-clay-ink hover:bg-clay-canvas dark:border-stadium-700 dark:bg-stadium-900 dark:text-clay-canvas dark:hover:bg-stadium-800")}
           >
             {o.label}
           </button>

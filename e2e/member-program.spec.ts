@@ -65,7 +65,7 @@ test.describe("Program path: Arjun", () => {
 test("Program path: a member with no plan yet is told what happens next", async ({ page }) => {
   await signInAs(page, "u_member_sneha", "/m/program");
   await expect(page.getByRole("heading", { name: "Your plan is on its way" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Back to Today" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to Home" })).toBeVisible();
 });
 
 test("Program path: shows an error with a retry when loading fails", async ({ page }) => {

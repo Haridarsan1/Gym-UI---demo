@@ -36,22 +36,23 @@ function Profile({ p }: { p: ClientProfile }) {
   const setTab = (t: Tab) => setParams((q) => (t === "overview" ? q.delete("tab") : q.set("tab", t), q), { replace: true });
   return (
     <article aria-label={`${p.name}, client`} className="space-y-4">
-      <header className="clay p-4">
-        <div className="flex items-center gap-3">
+      <header className="app-surface p-5">
+        <div className="flex items-center gap-3.5">
           <Avatar name={p.name} className="h-14 w-14 text-lg" />
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-2xl font-bold tracking-tight">{p.name}</h1>
-            <p className="flex flex-wrap items-center gap-x-2 text-sm text-clay-muted">
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-clay-muted dark:text-stadium-300">
               <MembershipStatusPill status={p.membership.status} />
               <span>{p.membership.planName}</span>
+              <span aria-hidden="true">·</span>
               <span>{p.branchName}</span>
             </p>
           </div>
         </div>
-        <p className="mt-2 text-sm text-clay-muted">
+        <p className="mt-3 text-sm text-clay-muted dark:text-stadium-400">
           Member since {formatDate(p.joinedOn)}. {p.phone}{p.email ? `, ${p.email}` : ""}
         </p>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-clay-line/70 dark:border-stadium-800 pt-4">
           <Button3DLink to={`/t/library/programs?member=${p.memberId}`} size="md" variant={p.program ? "white" : "ember"}>
             <Sparkles className="h-5 w-5" aria-hidden="true" />
             {p.program ? "Revise plan" : "Build a plan"}
@@ -73,7 +74,7 @@ function Profile({ p }: { p: ClientProfile }) {
 
       <div role="tablist" aria-label="Client sections" className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map((t) => (
-          <button key={t.value} role="tab" id={`tab-${t.value}`} aria-selected={t.value === tab} aria-controls="client-panel" type="button" onClick={() => setTab(t.value)} className={cn("min-h-[2.75rem] shrink-0 rounded-full px-4 text-sm font-semibold", t.value === tab ? "bg-clay-ink text-white" : "bg-clay-lavender")}>
+          <button key={t.value} role="tab" id={`tab-${t.value}`} aria-selected={t.value === tab} aria-controls="client-panel" type="button" onClick={() => setTab(t.value)} className={cn("min-h-[2.75rem] shrink-0 rounded-xl border px-4 text-sm font-semibold transition-colors", t.value === tab ? "border-clay-ink bg-clay-ink text-white dark:border-ember-500 dark:bg-ember-600" : "border-clay-line bg-white text-clay-ink hover:bg-clay-canvas dark:border-stadium-700 dark:bg-stadium-900 dark:text-clay-canvas dark:hover:bg-stadium-800")}>
             {t.label}
           </button>
         ))}
@@ -98,17 +99,17 @@ function Profile({ p }: { p: ClientProfile }) {
 function Adherence({ p }: { p: ClientProfile }) {
   const a = p.adherence;
   return (
-    <section aria-labelledby="ad-title" className="clay p-4">
-      <h2 id="ad-title" className="text-lg font-bold">Sticking to the plan</h2>
+    <section aria-labelledby="ad-title" className="app-surface p-5">
+      <h2 id="ad-title" className="text-base font-bold tracking-tight">Sticking to the plan</h2>
       {a.scheduled === 0 ? (
-        <p className="mt-2 text-[0.95rem] text-clay-muted">{p.program ? "No workouts were scheduled in the last four weeks." : "There is no plan yet, so there is nothing to follow."}</p>
+        <p className="mt-2 text-sm text-clay-muted dark:text-stadium-300">{p.program ? "No workouts were scheduled in the last four weeks." : "There is no plan yet, so there is nothing to follow."}</p>
       ) : (
         <>
           <p className="mt-2">
             <span className="font-display text-4xl font-extrabold tabular">{a.completionRate === null ? "–" : `${Math.round(a.completionRate * 100)}%`}</span>
-            <span className="ml-2 text-clay-muted">of scheduled workouts completed in 4 weeks</span>
+            <span className="ml-2 text-sm text-clay-muted dark:text-stadium-300">of scheduled workouts completed in 4 weeks</span>
           </p>
-          <p className="text-sm text-clay-muted">
+          <p className="text-sm text-clay-muted dark:text-stadium-400">
             {a.completed} completed, {a.partial} partly done, {a.skipped} skipped, {a.missed} not logged, out of {a.scheduled}.
           </p>
           <div className="mt-3">
@@ -122,22 +123,22 @@ function Adherence({ p }: { p: ClientProfile }) {
 
 function Program({ p }: { p: ClientProfile }) {
   return (
-    <section aria-labelledby="pg-title" className="clay p-4">
-      <h2 id="pg-title" className="flex items-center gap-2 text-lg font-bold">
-        <Dumbbell className="h-5 w-5 text-clay-muted" aria-hidden="true" />
+    <section aria-labelledby="pg-title" className="app-surface p-5">
+      <h2 id="pg-title" className="flex items-center gap-2 text-base font-bold tracking-tight">
+        <Dumbbell className="h-4 w-4 text-clay-muted dark:text-stadium-400" aria-hidden="true" />
         Program
       </h2>
       {!p.program ? (
-        <p className="mt-2 text-[0.95rem] text-clay-muted">No program yet. Build one and publish it, and {p.firstName} sees it in the app.</p>
+        <p className="mt-2 text-sm text-clay-muted dark:text-stadium-300">No program yet. Build one and publish it, and {p.firstName} sees it in the app.</p>
       ) : (
         <>
           <p className="mt-2 font-semibold">{p.program.name}</p>
-          <p className="text-sm text-clay-muted">Version {p.program.versionNumber} by {p.program.authorName}, from {formatDate(p.program.startsOn)}</p>
-          <ol aria-label="Program versions" className="mt-3 space-y-1.5 text-[0.95rem]">
+          <p className="text-sm text-clay-muted dark:text-stadium-400">Version {p.program.versionNumber} by {p.program.authorName}, from {formatDate(p.program.startsOn)}</p>
+          <ol aria-label="Program versions" className="mt-3 space-y-1.5 text-sm">
             {p.program.versions.map((v) => (
-              <li key={v.id} className="flex items-baseline justify-between gap-3 rounded-2xl bg-clay-canvas px-3 py-2">
+              <li key={v.id} className="app-surface-muted flex items-baseline justify-between gap-3 px-3 py-2">
                 <span>Version {v.versionNumber}: {v.name}{v.current ? " (current)" : ""}</span>
-                <span className="shrink-0 text-sm text-clay-muted">{v.authorName}, {formatDayMonth(v.startsOn)}</span>
+                <span className="shrink-0 text-xs text-clay-muted dark:text-stadium-400">{v.authorName}, {formatDayMonth(v.startsOn)}</span>
               </li>
             ))}
           </ol>
@@ -149,14 +150,14 @@ function Program({ p }: { p: ClientProfile }) {
 
 function Goals({ goals, memberId }: { goals: ProfileGoal[]; memberId: string }) {
   return (
-    <section aria-labelledby="gs-title" className="clay p-4">
-      <h2 id="gs-title" className="text-lg font-bold">Goals</h2>
+    <section aria-labelledby="gs-title" className="app-surface p-5">
+      <h2 id="gs-title" className="text-base font-bold tracking-tight">Goals</h2>
       {goals.length === 0 ? (
-        <p className="mt-2 text-[0.95rem] text-clay-muted">No goals yet. Set them with the assessment.</p>
+        <p className="mt-2 text-sm text-clay-muted dark:text-stadium-300">No goals yet. Set them with the assessment.</p>
       ) : (
         <ul className="mt-2 space-y-2">
           {goals.map((g) => (
-            <li key={g.id} className="rounded-2xl bg-clay-canvas px-3 py-2.5">
+            <li key={g.id} className="app-surface-muted px-3 py-2.5">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-semibold">{g.title}</span>
                 <span className="shrink-0 text-xs font-semibold text-clay-muted">{{ active: "Active", achieved: "Achieved", revised: "Revised", closed: "Closed" }[g.status]}</span>

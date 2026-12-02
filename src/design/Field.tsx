@@ -12,4 +12,4 @@ export function Field({ label, hint, error, children, htmlFor }: { label: string
   );
 }
 
-export const inputClass = "clay-flat min-h-[2.75rem] w-full px-3 outline-none focus-visible:ring-2 focus-visible:ring-ember-300";
+export const inputClass = "min-h-[2.75rem] w-full rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 px-3.5 text-clay-ink dark:text-clay-canvas shadow-sm transition-colors outline-none focus:border-ember-600 focus-visible:ring-2 focus-visible:ring-ember-300";

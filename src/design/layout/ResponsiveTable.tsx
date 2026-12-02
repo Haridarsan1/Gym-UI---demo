@@ -25,11 +25,11 @@ export function ResponsiveTable<T>({ rows, columns, rowKey, onRowClick, cardIsLi
   const actions = columns.filter((c) => c.action);
   return (
     <>
-      <div className="clay-flat hidden overflow-x-auto sm:block">
+      <div className="app-surface hidden overflow-x-auto sm:block">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-clay-line text-clay-muted">
+            <tr className="border-b border-w-border bg-w-surface-alt/70 text-xs uppercase tracking-wider text-w-muted">
               {columns.map((c) => (
                 <th key={c.key} scope="col" className={cn("px-4 py-3 font-semibold", c.align === "right" && "text-right")}>
                   {c.header}
@@ -39,7 +39,7 @@ export function ResponsiveTable<T>({ rows, columns, rowKey, onRowClick, cardIsLi
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={rowKey(r, i)} onClick={onRowClick ? () => onRowClick(r) : undefined} className={cn("border-b border-clay-line last:border-0", onRowClick && "cursor-pointer hover:bg-clay-canvas")}>
+              <tr key={rowKey(r, i)} onClick={onRowClick ? () => onRowClick(r) : undefined} className={cn("border-b border-w-border/70 last:border-0 transition-colors", onRowClick ? "cursor-pointer hover:bg-w-surface-alt/60" : "hover:bg-w-surface-alt/30")}>
                 {columns.map((c) => (
                   <td key={c.key} className={cn("min-h-[2.75rem] px-4 py-3", c.align === "right" && "text-right tabular-nums")}>
                     {c.cell(r)}
@@ -52,7 +52,7 @@ export function ResponsiveTable<T>({ rows, columns, rowKey, onRowClick, cardIsLi
       </div>
       <ul aria-label={caption} className="grid gap-3 sm:hidden">
         {rows.map((r, i) => (
-          <li key={rowKey(r, i)} className="clay-flat p-4">
+          <li key={rowKey(r, i)} className="app-surface p-4">
             <Card onClick={onRowClick && !cardIsLink ? () => onRowClick(r) : undefined}>
               <div className="font-semibold">{primary.cell(r)}</div>
               <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
@@ -75,7 +75,7 @@ export function ResponsiveTable<T>({ rows, columns, rowKey, onRowClick, cardIsLi
 /** Primary actions stay in reach on phones; from 640 px the bar is an ordinary row. */
 export function StickyActions({ children }: { children: ReactNode }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t border-clay-line bg-clay-canvas/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur sm:static sm:z-auto sm:justify-end sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+    <div className="fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t border-w-border bg-w-canvas/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur sm:static sm:z-auto sm:justify-end sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
       {children}
     </div>
   );

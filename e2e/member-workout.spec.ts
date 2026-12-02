@@ -80,7 +80,7 @@ test.describe("Workout session: Arjun", () => {
 
     await expect(page).toHaveURL(/\/m\/workout\/\d{4}-\d{2}-\d{2}\/complete$/);
     await expect(page.getByRole("heading", { name: "Workout done" })).toBeVisible();
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Program" }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Train" }).click();
     await expect(page.getByRole("button", { name: /Upper body and core/ })).toContainText("Done");
     // Opening the preview shows what was done next to the target.
     await page.getByRole("button", { name: /Preview Upper body and core/ }).click();
@@ -156,7 +156,7 @@ test.describe("Workout session: Arjun", () => {
     await sheet.getByRole("button", { name: "Try again" }).click();
     await expect(page).toHaveURL(/\/complete$/);
     await expect(page.getByRole("heading", { name: /sets done$/ })).toBeVisible();
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Program" }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Train" }).click();
     await expect(page.getByRole("button", { name: /Upper body and core/ })).toContainText("Partly done");
     await expect(page.getByRole("list", { name: "Days of the week" }).getByText(/^Partly done,/)).toHaveCount(1);
   });

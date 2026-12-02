@@ -2,6 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Luxury Wellness semantic tokens for the authenticated application (never applied to public marketing pages). */
+:root {
+  --w-canvas: #f6f2ea;
+  --w-surface: #fffdf9;
+  --w-surface-alt: #efe9dd;
+  --w-surface-muted: #e8e1d5;
+  --w-border: #dfd7c8;
+  --w-border-strong: #cbbba9;
+  --w-ink: #1f1d1b;
+  --w-muted: #635d56;
+  --w-subtle: #706960;
+  --w-accent: #c94a12;
+  --w-accent-hover: #ad3d0d;
+  --w-accent-soft: #fcece3;
+  --w-accent-fg: #9e360a;
+  --w-sage: #6e7b5b;
+  --w-sage-soft: #e9ede3;
+  --w-sage-fg: #424d35;
+  --w-lavender: #7f6c99;
+  --w-lavender-soft: #efebf5;
+  --w-lavender-fg: #4e3f63;
+  --w-champagne: #9e8048;
+  --w-champagne-soft: #f5efe1;
+  --w-champagne-fg: #665026;
+  --w-nav-bg: rgba(255, 253, 249, 0.92);
+}
+
+.dark {
+  --w-canvas: #121110;
+  --w-surface: #1b1917;
+  --w-surface-alt: #24211e;
+  --w-surface-muted: #2e2a26;
+  --w-border: #322e2a;
+  --w-border-strong: #47413b;
+  --w-ink: #f5f0e6;
+  --w-muted: #b4aba0;
+  --w-subtle: #978e83;
+  --w-accent: #c94a12;
+  --w-accent-hover: #dc5b22;
+  --w-accent-soft: rgba(232, 117, 54, 0.16);
+  --w-accent-fg: #f29561;
+  --w-sage: #a5aa8a;
+  --w-sage-soft: rgba(165, 170, 138, 0.16);
+  --w-sage-fg: #c5caa8;
+  --w-lavender: #b7a2c9;
+  --w-lavender-soft: rgba(183, 162, 201, 0.16);
+  --w-lavender-fg: #d1c2df;
+  --w-champagne: #c9ac79;
+  --w-champagne-soft: rgba(201, 172, 121, 0.16);
+  --w-champagne-fg: #dfc79c;
+  --w-nav-bg: rgba(27, 25, 23, 0.92);
+}
+
 @layer base {
   html {
     /* Pinned sections change height while you scroll past them; scroll anchoring would cancel smooth scrolling. */
@@ -238,9 +291,155 @@
     animation: shimmer 1.4s ease-in-out infinite;
     border-radius: 0.75rem;
   }
+  .dark .skeleton {
+    background: linear-gradient(90deg, #121a2e 0%, #1c2640 50%, #121a2e 100%);
+    background-size: 200% 100%;
+  }
   @keyframes shimmer {
     from { background-position: 200% 0; }
     to { background-position: -200% 0; }
+  }
+
+  /* Authenticated app surfaces: crisp borders, controlled shadows, clean light/dark parity. */
+  .app-surface {
+    background: #ffffff;
+    border: 1px solid #e7e1ec;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(35, 28, 53, 0.04), 0 4px 12px -4px rgba(35, 28, 53, 0.06);
+  }
+  .dark .app-surface {
+    background: #121a2e;
+    border-color: #1f2a44;
+    color: #fbf8f4;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 8px 20px -8px rgba(0, 0, 0, 0.45);
+  }
+  .app-surface-muted {
+    background: #f6f3ee;
+    border: 1px solid #ebe5ef;
+    border-radius: 0.75rem;
+  }
+  .dark .app-surface-muted {
+    background: #182238;
+    border-color: #253252;
+    color: #fbf8f4;
+  }
+  .app-kpi {
+    background: #ffffff;
+    border: 1px solid #e7e1ec;
+    border-radius: 0.875rem;
+    box-shadow: 0 1px 2px rgba(35, 28, 53, 0.03);
+  }
+  .dark .app-kpi {
+    background: #121a2e;
+    border-color: #1f2a44;
+    color: #fbf8f4;
+  }
+
+  /* Scoped Luxury Wellness surface system for the authenticated app ([data-ember-app]).
+     Public marketing pages do not carry [data-ember-app] and keep their original clay/stadium styling. */
+  [data-ember-app] {
+    background-color: var(--w-canvas);
+    color: var(--w-ink);
+  }
+  [data-ember-app] .w-card {
+    background-color: var(--w-surface);
+    border: 1px solid var(--w-border);
+    border-radius: 1.25rem;
+    box-shadow: 0 1px 2px rgba(20, 20, 20, 0.03), 0 8px 24px -12px rgba(20, 20, 20, 0.07);
+  }
+  .dark [data-ember-app] .w-card {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24), 0 10px 28px -12px rgba(0, 0, 0, 0.45);
+  }
+  [data-ember-app] .w-dock {
+    background-color: var(--w-nav-bg);
+    border: 1px solid var(--w-border);
+    box-shadow: 0 12px 32px -10px rgba(20, 20, 20, 0.14), 0 2px 6px rgba(20, 20, 20, 0.06);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .dark [data-ember-app] .w-dock {
+    box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+  [data-ember-app] .clay,
+  [data-ember-app] .clay-flat,
+  [data-ember-app] .app-surface,
+  [data-ember-app] .app-kpi {
+    background: var(--w-surface);
+    color: var(--w-ink);
+    border: 1px solid var(--w-border);
+    border-radius: 1.25rem;
+    box-shadow: 0 1px 2px rgba(20, 20, 20, 0.03), 0 6px 20px -12px rgba(20, 20, 20, 0.07);
+  }
+  .dark [data-ember-app] .clay,
+  .dark [data-ember-app] .clay-flat,
+  .dark [data-ember-app] .app-surface,
+  .dark [data-ember-app] .app-kpi {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 24px -12px rgba(0, 0, 0, 0.45);
+  }
+  [data-ember-app] .clay-well,
+  [data-ember-app] .app-surface-muted {
+    background: var(--w-surface-alt);
+    color: var(--w-ink);
+    border: 1px solid var(--w-border);
+    border-radius: 1rem;
+    box-shadow: none;
+  }
+  [data-ember-app] .skeleton {
+    background: linear-gradient(90deg, var(--w-surface-alt) 0%, var(--w-surface) 50%, var(--w-surface-alt) 100%);
+    background-size: 200% 100%;
+  }
+  [data-ember-app] .text-clay-ink { color: var(--w-ink); }
+  [data-ember-app] .text-clay-muted { color: var(--w-muted); }
+  [data-ember-app] .text-clay-subtle { color: var(--w-subtle); }
+  [data-ember-app] .border-clay-line { border-color: var(--w-border); }
+  [data-ember-app] .bg-clay-canvas { background-color: var(--w-canvas); }
+  [data-ember-app] [data-variant="ember"].btn3d {
+    --btn-face: #c94a12;
+    --btn-lip: #8a3009;
+    --btn-fg: #ffffff;
+  }
+  [data-ember-app] [data-variant="ink"].btn3d {
+    --btn-face: #1f1d1b;
+    --btn-lip: #0c0b0a;
+    --btn-fg: #f5f0e6;
+  }
+  .dark [data-ember-app] [data-variant="ink"].btn3d {
+    --btn-face: #f5f0e6;
+    --btn-lip: #c8bfb0;
+    --btn-fg: #141414;
+  }
+  [data-ember-app] .day-bubble {
+    background: var(--w-surface);
+    color: var(--w-ink);
+    box-shadow: inset 0 0 0 1.5px var(--w-border-strong);
+  }
+  [data-ember-app] .day-bubble[data-state="done"] {
+    background: var(--w-accent);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(201, 74, 18, 0.28);
+  }
+  [data-ember-app] .day-bubble[data-state="partial"] {
+    background: linear-gradient(90deg, var(--w-accent) 50%, var(--w-surface) 50%);
+    box-shadow: inset 0 0 0 1.5px var(--w-accent);
+  }
+  [data-ember-app] .day-bubble[data-state="planned"] {
+    background: var(--w-surface);
+    box-shadow: inset 0 0 0 1.5px var(--w-accent-fg);
+  }
+  [data-ember-app] .day-bubble[data-state="missed"],
+  [data-ember-app] .day-bubble[data-state="skipped"] {
+    color: var(--w-muted);
+    box-shadow: inset 0 0 0 1.5px var(--w-border);
+  }
+  [data-ember-app] .day-bubble[data-state="rest"] {
+    background: var(--w-surface-alt);
+    color: var(--w-subtle);
+    box-shadow: none;
+  }
+  [data-ember-app] .day-bubble[data-state="frozen"] {
+    background: var(--w-lavender-soft);
+    color: var(--w-lavender-fg);
+    box-shadow: inset 0 0 0 1.5px var(--w-lavender);
   }
 }
 

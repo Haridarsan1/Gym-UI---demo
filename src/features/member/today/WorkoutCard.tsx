@@ -1,13 +1,29 @@
 import { Link } from "react-router-dom";
-import { CalendarClock, Check, ClipboardList, Moon, Snowflake } from "lucide-react";
+import { ArrowUpRight, CalendarClock, Check, ClipboardList, Clock, Dumbbell, Moon, Snowflake } from "lucide-react";
 import type { TodayData } from "@/api/member";
 import { Button3DLink } from "@/design/Button3D";
 import { formatDate, formatDayMonth, formatWeekdayDate } from "@/lib/when";
 import type { ReactNode } from "react";
 
-function Card({ labelledBy, tone = "white", children }: { labelledBy: string; tone?: "white" | "mint" | "ember"; children: ReactNode }) {
-  // The workout to do is the warm card on the screen: an Ember tint from ember-50 to ember-100.
-  const surface = tone === "mint" ? "clay-mint rounded-[1.75rem]" : tone === "ember" ? "clay bg-gradient-to-br from-ember-50 to-ember-100" : "clay";
+function Card({ labelledBy, tone = "surface", children }: { labelledBy: string; tone?: "surface" | "sage" | "hero"; children: ReactNode }) {
+  if (tone === "hero") {
+    return (
+      <section
+        aria-labelledby={labelledBy}
+        className="relative overflow-hidden rounded-[1.5rem] border border-[#2C2825] bg-[#1B1917] p-6 text-[#F5F0E6] shadow-[0_14px_34px_-18px_rgba(20,20,20,0.55)] dark:border-w-border-strong sm:p-7"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9AC79]/50 to-transparent"
+        />
+        <div className="relative">{children}</div>
+      </section>
+    );
+  }
+  const surface =
+    tone === "sage"
+      ? "rounded-[1.25rem] border border-w-sage/40 bg-w-sage-soft text-w-ink shadow-sm"
+      : "w-card";
   return (
     <section aria-labelledby={labelledBy} className={`${surface} p-6`}>
       {children}
@@ -27,18 +43,18 @@ export function WorkoutCard({ t }: { t: TodayData }) {
   if (!m) {
     return (
       <Card labelledBy="hero-title">
-        <ClipboardList className="h-7 w-7 text-clay-muted" aria-hidden="true" />
-        <h2 id="hero-title" className="mt-3 text-xl font-bold">No membership yet</h2>
-        <p className="mt-1 text-clay-muted">Ask the front desk to set up your membership, and your plan will appear here.</p>
+        <ClipboardList className="h-7 w-7 text-w-muted" aria-hidden="true" />
+        <h2 id="hero-title" className="mt-3 text-xl font-bold text-w-ink">No membership yet</h2>
+        <p className="mt-1 text-w-muted">Ask the front desk to set up your membership, and your plan will appear here.</p>
       </Card>
     );
   }
   if (m.status === "frozen") {
     return (
       <Card labelledBy="hero-title">
-        <Snowflake className="h-7 w-7 text-status-frozen-fg" aria-hidden="true" />
-        <h2 id="hero-title" className="mt-3 text-xl font-bold">Taking a break</h2>
-        <p className="mt-1 text-clay-muted">Your workouts start again when your freeze ends{m.frozenUntil ? ` on ${formatDate(m.frozenUntil)}` : ""}. Your plan is waiting.</p>
+        <Snowflake className="h-7 w-7 text-w-lavender-fg" aria-hidden="true" />
+        <h2 id="hero-title" className="mt-3 text-xl font-bold text-w-ink">Taking a break</h2>
+        <p className="mt-1 text-w-muted">Your workouts start again when your freeze ends{m.frozenUntil ? ` on ${formatDate(m.frozenUntil)}` : ""}. Your plan is waiting.</p>
       </Card>
     );
   }
@@ -51,9 +67,9 @@ export function WorkoutCard({ t }: { t: TodayData }) {
     }[m.status];
     return (
       <Card labelledBy="hero-title">
-        <CalendarClock className="h-7 w-7 text-clay-muted" aria-hidden="true" />
-        <h2 id="hero-title" className="mt-3 text-xl font-bold">{copy[0]}</h2>
-        <p className="mt-1 text-clay-muted">{copy[1]}</p>
+        <CalendarClock className="h-7 w-7 text-w-muted" aria-hidden="true" />
+        <h2 id="hero-title" className="mt-3 text-xl font-bold text-w-ink">{copy[0]}</h2>
+        <p className="mt-1 text-w-muted">{copy[1]}</p>
         {copy[2] && (
           <Button3DLink to="/m/membership" size="lg" className="mt-5 w-full">
             {copy[2]}
@@ -67,9 +83,9 @@ export function WorkoutCard({ t }: { t: TodayData }) {
   if (p.state === "no_plan") {
     return (
       <Card labelledBy="hero-title">
-        <ClipboardList className="h-7 w-7 text-lilac-700" aria-hidden="true" />
-        <h2 id="hero-title" className="mt-3 text-xl font-bold">Your plan is on its way</h2>
-        <p className="mt-1 text-clay-muted">
+        <ClipboardList className="h-7 w-7 text-w-lavender-fg" aria-hidden="true" />
+        <h2 id="hero-title" className="mt-3 text-xl font-bold text-w-ink">Your plan is on its way</h2>
+        <p className="mt-1 text-w-muted">
           {t.trainerName
             ? `${coach(t.trainerName)} is putting your plan together. It will appear here as soon as it is ready.`
             : "Your gym will assign a trainer and publish your plan. Ask the front desk if it has been a while."}
@@ -85,9 +101,9 @@ export function WorkoutCard({ t }: { t: TodayData }) {
   if (p.state === "rest") {
     return (
       <Card labelledBy="hero-title">
-        <Moon className="h-7 w-7 text-lilac-700" aria-hidden="true" />
-        <h2 id="hero-title" className="mt-3 text-xl font-bold">Rest day</h2>
-        <p className="mt-1 text-clay-muted">
+        <Moon className="h-7 w-7 text-w-lavender-fg" aria-hidden="true" />
+        <h2 id="hero-title" className="mt-3 text-xl font-bold text-w-ink">Rest day</h2>
+        <p className="mt-1 text-w-muted">
           {p.next ? `Your next workout is ${formatWeekdayDate(p.next.date)}: ${p.next.title}.` : "Nothing is planned for the next few weeks."} Rest is part of the plan.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
@@ -107,47 +123,78 @@ export function WorkoutCard({ t }: { t: TodayData }) {
 
   // A workout today.
   if (p.logStatus === "completed" || p.logStatus === "partial" || p.logStatus === "skipped") {
-    const words = { completed: ["Workout done", "Nice work. Rest up and eat well."], partial: ["Workout partly done", "Every session counts. You can do the rest next time."], skipped: ["Skipped today", "That is fine. Your next workout is waiting when you are."] }[p.logStatus];
+    const words = {
+      completed: ["Workout done", "Nice work. Rest up and eat well."],
+      partial: ["Workout partly done", "Every session counts. You can do the rest next time."],
+      skipped: ["Skipped today", "That is fine. Your next workout is waiting when you are."],
+    }[p.logStatus];
     return (
-      <Card labelledBy="hero-title" tone={p.logStatus === "completed" ? "mint" : "white"}>
-        <span className="grid h-10 w-10 place-items-center rounded-full bg-white/70">
-          <Check className="h-6 w-6" aria-hidden="true" />
+      <Card labelledBy="hero-title" tone={p.logStatus === "completed" ? "sage" : "surface"}>
+        <span className="grid h-10 w-10 place-items-center rounded-full bg-w-surface text-w-sage-fg">
+          <Check className="h-5 w-5" aria-hidden="true" />
         </span>
-        <h2 id="hero-title" className="mt-3 text-xl font-bold">{words[0]}</h2>
-        <p className="mt-1">{words[1]}</p>
+        <h2 id="hero-title" className="mt-3 text-xl font-bold text-w-ink">{words[0]}</h2>
+        <p className="mt-1 text-w-muted">{words[1]}</p>
         {p.logStatus !== "skipped" && (
-          <Link to={`/m/workout/${p.date}/complete`} className="mt-4 inline-flex min-h-[2.75rem] items-center font-semibold underline underline-offset-4">
+          <Link to={`/m/workout/${p.date}/complete`} className="mt-4 inline-flex min-h-[2.75rem] items-center font-semibold text-w-ink underline underline-offset-4">
             See summary
           </Link>
         )}
       </Card>
     );
   }
+
   const resume = p.logStatus === "draft";
   return (
-    <Card labelledBy="hero-title" tone="ember">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-ember-800">Today’s workout, week {p.weekNumber}</p>
-        <Link to="/m/workouts" className="text-xs font-bold text-ember-800 underline underline-offset-4">
+    <Card labelledBy="hero-title" tone="hero">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-xs font-semibold text-[#F29561]">
+          Today’s workout, week {p.weekNumber}
+        </span>
+        <Link
+          to="/m/workouts"
+          className="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#C9C1B6] transition-colors hover:bg-white/[0.08] hover:text-white"
+        >
           Workout Studio
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
-      <h2 id="hero-title" className="mt-1 text-2xl font-bold tracking-tight">{p.title}</h2>
-      <p className="mt-1 text-clay-muted">
-        {p.exerciseCount} exercises, about {p.minutes} min
-      </p>
-      <ul aria-label="Exercises" className="mt-3 space-y-0.5 text-[0.95rem]">
-        {p.exercises.map((name) => (
-          <li key={name}>{name}</li>
+
+      <h2 id="hero-title" className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-[1.85rem]">
+        {p.title}
+      </h2>
+
+      <div className="mt-2.5 flex flex-wrap items-center gap-3 text-sm text-[#B4ABA0]">
+        <span className="inline-flex items-center gap-1.5">
+          <Dumbbell className="h-4 w-4 text-[#E87536]" aria-hidden="true" />
+          <Clock className="h-4 w-4 text-[#E87536]" aria-hidden="true" />
+          {p.exerciseCount} exercises, about {p.minutes} min
+        </span>
+        {p.newPlan && (
+          <>
+            <span aria-hidden="true" className="text-[#5C554E]">·</span>
+            <span className="inline-flex rounded-full bg-[#B7A2C9]/20 px-2.5 py-0.5 text-xs font-semibold text-[#D1C2DF]">
+              New plan from {coach(p.authorName)}, {formatDayMonth(p.startedOn)}
+            </span>
+          </>
+        )}
+      </div>
+
+      <ul aria-label="Exercises" className="mt-5 grid gap-2 sm:grid-cols-2">
+        {p.exercises.map((name, idx) => (
+          <li key={name} className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2.5 text-sm font-medium text-[#F5F0E6]">
+            <span aria-hidden="true" className="font-display text-base font-bold text-[#E87536] tabular">0{idx + 1}</span>
+            <span className="truncate">{name}</span>
+          </li>
         ))}
-        {p.moreExercises > 0 && <li className="font-semibold text-ember-800">+{p.moreExercises} more</li>}
+        {p.moreExercises > 0 && (
+          <li className="flex items-center rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-3 py-2.5 text-sm font-semibold text-[#C9AC79]">
+            +{p.moreExercises} more
+          </li>
+        )}
       </ul>
-      {p.newPlan && (
-        <p className="mt-3 inline-flex rounded-full bg-lilac-100 px-3 py-1 text-sm font-semibold text-lilac-700">
-          New plan from {coach(p.authorName)}, {formatDayMonth(p.startedOn)}
-        </p>
-      )}
-      <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
+
+      <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
         <Button3DLink to={`/m/workout/${p.date}`} size="lg" haptic className="flex-1">
           {resume ? "Continue workout" : "Start workout"}
         </Button3DLink>
@@ -155,7 +202,7 @@ export function WorkoutCard({ t }: { t: TodayData }) {
           3D Overview
         </Button3DLink>
       </div>
-      {resume && <p className="mt-3 text-center text-sm text-clay-muted">Your sets are saved. Carry on where you stopped.</p>}
+      {resume && <p className="mt-3 text-center text-sm text-[#B4ABA0]">Your sets are saved. Carry on where you stopped.</p>}
     </Card>
   );
 }

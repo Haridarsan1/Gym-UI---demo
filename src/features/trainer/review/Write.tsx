@@ -63,9 +63,9 @@ export function WriteReview({ v }: { v: ReviewData }) {
           <legend className="font-semibold">Follow-up date</legend>
           <p className="text-sm text-clay-muted">When the next review is due. Leave it empty to use the usual rhythm{v.due ? `, every ${v.due.cadenceDays} days` : ""}.</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <input type="date" aria-label="Follow-up date" value={followUp} min={tomorrow} onChange={(e) => setFollowUp(e.target.value)} className="h-11 rounded-xl border border-clay-line px-3 focus:border-ember-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-300" />
+            <input type="date" aria-label="Follow-up date" value={followUp} min={tomorrow} onChange={(e) => setFollowUp(e.target.value)} className="h-11 rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 px-3 text-clay-ink dark:text-clay-canvas focus:border-ember-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-300" />
             {presets.map((p) => (
-              <button key={p.label} type="button" onClick={() => setFollowUp(addDays(v.today, p.days))} className="min-h-[2.75rem] cursor-pointer rounded-full bg-clay-lavender px-4 text-sm font-semibold hover:bg-clay-lavender/70">{p.label}</button>
+              <button key={p.label} type="button" onClick={() => setFollowUp(addDays(v.today, p.days))} className="min-h-[2.75rem] cursor-pointer rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 px-4 text-sm font-semibold text-clay-ink dark:text-clay-canvas transition-colors hover:bg-clay-canvas dark:hover:bg-stadium-800">{p.label}</button>
             ))}
             {followUp && <button type="button" onClick={() => setFollowUp("")} className="min-h-[2.75rem] cursor-pointer px-2 text-sm font-semibold underline underline-offset-4">Clear</button>}
           </div>
@@ -84,17 +84,17 @@ const KIND_WORDS = { shared_review: "Shared with the client", private_note: "Pri
 /** Shared reviews and your own private notes, newest first, with the follow-up each one set. */
 export function ReviewHistory({ v }: { v: ReviewData }) {
   return (
-    <section aria-labelledby="hs-title" className="clay p-4">
-      <h2 id="hs-title" className="text-lg font-bold">Reviews and notes</h2>
+    <section aria-labelledby="hs-title" className="app-surface p-5">
+      <h2 id="hs-title" className="text-base font-bold tracking-tight">Reviews and notes</h2>
       {v.history.length === 0 ? (
-        <p className="mt-2 text-[0.95rem] text-clay-muted">Nothing written yet. Your reviews and private notes list here.</p>
+        <p className="mt-2 text-sm text-clay-muted dark:text-stadium-300">Nothing written yet. Your reviews and private notes list here.</p>
       ) : (
-        <ul aria-label="Reviews and notes" className="mt-2 space-y-2">
+        <ul aria-label="Reviews and notes" className="mt-3 space-y-2.5">
           {v.history.map((n) => (
-            <li key={n.id} className="rounded-2xl bg-clay-canvas p-3">
+            <li key={n.id} className="app-surface-muted p-3.5">
               <p className="text-sm font-semibold">{KIND_WORDS[n.kind]}</p>
-              <p className="text-sm text-clay-muted">{n.authorIsMe ? "You" : n.authorName}, {formatDate(n.createdAt.slice(0, 10))}{n.followUpOn ? `, follow-up ${formatDate(n.followUpOn)}` : ""}</p>
-              <p className="mt-1 max-w-[70ch] whitespace-pre-wrap text-[0.95rem]">{n.body}</p>
+              <p className="text-xs text-clay-muted dark:text-stadium-400">{n.authorIsMe ? "You" : n.authorName}, {formatDate(n.createdAt.slice(0, 10))}{n.followUpOn ? `, follow-up ${formatDate(n.followUpOn)}` : ""}</p>
+              <p className="mt-1.5 max-w-[70ch] whitespace-pre-wrap text-sm">{n.body}</p>
             </li>
           ))}
         </ul>

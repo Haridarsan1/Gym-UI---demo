@@ -30,14 +30,21 @@ test.describe("navigation pattern by width", () => {
         await expect(navs).toHaveCount(1);
         const b = (await navs.first().boundingBox())!;
         const raised = navs.first().getByRole("link", { name: raisedName });
-        await expect(raised).toBeVisible();
         if (width < 640) {
-          // Phone: a bar along the bottom with the raised action standing above it.
+          // Phone: floating dock along the bottom. Member has 5 destinations; Trainer has the raised Log action.
           expect(b.y + b.height).toBeGreaterThan(HEIGHT(width) - 4);
           expect(b.width).toBeLessThan(width + 1);
-          const r = (await raised.boundingBox())!;
-          expect(r.y).toBeLessThan(b.y + b.height / 2);
+          if (who === "member") {
+            for (const label of ["Home", "Train", "Discover", "Progress", "Profile"]) {
+              await expect(navs.first().getByRole("link", { name: label, exact: true })).toBeVisible();
+            }
+          } else {
+            await expect(raised).toBeVisible();
+            const r = (await raised.boundingBox())!;
+            expect(r.y).toBeLessThan(b.y + b.height / 2);
+          }
         } else if (width < 1024) {
+          await expect(raised).toBeVisible();
           // Tablet: a rail down the left, about 88 px wide, with the raised action as its first item.
           expect(b.x).toBe(0);
           expect(b.width).toBeGreaterThan(80);
@@ -50,6 +57,7 @@ test.describe("navigation pattern by width", () => {
           }
           await expect(raised).toHaveClass(/btn3d/);
         } else {
+          await expect(raised).toBeVisible();
           // Desktop: a full sidebar with the gym’s name, the raised action as a full-width button, and the account menu.
           expect(b.x).toBe(0);
           expect(b.width).toBeGreaterThan(240);
@@ -116,9 +124,7 @@ test.describe("sidebar labels", () => {
     // The link is named by the words it shows (WCAG 2.5.3); the full wording is its tooltip.
     const start = side.getByRole("link", { name: "Start workout" });
     await expect(start).toHaveAttribute("title", "Start today’s workout");
-    const me = side.getByRole("link", { name: "Profile and settings" });
-    await me.hover();
-    await expect(page.getByRole("tooltip", { name: "Profile, consent and preferences" })).toBeVisible();
+    await expect(side.getByRole("link", { name: "Profile", exact: true })).toBeVisible();
   });
 });
 

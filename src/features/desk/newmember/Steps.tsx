@@ -191,7 +191,7 @@ export function Summary({ d, o }: { d: Draft; o?: WizardOptions }) {
   const trainer = o?.trainers.find((t) => t.id === d.trainerId);
   const row = (label: string, value?: string) => <div><dt className="text-sm text-clay-muted">{label}</dt><dd className="font-semibold">{value || "Not set yet"}</dd></div>;
   return (
-    <aside aria-label="This registration" className="clay p-4">
+    <aside aria-label="This registration" className="app-surface p-4">
       <h2 className="text-lg font-bold">This registration</h2>
       <dl className="mt-2 space-y-2">
         {row("Member", d.details.name)}

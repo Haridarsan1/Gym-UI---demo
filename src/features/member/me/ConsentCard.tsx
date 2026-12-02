@@ -53,14 +53,14 @@ export function ConsentCard({ consents }: { consents: ConsentView[] }) {
     }
   };
   return (
-    <section id="consent" aria-labelledby="consent-title" className="clay scroll-mt-20 space-y-5 p-5">
+    <section id="consent" aria-labelledby="consent-title" className="w-card scroll-mt-20 space-y-5 p-5 sm:p-6">
       <div>
-        <h2 id="consent-title" className="text-lg font-bold">Consent</h2>
-        <p className="text-[0.95rem] text-clay-muted">You choose what the gym may do with your photos, assessments and contact. You can change any of it whenever you like.</p>
+        <h2 id="consent-title" className="text-lg font-bold text-w-ink">Consent</h2>
+        <p className="mt-0.5 text-[0.95rem] text-w-muted">You choose what the gym may do with your photos, assessments and contact. You can change any of it whenever you like.</p>
       </div>
       <ul className="space-y-5">
         {consents.map((k) => (
-          <li key={k.scope} className="border-t border-clay-line pt-5 first:border-0 first:pt-0">
+          <li key={k.scope} className="border-t border-w-border pt-5 first:border-0 first:pt-0">
             <Switch
               id={`consent-${k.scope}`}
               checked={k.granted}
@@ -69,8 +69,8 @@ export function ConsentCard({ consents }: { consents: ConsentView[] }) {
               label={COPY[k.scope].title}
               description={COPY[k.scope].allows}
             />
-            <p className="mt-2 text-sm font-semibold">{k.required ? "Required. " : ""}{when(k)}</p>
-            <p className="text-sm text-clay-muted">{COPY[k.scope].withdraw}</p>
+            <p className="mt-2 text-sm font-semibold text-w-ink">{k.required ? "Required. " : ""}{when(k)}</p>
+            <p className="text-sm text-w-muted">{COPY[k.scope].withdraw}</p>
           </li>
         ))}
       </ul>

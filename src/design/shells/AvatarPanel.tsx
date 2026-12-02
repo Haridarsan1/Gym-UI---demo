@@ -8,6 +8,7 @@ import { FEATURED_ACCOUNTS } from "@/app/demoSignIn";
 import { DEMO_ACCOUNTS, LOTUS_NAME, otherProfiles } from "@/app/demoAccounts";
 import { DEMO_MODE } from "@/app/mode";
 import { ROLE_LABEL, areaFor } from "@/domain/roles";
+import { ThemeSegmentedControl } from "@/design/ThemeToggle";
 import { cn } from "@/lib/format";
 
 /** The account menu’s panel: who you are, the “Me” links, the demo role switcher, reset and sign out. Loaded when the menu is first opened. */
@@ -22,22 +23,23 @@ export default function AvatarPanel({ id, drop, name, tenantName, close, askRese
   const setOpen = (_open: boolean) => close();
   const area = areaFor(session.role);
   const items = area === "member" || area === "trainer" ? menuFor(area, can) : [];
-  const row = "flex min-h-[2.75rem] w-full items-center gap-3 rounded-xl px-3 text-left text-[0.95rem] hover:bg-clay-canvas";
+  const row = "flex min-h-[2.75rem] w-full items-center gap-3 rounded-xl px-3 text-left text-[0.95rem] text-w-ink hover:bg-w-surface-alt";
   return (
-        <div id={id} className={cn("clay absolute z-50 w-72 !rounded-2xl p-2", drop === "up" ? "bottom-[calc(100%+0.5rem)] left-0 max-h-[80dvh] overflow-y-auto" : "right-0 top-[calc(100%+0.5rem)] max-h-[calc(100dvh-10rem)] overflow-y-auto sm:max-h-[calc(100dvh-5rem)]")}>
+        <div id={id} className={cn("w-card absolute z-50 w-72 !rounded-2xl p-2", drop === "up" ? "bottom-[calc(100%+0.5rem)] left-0 max-h-[80dvh] overflow-y-auto" : "right-0 top-[calc(100%+0.5rem)] max-h-[calc(100dvh-10rem)] overflow-y-auto sm:max-h-[calc(100dvh-5rem)]")}>
           <div className="px-3 py-2">
-            <p className="font-semibold">{name}</p>
-            <p className="text-sm text-clay-muted">
+            <p className="font-semibold text-w-ink">{name}</p>
+            <p className="text-sm text-w-muted">
               {ROLE_LABEL[session.role]}
               {tenantName ? `, ${tenantName}` : ""}
             </p>
+            <ThemeSegmentedControl className="mt-2.5" />
           </div>
           {items.length > 0 && (
-            <ul className="border-t border-clay-line py-1">
+            <ul className="border-t border-w-border py-1">
               {items.map((s) => (
                 <li key={s.id}>
                   <Link to={screenPath(area, s)} onClick={() => setOpen(false)} className={row}>
-                    <s.icon className="h-5 w-5 text-clay-muted" aria-hidden="true" />
+                    <s.icon className="h-5 w-5 text-w-muted" aria-hidden="true" />
                     {s.label ?? s.title}
                   </Link>
                 </li>

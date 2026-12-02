@@ -47,11 +47,11 @@ export default function Dues() {
           return (
             <>
               <dl className="grid max-w-xl grid-cols-2 gap-3">
-                <div className="clay p-4"><dt className="text-sm text-clay-muted">Owed</dt><dd className="font-display text-3xl font-extrabold tabular">{formatRupees(d.totalPaise)}</dd></div>
-                <div className="clay p-4"><dt className="text-sm text-clay-muted">Overdue</dt><dd className="font-display text-3xl font-extrabold tabular">{formatRupees(d.overduePaise)}</dd></div>
+                <div className="app-kpi p-4"><dt className="text-xs font-semibold tracking-wide text-clay-muted dark:text-stadium-400">Owed</dt><dd className="mt-1 font-display text-3xl font-extrabold tabular">{formatRupees(d.totalPaise)}</dd></div>
+                <div className="app-kpi p-4"><dt className="text-xs font-semibold tracking-wide text-clay-muted dark:text-stadium-400">Overdue</dt><dd className="mt-1 font-display text-3xl font-extrabold text-status-danger-fg tabular">{formatRupees(d.overduePaise)}</dd></div>
               </dl>
               <div role="radiogroup" aria-label="Show" className="flex flex-wrap gap-2">
-                {FILTERS.map((x) => <button key={x.v} type="button" role="radio" aria-checked={f === x.v} onClick={() => setParams(x.v === "all" ? {} : { show: x.v }, { replace: true })} className={cn("min-h-[2.75rem] cursor-pointer rounded-full px-4 text-sm font-semibold", f === x.v ? "bg-clay-ink text-white" : "bg-clay-lavender")}>{x.l}</button>)}
+                {FILTERS.map((x) => <button key={x.v} type="button" role="radio" aria-checked={f === x.v} onClick={() => setParams(x.v === "all" ? {} : { show: x.v }, { replace: true })} className={cn("min-h-[2.75rem] cursor-pointer rounded-xl border px-4 text-sm font-semibold transition-colors", f === x.v ? "border-clay-ink bg-clay-ink text-white dark:border-ember-500 dark:bg-ember-600" : "border-clay-line bg-white text-clay-ink hover:bg-clay-canvas dark:border-stadium-700 dark:bg-stadium-900 dark:text-clay-canvas dark:hover:bg-stadium-800")}>{x.l}</button>)}
               </div>
               {rows.length === 0 ? <EmptyState title="Nothing to chase">{f === "all" ? "Every invoice at this branch is paid." : "No invoice matches this filter."}</EmptyState> : (
                 <ResponsiveTable

@@ -16,18 +16,18 @@ const pct = (n: number | null) => (n === null ? "–" : `${Math.round(n * 100)}%
 export function CheckinCard({ v }: { v: ReviewData }) {
   const c = v.checkin;
   return (
-    <section aria-labelledby="ck-title" className="clay p-4">
-      <h2 id="ck-title" className="text-lg font-bold">{v.firstName}’s latest check-in</h2>
+    <section aria-labelledby="ck-title" className="app-surface p-5">
+      <h2 id="ck-title" className="text-base font-bold tracking-tight">{v.firstName}’s latest check-in</h2>
       {!c ? (
-        <p className="mt-2 text-[0.95rem] text-clay-muted">{v.firstName} hasn’t sent a check-in yet. They can add one from Progress in their app.</p>
+        <p className="mt-2 text-sm text-clay-muted dark:text-stadium-300">{v.firstName} hasn’t sent a check-in yet. They can add one from Progress in their app.</p>
       ) : (
         <>
-          <p className="mt-1 text-sm text-clay-muted">Sent {formatDate(c.at.slice(0, 10))}{c.sinceLastReview ? ", after your last review" : ", before your last review"}</p>
+          <p className="mt-1 text-sm text-clay-muted dark:text-stadium-400">Sent {formatDate(c.at.slice(0, 10))}{c.sinceLastReview ? ", after your last review" : ", before your last review"}</p>
           <dl className="mt-3 grid grid-cols-2 gap-3 sm:max-w-sm">
-            <div className="rounded-2xl bg-clay-canvas p-3"><dt className="text-sm text-clay-muted">Effort</dt><dd className="font-display text-3xl font-extrabold tabular">{c.effort ?? "–"}<span className="text-base font-semibold text-clay-muted"> of 10</span></dd></div>
-            <div className="rounded-2xl bg-clay-canvas p-3"><dt className="text-sm text-clay-muted">Recovery</dt><dd className="font-display text-3xl font-extrabold tabular">{c.recovery ?? "–"}<span className="text-base font-semibold text-clay-muted"> of 5</span></dd></div>
+            <div className="app-surface-muted p-3"><dt className="text-xs font-semibold text-clay-muted dark:text-stadium-400">Effort</dt><dd className="mt-0.5 font-display text-3xl font-extrabold tabular">{c.effort ?? "–"}<span className="text-base font-semibold text-clay-muted dark:text-stadium-400"> of 10</span></dd></div>
+            <div className="app-surface-muted p-3"><dt className="text-xs font-semibold text-clay-muted dark:text-stadium-400">Recovery</dt><dd className="mt-0.5 font-display text-3xl font-extrabold tabular">{c.recovery ?? "–"}<span className="text-base font-semibold text-clay-muted dark:text-stadium-400"> of 5</span></dd></div>
           </dl>
-          {c.obstacles && <p className="mt-3 max-w-[70ch] text-[0.95rem]"><span className="font-semibold">In the way: </span>“{c.obstacles}”</p>}
+          {c.obstacles && <p className="mt-3 max-w-[70ch] text-sm"><span className="font-semibold">In the way: </span>“{c.obstacles}”</p>}
         </>
       )}
     </section>
@@ -37,17 +37,17 @@ export function CheckinCard({ v }: { v: ReviewData }) {
 export function AdherenceCard({ v }: { v: ReviewData }) {
   const a = v.adherence;
   return (
-    <section aria-labelledby="ad-title" className="clay p-4">
-      <h2 id="ad-title" className="text-lg font-bold">Sticking to the plan</h2>
+    <section aria-labelledby="ad-title" className="app-surface p-5">
+      <h2 id="ad-title" className="text-base font-bold tracking-tight">Sticking to the plan</h2>
       {a.scheduled === 0 ? (
-        <p className="mt-2 text-[0.95rem] text-clay-muted">No workouts were scheduled in the last four weeks.</p>
+        <p className="mt-2 text-sm text-clay-muted dark:text-stadium-300">No workouts were scheduled in the last four weeks.</p>
       ) : (
         <>
           <p className="mt-2">
             <span className="font-display text-4xl font-extrabold tabular">{pct(a.completionRate)}</span>
-            <span className="ml-2 text-clay-muted">of scheduled workouts completed in 4 weeks</span>
+            <span className="ml-2 text-sm text-clay-muted dark:text-stadium-300">of scheduled workouts completed in 4 weeks</span>
           </p>
-          <p className="text-sm text-clay-muted">{a.completed} completed, {a.partial} partly done, {a.skipped} skipped, {a.missed} not logged, out of {a.scheduled}.</p>
+          <p className="text-sm text-clay-muted dark:text-stadium-400">{a.completed} completed, {a.partial} partly done, {a.skipped} skipped, {a.missed} not logged, out of {a.scheduled}.</p>
           <div className="mt-3">
             <BarChart label="Workouts done each week" unit="workouts" weeks={v.weeks.map((w) => w.weekStart)} values={v.weeks.map((w) => (w.planned === 0 ? null : w.done))} noun="workouts" />
           </div>
@@ -59,10 +59,10 @@ export function AdherenceCard({ v }: { v: ReviewData }) {
 
 export function TrendsCard({ v }: { v: ReviewData }) {
   return (
-    <section aria-labelledby="tr-title" className="clay p-4">
-      <h2 id="tr-title" className="text-lg font-bold">Trends, last 12 weeks</h2>
+    <section aria-labelledby="tr-title" className="app-surface p-5">
+      <h2 id="tr-title" className="text-base font-bold tracking-tight">Trends, last 12 weeks</h2>
       {v.trends.length === 0 ? (
-        <p className="mt-2 text-[0.95rem] text-clay-muted">There aren’t two readings of anything yet. Weigh-ins, measurements and logged lifts show here as they come in.</p>
+        <p className="mt-2 text-sm text-clay-muted dark:text-stadium-300">There aren’t two readings of anything yet. Weigh-ins, measurements and logged lifts show here as they come in.</p>
       ) : (
         <div className="mt-3 grid gap-4 lg:grid-cols-1 min-[1500px]:grid-cols-2">
           {v.trends.map((t) => <Trend key={t.key} t={t} />)}
@@ -76,7 +76,7 @@ function Trend({ t }: { t: ReviewTrend }) {
   const s = t.summary;
   return (
     <div>
-      <p className="font-semibold">{t.label}{s ? <span className="font-normal text-clay-muted">: {s.latest.value} {t.unit}, {s.change === 0 ? "no change" : `${s.change > 0 ? "up" : "down"} ${Math.abs(s.change)} ${t.unit}`} since {formatDate(s.baseline.date)}</span> : null}</p>
+      <p className="font-semibold">{t.label}{s ? <span className="font-normal text-clay-muted dark:text-stadium-300">: {s.latest.value} {t.unit}, {s.change === 0 ? "no change" : `${s.change > 0 ? "up" : "down"} ${Math.abs(s.change)} ${t.unit}`} since {formatDate(s.baseline.date)}</span> : null}</p>
       <LineChart label={t.label} unit={t.unit} points={t.points} from={t.from} to={t.to} maxGapDays={21} decimals={t.decimals} />
     </div>
   );
@@ -89,23 +89,23 @@ export function ReviewGoals({ v }: { v: ReviewData }) {
   const [confirming, setConfirming] = useState<ReviewGoal | null>(null);
   const active = v.goals.filter((g) => g.status === "active" || g.status === "achieved");
   return (
-    <section aria-labelledby="gl-title" className="clay p-4">
-      <h2 id="gl-title" className="text-lg font-bold">Goals</h2>
+    <section aria-labelledby="gl-title" className="app-surface p-5">
+      <h2 id="gl-title" className="text-base font-bold tracking-tight">Goals</h2>
       {active.length === 0 ? (
-        <p className="mt-2 text-[0.95rem] text-clay-muted">No goals yet. Set one from Assessment and goals.</p>
+        <p className="mt-2 text-sm text-clay-muted dark:text-stadium-300">No goals yet. Set one from Assessment and goals.</p>
       ) : (
-        <ul aria-label="Goals" className="mt-2 space-y-2">
+        <ul aria-label="Goals" className="mt-3 space-y-2.5">
           {active.map((g) => (
-            <li key={g.id} className="rounded-2xl bg-clay-canvas p-3">
+            <li key={g.id} className="app-surface-muted p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold">{g.title}</span>
-                <span className={cn("rounded-full px-2.5 py-0.5 text-sm font-semibold", g.status === "achieved" ? "bg-mint-300 text-[#06301f]" : "bg-clay-lavender")}>{GOAL_WORDS[g.status]}</span>
+                <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", g.status === "achieved" ? "bg-mint-300 text-[#06301f]" : "bg-clay-lavender dark:bg-stadium-700 dark:text-stadium-300")}>{GOAL_WORDS[g.status]}</span>
               </div>
-              <p className="text-sm text-clay-muted">
+              <p className="mt-1 text-sm text-clay-muted dark:text-stadium-300">
                 {g.current !== undefined ? `Now ${g.current} ${g.unit}` : "No reading yet"}, target {g.target} {g.unit} by {formatDate(g.targetDate)}
               </p>
               {g.fraction !== null && (
-                <div role="progressbar" aria-label={`${g.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(g.fraction * 100)} className="mt-2 h-2 overflow-hidden rounded-full bg-clay-line">
+                <div role="progressbar" aria-label={`${g.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(g.fraction * 100)} className="mt-2 h-2 overflow-hidden rounded-full bg-clay-line dark:bg-stadium-700">
                   <div className="h-full rounded-full bg-mint-500" style={{ width: `${g.fraction * 100}%` }} />
                 </div>
               )}

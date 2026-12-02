@@ -8,6 +8,7 @@ import { SessionProvider } from "@/app/SessionContext";
 import { RequireArea } from "@/app/guards";
 import { ToastProvider } from "@/design/Toast";
 import { DemoGate } from "@/design/DemoGate";
+import { ThemeProvider } from "@/design/ThemeContext";
 import { UpdateWatcher } from "@/app/UpdateWatcher";
 
 /**
@@ -41,22 +42,26 @@ export default function AppEntry({ area }: { area: Area | "index" }) {
   const Area = area === "index" ? null : areas[area];
   return (
     <QueryClientProvider client={queryClient}>
-      <SessionProvider>
-        <ToastProvider>
-          <UpdateWatcher />
-          <Suspense fallback={<div className="min-h-screen bg-clay-canvas" />}>
-            {area === "index" || !Area ? (
-              <AppIndex />
-            ) : (
-              <RequireArea area={area}>
-                <DemoGate>
-                  <Area />
-                </DemoGate>
-              </RequireArea>
-            )}
-          </Suspense>
-        </ToastProvider>
-      </SessionProvider>
+      <ThemeProvider>
+        <SessionProvider>
+          <ToastProvider>
+            <UpdateWatcher />
+            <div data-ember-app="" className="min-h-dvh bg-w-canvas text-w-ink">
+              <Suspense fallback={<div className="min-h-screen bg-w-canvas" />}>
+                {area === "index" || !Area ? (
+                  <AppIndex />
+                ) : (
+                  <RequireArea area={area}>
+                    <DemoGate>
+                      <Area />
+                    </DemoGate>
+                  </RequireArea>
+                )}
+              </Suspense>
+            </div>
+          </ToastProvider>
+        </SessionProvider>
+      </ThemeProvider>
       {Devtools && (
         <Suspense fallback={null}>
           <Devtools initialIsOpen={false} />

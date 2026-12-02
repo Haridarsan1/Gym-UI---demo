@@ -14,18 +14,18 @@ export function InvoiceList({ invoices }: { invoices: InvoiceRow[] }) {
     <ul className="space-y-3" aria-label="Invoices">
       {shown.map((i) => (
         <li key={i.id}>
-          <Link to={`/m/membership/invoices/${i.id}`} className="clay-flat flex min-h-[4.5rem] items-center justify-between gap-3 p-4">
+          <Link to={`/m/membership/invoices/${i.id}`} className="w-card flex min-h-[4.5rem] items-center justify-between gap-3 p-4 transition-colors hover:border-w-border-strong">
             <span className="min-w-0">
-              <span className="block truncate font-bold">{i.description}</span>
-              <span className="block text-sm text-clay-muted">{i.number}, {formatDate(i.issuedOn)}</span>
-              {i.duePaise > 0 && <span className="block text-sm text-clay-muted">{formatRupees(i.duePaise)} to pay, due {formatDate(i.dueOn)}</span>}
+              <span className="block truncate font-bold text-w-ink">{i.description}</span>
+              <span className="block text-sm text-w-muted">{i.number}, {formatDate(i.issuedOn)}</span>
+              {i.duePaise > 0 && <span className="block text-sm font-medium text-w-accent-fg">{formatRupees(i.duePaise)} to pay, due {formatDate(i.dueOn)}</span>}
             </span>
             <span className="flex shrink-0 items-center gap-2">
               <span className="text-right">
-                <span className="block font-bold">{formatRupees(i.totalPaise)}</span>
+                <span className="block font-bold text-w-ink">{formatRupees(i.totalPaise)}</span>
                 <InvoiceStatusPill status={i.overdue ? "overdue" : i.status} />
               </span>
-              <ChevronRight className="h-5 w-5 text-clay-subtle" aria-hidden="true" />
+              <ChevronRight className="h-5 w-5 text-w-subtle" aria-hidden="true" />
             </span>
           </Link>
         </li>
@@ -47,13 +47,13 @@ export function PaymentHistory({ payments }: { payments: PaymentRow[] }) {
   return (
     <ul className="space-y-3" aria-label="Payments">
       {payments.map((p) => (
-        <li key={p.id} className="clay-flat p-4">
+        <li key={p.id} className="w-card p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-bold">{formatRupees(p.amountPaise)} by {p.methodLabel}</p>
-              <p className="text-sm text-clay-muted">{formatDate(istDateOf(p.at))}, invoice {p.invoiceNumber}</p>
-              {p.status === "succeeded" && p.receiptNumber && <p className="text-sm text-clay-muted">Receipt {p.receiptNumber}{p.reference ? `, reference ${p.reference}` : ""}</p>}
-              {p.status === "failed" && p.failureReason && <p className="mt-1 text-sm text-clay-muted">{p.failureReason}</p>}
+              <p className="font-bold text-w-ink">{formatRupees(p.amountPaise)} by {p.methodLabel}</p>
+              <p className="text-sm text-w-muted">{formatDate(istDateOf(p.at))}, invoice {p.invoiceNumber}</p>
+              {p.status === "succeeded" && p.receiptNumber && <p className="text-sm text-w-muted">Receipt {p.receiptNumber}{p.reference ? `, reference ${p.reference}` : ""}</p>}
+              {p.status === "failed" && p.failureReason && <p className="mt-1 text-sm text-w-muted">{p.failureReason}</p>}
             </div>
             <span className={`inline-flex shrink-0 items-center rounded-full border-[1.5px] px-2 py-[1px] text-xs font-semibold ${PAY_PILL[p.status].cls}`}>{PAY_PILL[p.status].label}</span>
           </div>

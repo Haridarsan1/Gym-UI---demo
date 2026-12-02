@@ -21,7 +21,7 @@ export function PreviewSheet({ date, onClose }: { date: string | null; onClose: 
   );
 }
 
-/** The preview itself. Beside the path (768 px and up) it shows inline with no Close button. */
+/** The preview itself. Beside the path (1024 px and up) it shows inline with no Close button. */
 export function PreviewBody({ date, onClose }: { date: string; onClose?: () => void }) {
   const query = useWorkout(date);
   return (
@@ -33,7 +33,6 @@ export function PreviewBody({ date, onClose }: { date: string; onClose?: () => v
 
 function Preview({ w, onClose }: { w: WorkoutView; onClose?: () => void }) {
   const close = useRef<HTMLButtonElement>(null);
-  // The content arrives after the sheet opens, so move focus to Close once it is there.
   useEffect(() => close.current?.focus(), []);
   const canStart = !w.blockedReason && w.date === w.today;
   const sections = (["warmup", "main", "cooldown"] as const).map((s) => ({ s, items: w.exercises.filter((x) => x.prescription.section === s) })).filter((g) => g.items.length);
@@ -41,31 +40,31 @@ function Preview({ w, onClose }: { w: WorkoutView; onClose?: () => void }) {
     <div>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-clay-muted">{formatWeekdayDate(w.date)}, week {w.weekNumber}</p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight">{w.title}</h2>
-          <p className="mt-1 text-sm text-clay-muted">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-w-subtle">{formatWeekdayDate(w.date)} · Week {w.weekNumber}</p>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-w-ink">{w.title}</h2>
+          <p className="mt-1 text-sm text-w-muted">
             {w.exercises.filter((x) => x.prescription.section === "main").length} exercises, about {w.minutes} min. {w.versionName}, version {w.versionNumber}.
           </p>
         </div>
         {onClose && (
-          <button ref={close} type="button" onClick={onClose} aria-label="Close preview" className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-clay-muted hover:bg-clay-lavender">
+          <button ref={close} type="button" onClick={onClose} aria-label="Close preview" className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-w-muted hover:bg-w-surface-alt hover:text-w-ink">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         )}
       </div>
       {sections.map(({ s, items }) => (
         <section key={s} aria-label={SECTION[s]} className="mt-5">
-          <h3 className="text-sm font-semibold text-clay-muted">{SECTION[s]}</h3>
-          <ul className="mt-2 space-y-3">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-w-subtle">{SECTION[s]}</h3>
+          <ul className="mt-2 space-y-2.5">
             {items.map((x) => {
               const did = entryFor(w.entries, x.prescription);
               const swapped = did?.substitutionFor ? w.exercises.flatMap((e) => e.alternatives).find((a) => a.id === did.exerciseId) : undefined;
               return (
-                <li key={x.prescription.order} className="clay-flat p-4">
-                  <p className="font-bold">{x.exercise.name}</p>
-                  <p className="text-sm text-clay-muted">Target: {describeTarget(x.prescription)}</p>
+                <li key={x.prescription.order} className="rounded-xl border border-w-border bg-w-surface-alt/60 p-4">
+                  <p className="font-bold text-w-ink">{x.exercise.name}</p>
+                  <p className="text-sm text-w-muted">Target: {describeTarget(x.prescription)}</p>
                   {did && did.sets.length > 0 && (
-                    <p className="mt-1 text-sm font-semibold text-mint-700">
+                    <p className="mt-1 text-sm font-semibold text-w-sage-fg">
                       {swapped ? `Did ${swapped.name}: ` : "Did: "}
                       {describeLogged(did)}
                     </p>
@@ -73,7 +72,7 @@ function Preview({ w, onClose }: { w: WorkoutView; onClose?: () => void }) {
                   <div className="mt-2">
                     <HowTo exercise={x.exercise} cue={x.prescription.cues} />
                   </div>
-                  {x.alternatives.length > 0 && <p className="mt-2 text-sm text-clay-muted">Instead: {x.alternatives.map((a) => a.name).join(", ")}</p>}
+                  {x.alternatives.length > 0 && <p className="mt-2 text-sm text-w-muted">Instead: {x.alternatives.map((a) => a.name).join(", ")}</p>}
                 </li>
               );
             })}
@@ -86,7 +85,7 @@ function Preview({ w, onClose }: { w: WorkoutView; onClose?: () => void }) {
             {w.status === "draft" ? "Continue workout" : "Start workout"}
           </Button3DLink>
         ) : (
-          w.blockedReason && <p className="rounded-2xl bg-clay-lavender px-4 py-3 text-[0.95rem]">{w.blockedReason}</p>
+          w.blockedReason && <p className="rounded-2xl border border-w-border bg-w-lavender-soft px-4 py-3 text-[0.95rem] text-w-lavender-fg">{w.blockedReason}</p>
         )}
       </div>
     </div>

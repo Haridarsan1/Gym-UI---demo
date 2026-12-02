@@ -133,14 +133,14 @@ function Wizard({ o }: { o: NonNullable<ReturnType<typeof useWizardOptions>["dat
         <nav aria-label="Steps">
           <ol tabIndex={0} className="flex gap-2 overflow-x-auto pb-1">
             {STEPS.map((s, i) => (
-              <li key={s} aria-current={i === d.step ? "step" : undefined} className={cn("flex min-h-[2.75rem] shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold", i === d.step ? "bg-clay-ink text-white" : i < d.step ? "bg-mint-300 text-[#06301f]" : "bg-clay-lavender")}>
+              <li key={s} aria-current={i === d.step ? "step" : undefined} className={cn("flex min-h-[2.75rem] shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold", i === d.step ? "border-clay-ink bg-clay-ink text-white dark:border-ember-500 dark:bg-ember-600" : i < d.step ? "border-mint-500/40 bg-mint-300 text-[#06301f]" : "border-clay-line bg-white text-clay-muted dark:border-stadium-700 dark:bg-stadium-900 dark:text-stadium-300")}>
                 {i < d.step ? <Check className="h-4 w-4" aria-hidden="true" /> : <span aria-hidden="true">{i + 1}</span>}{s}
               </li>
             ))}
           </ol>
         </nav>
-        <section aria-labelledby="step-title" className="clay p-4 sm:p-6">
-          <h2 id="step-title" className="mb-4 text-xl font-bold">Step {d.step + 1} of {STEPS.length}: {heading}</h2>
+        <section aria-labelledby="step-title" className="app-surface p-5 sm:p-6">
+          <h2 id="step-title" className="mb-4 text-lg font-bold tracking-tight">Step {d.step + 1} of {STEPS.length}: {heading}</h2>
           {d.step === 0 && <DetailsStep d={d} set={set} dup={dup.data} errors={errors} />}
           {d.step === 1 && <ConsentStep d={d} set={set} notice={o.noticeVersion} />}
           {d.step === 2 && <PlanStep d={d} set={set} o={o} />}

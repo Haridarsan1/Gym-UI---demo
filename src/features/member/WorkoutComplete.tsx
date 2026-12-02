@@ -43,17 +43,17 @@ function WorkoutCompleteInner() {
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto pb-16 p-1 sm:p-2">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-ember-700 dark:text-ember-400">
-            {formatWeekdayDate(date)} • Summary
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-w-accent-fg">
+            {formatWeekdayDate(date)} · Summary
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-clay-ink dark:text-white">
+          <h1 className="text-2xl font-extrabold tracking-tight text-w-ink sm:text-3xl">
             Workout Complete
           </h1>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-mint-100 dark:bg-mint-700/30 px-3 py-1 text-xs font-bold text-mint-800 dark:text-mint-300">
-          <CheckCircle2 className="h-3.5 w-3.5 text-mint-600" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-w-sage-soft px-3 py-1 text-xs font-bold text-w-sage-fg">
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
           Verified Session
         </span>
       </header>
@@ -98,19 +98,19 @@ function Celebration({ s, celebrate }: { s: WorkoutSummary; celebrate: boolean }
     >
       {/* Overview Stat Badges (strictly derived from recorded data) */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="clay-flat dark:bg-stadium-900 p-3.5 text-center border border-transparent dark:border-stadium-700">
-          <p className="text-xs text-clay-muted dark:text-stadium-400 font-medium">Completion</p>
-          <p className="text-xl sm:text-2xl font-extrabold font-display text-mint-700 dark:text-mint-400">{completionPct}%</p>
+        <div className="w-card p-3.5 text-center">
+          <p className="text-xs font-medium text-w-muted">Completion</p>
+          <p className="font-display text-xl font-extrabold text-w-sage-fg sm:text-2xl">{completionPct}%</p>
         </div>
-        <div className="clay-flat dark:bg-stadium-900 p-3.5 text-center border border-transparent dark:border-stadium-700">
-          <p className="text-xs text-clay-muted dark:text-stadium-400 font-medium">Sets Recorded</p>
-          <p className="text-xl sm:text-2xl font-extrabold font-display text-clay-ink dark:text-white">
+        <div className="w-card p-3.5 text-center">
+          <p className="text-xs font-medium text-w-muted">Sets Recorded</p>
+          <p className="font-display text-xl font-extrabold text-w-ink sm:text-2xl">
             {s.progress.done} / {s.progress.total}
           </p>
         </div>
-        <div className="clay-flat dark:bg-stadium-900 p-3.5 text-center border border-transparent dark:border-stadium-700">
-          <p className="text-xs text-clay-muted dark:text-stadium-400 font-medium">Volume</p>
-          <p className="text-xl sm:text-2xl font-extrabold font-display text-ember-700 dark:text-ember-400">
+        <div className="w-card p-3.5 text-center">
+          <p className="text-xs font-medium text-w-muted">Volume</p>
+          <p className="font-display text-xl font-extrabold text-w-accent-fg sm:text-2xl">
             {s.volumeKg > 0 ? `${s.volumeKg} kg` : "—"}
           </p>
         </div>
@@ -144,15 +144,15 @@ function Celebration({ s, celebrate }: { s: WorkoutSummary; celebrate: boolean }
       <div ref={tail} className="scroll-mb-32" />
 
       {!done && (
-        <div className="flex items-center justify-between text-sm text-clay-muted">
+        <div className="flex items-center justify-between text-sm text-w-muted">
           <span>Tap for the next celebration step</span>
           <button
             type="button"
             onClick={skipAll}
-            aria-label="Skip to full summary"
-            className="min-h-[2.75rem] px-3 font-bold text-ember-700 underline underline-offset-4"
+            aria-label="Skip the celebration"
+            className="min-h-[2.75rem] px-3 font-bold text-w-accent-fg underline underline-offset-4"
           >
-            Skip Animation
+            Skip
           </button>
         </div>
       )}
@@ -161,17 +161,17 @@ function Celebration({ s, celebrate }: { s: WorkoutSummary; celebrate: boolean }
         <div className="space-y-5 pt-2">
           {!skipped && <Feedback date={s.date} effort={s.effort} recovery={s.recovery} />}
 
-          {/* Action CTAs: Return to Member Dashboard, View History, Finish */}
-          <div className="clay p-5 rounded-[1.75rem] space-y-3">
-            <h4 className="text-sm font-bold text-clay-ink">Next Steps</h4>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button3DLink to="/m" size="lg" haptic className="flex-1 font-bold text-center">
-                <Home className="h-4 w-4 mr-1.5" />
-                Return to Member Dashboard
+          {/* Action CTAs: Return Home, View Progress */}
+          <div className="w-card space-y-3 p-5">
+            <h4 className="text-sm font-bold text-w-ink">Next Steps</h4>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button3DLink to="/m" size="lg" haptic className="flex-1 text-center font-bold">
+                <Home className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                Done
               </Button3DLink>
 
-              <Button3DLink to="/m/progress" variant="white" size="lg" className="flex-1 font-bold text-center">
-                <History className="h-4 w-4 mr-1.5" />
+              <Button3DLink to="/m/progress" variant="white" size="lg" className="flex-1 text-center font-bold">
+                <History className="mr-1.5 h-4 w-4" aria-hidden="true" />
                 View Workout History
               </Button3DLink>
             </div>

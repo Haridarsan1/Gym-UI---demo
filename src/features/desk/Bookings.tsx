@@ -58,14 +58,14 @@ export default function Bookings() {
       </header>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1" role="group" aria-label="Date">
-          <button type="button" aria-label={view === "week" ? "Previous week" : "Previous day"} onClick={() => set({ date: addDays(date, -step) })} className="grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white shadow-sm hover:bg-clay-canvas"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>
-          <input type="date" aria-label="Date" value={date} onChange={(e) => e.target.value && set({ date: e.target.value })} className="h-11 rounded-xl border border-clay-line bg-white px-3" />
-          <button type="button" aria-label={view === "week" ? "Next week" : "Next day"} onClick={() => set({ date: addDays(date, step) })} className="grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white shadow-sm hover:bg-clay-canvas"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>
+          <button type="button" aria-label={view === "week" ? "Previous week" : "Previous day"} onClick={() => set({ date: addDays(date, -step) })} className="grid h-11 w-11 cursor-pointer place-items-center rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 shadow-sm transition-colors hover:bg-clay-canvas dark:hover:bg-stadium-800"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>
+          <input type="date" aria-label="Date" value={date} onChange={(e) => e.target.value && set({ date: e.target.value })} className="h-11 rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 px-3 text-clay-ink dark:text-clay-canvas" />
+          <button type="button" aria-label={view === "week" ? "Next week" : "Next day"} onClick={() => set({ date: addDays(date, step) })} className="grid h-11 w-11 cursor-pointer place-items-center rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 shadow-sm transition-colors hover:bg-clay-canvas dark:hover:bg-stadium-800"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>
           {date !== today && <button type="button" onClick={() => set({ date: "" })} className="min-h-[2.75rem] cursor-pointer px-2 font-semibold underline underline-offset-4">Today</button>}
         </div>
         {([["view", view, [["day", "Day"], ["week", "Week"]]], ["by", by, [["trainer", "By trainer"], ["room", "By room"]]]] as const).map(([k, v, opts]) => (
           <div key={k} role="radiogroup" aria-label={k === "view" ? "View" : "Group by"} className="flex gap-1">
-            {opts.map(([val, label]) => <button key={val} type="button" role="radio" aria-checked={v === val} onClick={() => set({ [k]: val === "day" || val === "trainer" ? "" : val, lane: "" })} className={cn("min-h-[2.75rem] cursor-pointer rounded-full px-4 text-sm font-semibold", v === val ? "bg-clay-ink text-white" : "bg-clay-lavender")}>{label}</button>)}
+            {opts.map(([val, label]) => <button key={val} type="button" role="radio" aria-checked={v === val} onClick={() => set({ [k]: val === "day" || val === "trainer" ? "" : val, lane: "" })} className={cn("min-h-[2.75rem] cursor-pointer rounded-xl border px-4 text-sm font-semibold transition-colors", v === val ? "border-clay-ink bg-clay-ink text-white dark:border-ember-500 dark:bg-ember-600" : "border-clay-line bg-white text-clay-ink hover:bg-clay-canvas dark:border-stadium-700 dark:bg-stadium-900 dark:text-clay-canvas dark:hover:bg-stadium-800")}>{label}</button>)}
           </div>
         ))}
       </div>
@@ -105,9 +105,9 @@ function Calendar({ cal, view, by, lane, setLane, canBook, open }: { cal: Calend
       {(view === "week" || !split) && (
         <>
           <div role="radiogroup" aria-label={by === "trainer" ? "Trainer" : "Room"} className="flex flex-wrap gap-2">
-            {lanes.map((l) => <button key={l.id} type="button" role="radio" aria-checked={selected?.id === l.id} onClick={() => setLane(l.id)} className={cn("min-h-[2.75rem] cursor-pointer rounded-full px-4 text-sm font-semibold", selected?.id === l.id ? "bg-clay-ink text-white" : "bg-clay-lavender")}>{l.name}</button>)}
+            {lanes.map((l) => <button key={l.id} type="button" role="radio" aria-checked={selected?.id === l.id} onClick={() => setLane(l.id)} className={cn("min-h-[2.75rem] cursor-pointer rounded-xl border px-4 text-sm font-semibold transition-colors", selected?.id === l.id ? "border-clay-ink bg-clay-ink text-white dark:border-ember-500 dark:bg-ember-600" : "border-clay-line bg-white text-clay-ink hover:bg-clay-canvas dark:border-stadium-700 dark:bg-stadium-900 dark:text-clay-canvas dark:hover:bg-stadium-800")}>{l.name}</button>)}
           </div>
-          {selected ? <AgendaDays cal={cal} by={by} laneId={selected.id} canBook={canBook} open={open} mine={mine} /> : <p className="clay p-4 text-clay-muted">This branch has no {by === "trainer" ? "trainers" : "rooms"} set up.</p>}
+          {selected ? <AgendaDays cal={cal} by={by} laneId={selected.id} canBook={canBook} open={open} mine={mine} /> : <p className="app-surface p-4 text-clay-muted dark:text-stadium-300">This branch has no {by === "trainer" ? "trainers" : "rooms"} set up.</p>}
         </>
       )}
       {moving && <MoveConflict b={moving} onClose={() => setMoving(null)} />}
@@ -120,12 +120,12 @@ function DayGrid({ cal, by, canBook, open, mine }: { cal: CalendarData; by: "tra
   const day = cal.days[0]!;
   const cols = by === "trainer" ? day.lanes.map((l) => ({ id: l.trainerId, name: l.name, lane: l as CalendarLane | undefined })) : cal.rooms.map((r) => ({ id: r.id, name: r.name, lane: undefined as CalendarLane | undefined }));
   const times = useMemo(() => [...new Set([...day.lanes.flatMap((l) => l.free.map((s) => s.time)), ...cal.bookings.map((b) => hhmm(b.startsAt))])].sort(), [day, cal.bookings]);
-  if (times.length === 0 && !day.lanes.some((l) => l.leave)) return <p className="clay p-6 text-center text-clay-muted">No sessions and no free times on this day. Check the trainers’ availability in their schedule.</p>;
+  if (times.length === 0 && !day.lanes.some((l) => l.leave)) return <p className="app-surface p-6 text-center text-clay-muted dark:text-stadium-300">No sessions and no free times on this day. Check the trainers’ availability in their schedule.</p>;
   return (
-    <div className="clay-flat overflow-x-auto" tabIndex={0} role="region" aria-label="Day calendar">
+    <div className="app-surface overflow-x-auto" tabIndex={0} role="region" aria-label="Day calendar">
       <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
         <caption className="sr-only">{formatWeekdayDate(day.date)} by {by}</caption>
-        <thead><tr className="border-b border-clay-line text-clay-muted"><th scope="col" className="w-20 px-3 py-3 font-semibold">Time</th>{cols.map((c) => <th key={c.id} scope="col" className="px-3 py-3 font-semibold">{c.name}{c.lane?.leave && <span className="block text-xs font-normal text-ember-800">{c.lane.leave}</span>}</th>)}</tr></thead>
+        <thead><tr className="border-b border-clay-line dark:border-stadium-800 bg-clay-canvas/70 dark:bg-stadium-800/60 text-xs uppercase tracking-wider text-clay-muted dark:text-stadium-400"><th scope="col" className="w-20 px-3 py-3 font-semibold">Time</th>{cols.map((c) => <th key={c.id} scope="col" className="px-3 py-3 font-semibold">{c.name}{c.lane?.leave && <span className="block text-xs font-normal normal-case text-ember-700 dark:text-ember-400">{c.lane.leave}</span>}</th>)}</tr></thead>
         <tbody>
           {times.map((t) => (
             <tr key={t} className="border-b border-clay-line last:border-0">

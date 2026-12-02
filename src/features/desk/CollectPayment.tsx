@@ -32,19 +32,19 @@ function Find({ onPick }: { onPick: (id: string) => void }) {
   const { branchId } = useBranch();
   const query = useMembers({ search: q, branchId: branchId === "all" ? undefined : branchId, pageSize: 8 });
   return (
-    <section aria-labelledby="find-title" className="clay max-w-2xl space-y-3 p-4 sm:p-5">
-      <h2 id="find-title" className="text-lg font-bold">Who is paying?</h2>
+    <section aria-labelledby="find-title" className="app-surface max-w-2xl space-y-3 p-4 sm:p-5">
+      <h2 id="find-title" className="text-base font-bold tracking-tight">Who is paying?</h2>
       <label className="relative block">
         <span className="sr-only">Search members</span>
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-clay-muted" aria-hidden="true" />
-        <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or phone number" className="h-14 w-full rounded-2xl border border-clay-line bg-white pl-11 pr-3 text-lg focus:border-ember-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-300" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-clay-muted dark:text-stadium-400" aria-hidden="true" />
+        <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or phone number" className="h-12 w-full rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 pl-10 pr-3 text-base text-clay-ink dark:text-clay-canvas shadow-sm focus:border-ember-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-300" />
       </label>
       {q.trim().length >= 2 && (
         <QueryBoundary query={query} errorTitle="We couldn’t search" skeleton={<SkeletonRows rows={3} />}>
           {(page) => page.rows.length === 0 ? <EmptyState title="No member matches">Check the spelling, or register them in New member.</EmptyState> : (
-            <ul aria-label="Matching members" className="divide-y divide-clay-line rounded-2xl border border-clay-line bg-white">
+            <ul aria-label="Matching members" className="divide-y divide-clay-line/70 dark:divide-stadium-800 rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900">
               {page.rows.map((m) => (
-                <li key={m.id}><button type="button" onClick={() => onPick(m.id)} className="flex min-h-[3.5rem] w-full cursor-pointer items-center gap-3 px-4 py-2 text-left hover:bg-clay-canvas"><Avatar name={m.name} /><span className="min-w-0 flex-1"><span className="block truncate font-semibold">{m.name}</span><span className="block truncate text-sm text-clay-muted">{m.phone}, {m.branchName}</span></span><span className="font-bold text-ember-700">Choose</span></button></li>
+                <li key={m.id}><button type="button" onClick={() => onPick(m.id)} className="flex min-h-[3.5rem] w-full cursor-pointer items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-clay-canvas/70 dark:hover:bg-stadium-800/60"><Avatar name={m.name} /><span className="min-w-0 flex-1"><span className="block truncate font-semibold">{m.name}</span><span className="block truncate text-sm text-clay-muted dark:text-stadium-300">{m.phone}, {m.branchName}</span></span><span className="text-sm font-bold text-ember-700 dark:text-ember-400">Choose</span></button></li>
               ))}
             </ul>
           )}

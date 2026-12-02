@@ -1,12 +1,18 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Dumbbell, Calendar, Clock, Flame, CheckCircle2, Play, UserCheck, Sparkles, Moon, Sun } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, BookOpen, Calendar, CheckCircle2, Compass, Dumbbell, Flame, Play, Search, Sparkles, X } from "lucide-react";
 import { useToday } from "@/api/hooks";
 import { useProgram, useWorkout } from "@/api/memberHooks";
+import { listExercises } from "@/api/library";
+import { useSession } from "@/app/SessionContext";
 import { Button3DLink } from "@/design/Button3D";
 import { QueryBoundary } from "@/design/QueryBoundary";
 import { SkeletonCard, SkeletonRows } from "@/design/Skeleton";
+import type { Exercise } from "@/domain/types";
+import { cn } from "@/lib/format";
 import { formatWeekdayDate } from "@/lib/when";
-import { WorkoutThemeProvider, useWorkoutTheme } from "./WorkoutTheme";
+import { WorkoutThemeProvider } from "./WorkoutTheme";
 
 export default function WorkoutHome() {
   return (
@@ -23,7 +29,7 @@ function WorkoutHomeInner() {
   const workoutQuery = useWorkout(workoutDate, !!workoutDate);
 
   return (
-    <QueryBoundary query={todayQuery} errorTitle="We couldn’t load your workouts" skeleton={<WorkoutHomeSkeleton />}>
+    <QueryBoundary query={todayQuery} errorTitle="We couldn’t load Discover" skeleton={<WorkoutHomeSkeleton />}>
       {(t) => (
         <WorkoutHomeContent
           today={t}
@@ -49,325 +55,322 @@ function WorkoutHomeContent({
   program?: ReturnType<typeof useProgram>["data"];
   workout?: ReturnType<typeof useWorkout>["data"];
 }) {
-  const { theme, preference, setPreference } = useWorkoutTheme();
+  const { session } = useSession();
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState<Exercise["category"] | "">("");
+  const [equipment, setEquipment] = useState("");
+
+  const libraryQuery = useQuery({
+    queryKey: ["member-exercise-library", session?.userId, search, category, equipment],
+    queryFn: () =>
+      listExercises(session, {
+        search: search || undefined,
+        category: category || undefined,
+        equipment: equipment || undefined,
+      }),
+    enabled: !!session,
+  });
+
   const p = t.plan;
   const isWorkout = p.state === "workout";
   const workoutPlan = isWorkout ? p : null;
   const resume = workoutPlan?.logStatus === "draft";
   const completed = workoutPlan?.logStatus === "completed" || workoutPlan?.logStatus === "partial";
   const workoutDate = workoutPlan?.date || t.today;
-  const title = workout?.title ?? workoutPlan?.title ?? (p.state === "rest" ? "Rest Day" : "No Workout Scheduled");
-
-  // Consistent stats from WorkoutView when available, falling back to TodayData
+  const title = workout?.title ?? workoutPlan?.title ?? (p.state === "rest" ? "Rest day" : "No workout scheduled");
   const minutes = workout?.minutes ?? workoutPlan?.minutes ?? 0;
   const exerciseCount = workout ? workout.exercises.length : (workoutPlan?.exerciseCount ?? 0);
   const exercises = workout ? workout.exercises.map((x) => x.exercise.name) : (workoutPlan?.exercises ?? []);
 
-  const targetMuscles = workout
-    ? Array.from(new Set(workout.exercises.flatMap((x) => x.exercise.muscleGroups)))
-    : [];
+  const targetMuscles = workout ? Array.from(new Set(workout.exercises.flatMap((x) => x.exercise.muscleGroups))) : [];
   const targetLabel = targetMuscles.length
-    ? targetMuscles.slice(0, 2).map((m) => m.charAt(0).toUpperCase() + m.slice(1)).join(" / ")
-    : isWorkout ? "Full Session" : "Recovery";
+    ? targetMuscles.slice(0, 2).map((m) => m.charAt(0).toUpperCase() + m.slice(1)).join(" · ")
+    : isWorkout
+      ? "Full session"
+      : "Recovery";
+
+  const hasFilters = Boolean(search || category || equipment);
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto p-1 sm:p-2">
-      {/* Header with Theme Selector */}
-      <header className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-ember-700 dark:text-ember-400">
-            Guided 3D Fitness
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-clay-ink dark:text-white">
-            Workout Studio
-          </h1>
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-w-subtle">Guided 3D Fitness &amp; Movement Library</p>
+          <h1 className="text-[1.8rem] font-bold leading-tight tracking-tight text-w-ink lg:text-[2.2rem]">Workout Studio</h1>
         </div>
-
-        {/* Restrained theme switcher */}
-        <div className="flex items-center rounded-full bg-clay-canvas dark:bg-stadium-900 border border-clay-line dark:border-stadium-700 p-1 shadow-2xs">
-          <button
-            type="button"
-            onClick={() => setPreference("light")}
-            aria-label="Light mode"
-            className={`p-1.5 rounded-full transition-colors ${
-              preference === "light"
-                ? "bg-white text-ember-700 shadow-xs"
-                : "text-clay-muted dark:text-stadium-400 hover:text-clay-ink"
-            }`}
-          >
-            <Sun className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setPreference("dark")}
-            aria-label="Dark mode"
-            className={`p-1.5 rounded-full transition-colors ${
-              preference === "dark"
-                ? "bg-stadium-800 text-ember-400 shadow-xs"
-                : "text-clay-muted dark:text-stadium-400 hover:text-clay-ink"
-            }`}
-          >
-            <Moon className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setPreference("system")}
-            aria-label="System theme"
-            aria-pressed={preference === "system"}
-            className={`px-2 py-1 text-xs font-semibold rounded-full transition-colors ${
-              preference === "system"
-                ? "bg-white dark:bg-stadium-800 text-clay-ink dark:text-white shadow-xs"
-                : "text-clay-muted dark:text-stadium-400 hover:text-clay-ink"
-            }`}
-          >
-            Auto ({theme})
-          </button>
-        </div>
+        <Link
+          to="/m/program"
+          className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-full border border-w-border bg-w-surface px-4 text-sm font-semibold text-w-ink shadow-sm transition-colors hover:border-w-border-strong hover:bg-w-surface-alt"
+        >
+          View full program
+          <ArrowRight className="h-4 w-4 text-w-accent-fg" aria-hidden="true" />
+        </Link>
       </header>
 
-      {/* TODAY'S ASSIGNED WORKOUT HERO */}
-      <section
-        aria-labelledby="hero-workout-title"
-        className="clay bg-gradient-to-br from-ember-50 via-white to-ember-100/50 dark:from-stadium-900 dark:via-stadium-800 dark:to-stadium-950 p-6 sm:p-8 rounded-[2rem] border border-ember-200/60 dark:border-stadium-700 relative overflow-hidden"
-      >
-        <div className="relative z-10 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-ember-100 dark:bg-ember-800/50 px-3 py-1 text-xs font-bold text-ember-800 dark:text-ember-300">
-              <Sparkles className="h-3.5 w-3.5 text-ember-600" />
-              {completed ? "Completed Today" : resume ? "Session in Progress" : "Today’s Assigned Workout"}
-            </span>
-            <span className="text-xs font-medium text-clay-muted dark:text-stadium-400">
-              {formatWeekdayDate(t.today)}
-            </span>
-          </div>
+      {/* Assigned by Coach vs Discoverable Library */}
+      <section aria-labelledby="assigned-heading" className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="assigned-heading" className="text-xs font-semibold uppercase tracking-[0.08em] text-w-subtle">
+            Assigned for you · {formatWeekdayDate(t.today)}
+          </h2>
+          {t.trainerName && <span className="text-xs font-medium text-w-muted">Coach {t.trainerName.split(" ")[0]}</span>}
+        </div>
 
-          <div>
-            <h2 id="hero-workout-title" className="text-2xl sm:text-4xl font-extrabold tracking-tight text-clay-ink dark:text-white">
-              {title}
-            </h2>
-            <p className="mt-1 text-sm text-clay-muted dark:text-stadium-300">
-              {isWorkout
-                ? "Trainer-curated workout with guided 3D biomechanical demonstrations and real-time set tracking."
-                : p.state === "rest" && p.next
-                ? `Next scheduled workout: ${p.next.title} on ${formatWeekdayDate(p.next.date)}.`
-                : "Rest and recovery are part of your training plan."}
-            </p>
-          </div>
-
-          {isWorkout && (
-            <>
-              {/* Quick Metrics */}
-              <div className="grid grid-cols-3 gap-3 py-2">
-                <div className="rounded-2xl bg-white/80 dark:bg-stadium-800/80 p-3 border border-clay-line/70 dark:border-stadium-700">
-                  <div className="flex items-center gap-1.5 text-xs text-clay-muted dark:text-stadium-400">
-                    <Clock className="h-3.5 w-3.5 text-ember-600" />
-                    <span>Duration</span>
-                  </div>
-                  <p className="mt-1 text-base sm:text-lg font-bold font-display text-clay-ink dark:text-white">
-                    {minutes} MIN
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-white/80 dark:bg-stadium-800/80 p-3 border border-clay-line/70 dark:border-stadium-700">
-                  <div className="flex items-center gap-1.5 text-xs text-clay-muted dark:text-stadium-400">
-                    <Dumbbell className="h-3.5 w-3.5 text-ember-600" />
-                    <span>Exercises</span>
-                  </div>
-                  <p className="mt-1 text-base sm:text-lg font-bold font-display text-clay-ink dark:text-white">
-                    {exerciseCount} MOVES
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-white/80 dark:bg-stadium-800/80 p-3 border border-clay-line/70 dark:border-stadium-700">
-                  <div className="flex items-center gap-1.5 text-xs text-clay-muted dark:text-stadium-400">
-                    <Flame className="h-3.5 w-3.5 text-ember-600" />
-                    <span>Target</span>
-                  </div>
-                  <p className="mt-1 text-xs sm:text-sm font-bold truncate text-clay-ink dark:text-white">
+        {isWorkout ? (
+          <div className="w-card overflow-hidden">
+            <div className="grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+              <div className="bg-[#1B1917] p-6 text-[#F5F0E6] sm:p-7">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-xs font-semibold text-[#F29561]">
+                    <Dumbbell className="h-3.5 w-3.5" aria-hidden="true" />
                     {targetLabel}
-                  </p>
+                  </span>
+                  {completed && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-w-sage-soft px-2.5 py-1 text-xs font-semibold text-w-sage-fg">
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Completed
+                    </span>
+                  )}
                 </div>
-              </div>
-
-              {/* Exercise list preview pills */}
-              {exercises.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-clay-muted dark:text-stadium-400">Prescribed Movements:</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {exercises.map((name) => (
-                      <span
-                        key={name}
-                        className="inline-flex items-center rounded-xl bg-white/70 dark:bg-stadium-800/70 px-2.5 py-1 text-xs font-semibold text-clay-ink dark:text-stadium-300 border border-clay-line/50 dark:border-stadium-700"
-                      >
+                <h3 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">{title}</h3>
+                <p className="mt-1.5 text-sm text-[#B4ABA0]">
+                  {exerciseCount} exercises · ~{minutes} min
+                  {program?.current ? ` · ${program.current.name}` : ""}
+                </p>
+                {exercises.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {exercises.slice(0, 4).map((name) => (
+                      <span key={name} className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-[#F5F0E6]">
                         {name}
                       </span>
                     ))}
+                    {exercises.length > 4 && (
+                      <span className="rounded-lg border border-dashed border-white/15 px-2.5 py-1 text-xs font-semibold text-[#C9AC79]">
+                        +{exercises.length - 4} more
+                      </span>
+                    )}
+                  </div>
+                )}
+                <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+                  <Button3DLink to={`/m/workout/${workoutDate}`} size="lg" haptic className="flex-1">
+                    <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                    {completed ? "Review session" : resume ? "Continue workout" : "Start workout"}
+                  </Button3DLink>
+                  <Button3DLink to={`/m/workout/${workoutDate}/overview`} variant="white" size="lg" className="sm:w-auto">
+                    3D Overview
+                  </Button3DLink>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between gap-4 border-t border-w-border bg-w-surface p-6 lg:border-l lg:border-t-0">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-[0.08em] text-w-subtle">Weekly rhythm</span>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-w-accent-fg">
+                      <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t.streakWeeks}-week streak
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-7 gap-1.5">
+                    {t.weekDays.map((d) => (
+                      <Link
+                        key={d.date}
+                        to={`/m/program?date=${d.date}`}
+                        className={cn(
+                          "flex min-h-[2.75rem] flex-col items-center justify-center rounded-xl border text-[11px] font-semibold transition-colors",
+                          d.state === "done"
+                            ? "border-w-sage/40 bg-w-sage-soft text-w-sage-fg"
+                            : d.isToday
+                              ? "border-w-accent bg-w-accent-soft text-w-accent-fg"
+                              : "border-w-border bg-w-surface-alt/60 text-w-muted hover:border-w-border-strong",
+                        )}
+                      >
+                        {shortWeekday(d.date)}
+                      </Link>
+                    ))}
                   </div>
                 </div>
-              )}
-
-              {/* PROMINENT PRIMARY CTA BUTTON */}
-              <div className="pt-2 flex flex-col sm:flex-row gap-3">
-                <Button3DLink
-                  to={completed ? `/m/workout/${workoutDate}/complete` : `/m/workout/${workoutDate}`}
-                  size="lg"
-                  haptic
-                  className="w-full sm:flex-1 text-base sm:text-lg font-bold"
-                >
-                  {completed ? (
-                    <>
-                      <CheckCircle2 className="h-5 w-5 mr-1" />
-                      Review Completed Workout
-                    </>
-                  ) : resume ? (
-                    <>
-                      <Play className="h-5 w-5 mr-1" />
-                      Continue Workout
-                    </>
-                  ) : (
-                    <>
-                      <Play className="h-5 w-5 mr-1" />
-                      Start Workout
-                    </>
-                  )}
-                </Button3DLink>
-
-                <Button3DLink
-                  to={`/m/workout/${workoutDate}/overview`}
-                  variant="white"
-                  size="lg"
-                  className="sm:w-auto font-semibold"
-                >
-                  Inspect Overview & 3D
-                </Button3DLink>
+                <p className="text-xs text-w-muted">
+                  Assigned sessions follow your coach’s progression. Explore any movement below for 3D form cues anytime.
+                </p>
               </div>
-            </>
-          )}
-        </div>
-      </section>
-
-      {/* WEEKLY WORKOUT PROGRESS */}
-      <section aria-labelledby="weekly-progress-heading" className="clay dark:bg-stadium-900 p-6 rounded-[1.75rem] border border-transparent dark:border-stadium-700 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 id="weekly-progress-heading" className="text-lg font-bold tracking-tight text-clay-ink dark:text-white">
-              Weekly Workout Progress
-            </h3>
-            <p className="text-xs text-clay-muted dark:text-stadium-400">
-              {t.week.done} of {t.week.planned} planned sessions completed this week
-            </p>
+            </div>
           </div>
-          <Link to="/m/program" className="text-xs font-bold text-ember-700 dark:text-ember-400 underline underline-offset-4">
-            Full Program Path
-          </Link>
-        </div>
-
-        {/* Day Strip */}
-        <div className="grid grid-cols-7 gap-2">
-          {t.weekDays.map((day) => {
-            const isToday = day.isToday;
-            const isDone = day.state === "done";
-            const isPartial = day.state === "partial";
-            const isPlanned = day.state === "planned";
-
-            return (
-              <div
-                key={day.date}
-                className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border transition-all ${
-                  isToday
-                    ? "border-ember-500 bg-ember-50 dark:bg-ember-800/40 ring-2 ring-ember-400"
-                    : "border-clay-line/70 dark:border-stadium-700 bg-white/70 dark:bg-stadium-800/70"
-                }`}
-              >
-                <span className="text-[0.68rem] font-semibold uppercase text-clay-muted dark:text-stadium-400">
-                  {shortWeekday(day.date)}
-                </span>
-                <span className="text-sm font-bold font-display my-1 text-clay-ink dark:text-white">{day.date.slice(-2)}</span>
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    isDone
-                      ? "bg-mint-500"
-                      : isPartial
-                      ? "bg-lilac-500"
-                      : isPlanned
-                      ? "bg-ember-500"
-                      : "bg-clay-line dark:bg-stadium-700"
-                  }`}
-                />
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* UPCOMING TRAINER SESSIONS & RECENT WORKOUT HISTORY */}
-      <div className="grid sm:grid-cols-2 gap-5">
-        <section aria-labelledby="trainer-sessions-heading" className="clay dark:bg-stadium-900 p-5 rounded-[1.75rem] border border-transparent dark:border-stadium-700 space-y-3">
-          <div className="flex items-center gap-2">
-            <UserCheck className="h-5 w-5 text-ember-600" />
-            <h3 id="trainer-sessions-heading" className="text-base font-bold text-clay-ink dark:text-white">
-              Trainer-Assigned Sessions
-            </h3>
-          </div>
-          {t.trainerName ? (
-            <div className="rounded-2xl bg-clay-canvas dark:bg-stadium-800 p-3.5 space-y-1.5 border border-clay-line/60 dark:border-stadium-700">
-              <p className="text-sm font-bold text-clay-ink dark:text-white">Coach {t.trainerName}</p>
-              <p className="text-xs text-clay-muted dark:text-stadium-300">
-                {t.credits.available > 0
-                  ? `${t.credits.available} training credits available this cycle.`
-                  : "Personal training plan active and synchronized."}
+        ) : (
+          <div className="w-card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-w-lavender-fg">{p.state === "rest" ? "Recovery day" : "No workout today"}</p>
+              <h3 className="text-xl font-bold text-w-ink">{title}</h3>
+              <p className="text-sm text-w-muted">
+                {p.state === "rest" && p.next
+                  ? `Next assigned workout: ${formatWeekdayDate(p.next.date)} — ${p.next.title}.`
+                  : "Browse the 3D Exercise Library below to preview technique and cues."}
               </p>
-              <Link to="/m/bookings" className="inline-flex text-xs font-bold text-ember-700 dark:text-ember-400 underline underline-offset-4 pt-1">
-                Book Trainer Review Session →
-              </Link>
             </div>
-          ) : (
-            <p className="text-xs text-clay-muted dark:text-stadium-400">No personal trainer assigned. Training on general gym track.</p>
-          )}
-        </section>
-
-        <section aria-labelledby="history-heading" className="clay dark:bg-stadium-900 p-5 rounded-[1.75rem] border border-transparent dark:border-stadium-700 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-ember-600" />
-              <h3 id="history-heading" className="text-base font-bold text-clay-ink dark:text-white">Recent History</h3>
-            </div>
-            <Link to="/m/progress" className="text-xs font-bold text-ember-700 dark:text-ember-400 underline underline-offset-4">
-              See All
+            <Link
+              to="/m/program"
+              className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-full border border-w-border bg-w-surface-alt px-4 text-sm font-semibold text-w-ink hover:border-w-border-strong"
+            >
+              <Calendar className="h-4 w-4 text-w-accent-fg" aria-hidden="true" />
+              Open schedule
             </Link>
           </div>
+        )}
+      </section>
 
-          <div className="space-y-2">
-            {program?.weeks && program.weeks.length > 0 ? (
-              program.weeks.slice(0, 2).map((w) => (
-                <div
-                  key={w.weekNumber}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-clay-canvas dark:bg-stadium-800 text-xs border border-clay-line/50 dark:border-stadium-700"
+      {/* Discoverable 3D Exercise Library */}
+      <section aria-labelledby="library-heading" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="library-heading" className="flex items-center gap-2 text-xl font-bold tracking-tight text-w-ink">
+              <Compass className="h-5 w-5 text-w-accent-fg" aria-hidden="true" />
+              3D Exercise Library
+            </h2>
+            <p className="text-sm text-w-muted">
+              Search movements, filter by category or equipment, and inspect interactive 3D demonstrations.
+            </p>
+          </div>
+          {libraryQuery.data && (
+            <span className="text-xs font-semibold text-w-subtle tabular">
+              {libraryQuery.data.rows.length} of {libraryQuery.data.total} exercises
+            </span>
+          )}
+        </div>
+
+        {/* Search & Filters */}
+        <div className="w-card space-y-3 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <label className="relative flex-1">
+              <span className="sr-only">Search exercises</span>
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-w-muted" aria-hidden="true" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by exercise, muscle, or equipment..."
+                className="min-h-[2.75rem] w-full rounded-xl border border-w-border bg-w-surface-alt pl-10 pr-4 text-sm text-w-ink placeholder:text-w-subtle focus:border-w-accent focus:outline-none"
+              />
+            </label>
+            {libraryQuery.data && libraryQuery.data.facets.equipment.length > 0 && (
+              <label className="sm:w-52">
+                <span className="sr-only">Filter by equipment</span>
+                <select
+                  value={equipment}
+                  onChange={(e) => setEquipment(e.target.value)}
+                  className="min-h-[2.75rem] w-full rounded-xl border border-w-border bg-w-surface-alt px-3 text-sm font-medium text-w-ink focus:border-w-accent focus:outline-none"
                 >
-                  <div>
-                    <p className="font-bold text-clay-ink dark:text-white">Week {w.weekNumber} • {w.versionName}</p>
-                    <p className="text-clay-muted dark:text-stadium-400">{w.done} of {w.workouts} completed</p>
-                  </div>
-                  <span className="font-display text-sm font-bold text-mint-700 dark:text-mint-400">
-                    {Math.round((w.done / (w.workouts || 1)) * 100)}%
-                  </span>
-                </div>
-              ))
-            ) : (
-              <div className="p-3 rounded-xl bg-clay-canvas dark:bg-stadium-800 text-xs text-clay-muted dark:text-stadium-400">
-                Your past workout sessions and volume history will appear here as you log.
-              </div>
+                  <option value="" className="bg-w-surface text-w-ink">All equipment</option>
+                  {libraryQuery.data.facets.equipment.map((eq) => (
+                    <option key={eq.value} value={eq.value} className="bg-w-surface text-w-ink">
+                      {eq.value} ({eq.count})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setCategory("");
+                  setEquipment("");
+                }}
+                className="inline-flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-xl border border-w-border bg-w-surface px-3.5 text-sm font-semibold text-w-ink hover:bg-w-surface-alt"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+                Clear
+              </button>
             )}
           </div>
-        </section>
-      </div>
+
+          {libraryQuery.data && libraryQuery.data.facets.categories.length > 0 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Exercise category">
+              <button
+                type="button"
+                onClick={() => setCategory("")}
+                aria-pressed={category === ""}
+                className={cn(
+                  "min-h-[2.75rem] rounded-full border px-4 text-xs font-semibold capitalize transition-colors",
+                  category === ""
+                    ? "border-w-ink bg-w-ink text-w-canvas"
+                    : "border-w-border bg-w-surface text-w-muted hover:border-w-border-strong hover:text-w-ink",
+                )}
+              >
+                All
+              </button>
+              {libraryQuery.data.facets.categories.map((c) => (
+                <button
+                  key={c.value}
+                  type="button"
+                  onClick={() => setCategory(c.value as Exercise["category"])}
+                  aria-pressed={category === c.value}
+                  className={cn(
+                    "min-h-[2.75rem] rounded-full border px-4 text-xs font-semibold capitalize transition-colors",
+                    category === c.value
+                      ? "border-w-ink bg-w-ink text-w-canvas"
+                      : "border-w-border bg-w-surface text-w-muted hover:border-w-border-strong hover:text-w-ink",
+                  )}
+                >
+                  {c.value} ({c.count})
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <QueryBoundary query={libraryQuery} errorTitle="We couldn’t load exercises" skeleton={<SkeletonRows rows={4} />}>
+          {(lib) =>
+            lib.rows.length === 0 ? (
+              <div className="w-card p-8 text-center">
+                <p className="font-bold text-w-ink">No matching exercises</p>
+                <p className="mt-1 text-sm text-w-muted">Try a different search term or clear your active filters.</p>
+              </div>
+            ) : (
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Discoverable exercises">
+                {lib.rows.map((ex) => (
+                  <li key={ex.id} className="w-card flex flex-col justify-between gap-4 p-4">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex rounded-full bg-w-surface-alt px-2.5 py-0.5 text-[11px] font-semibold capitalize text-w-muted">
+                          {ex.category}
+                        </span>
+                        {ex.own && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-w-champagne-soft px-2 py-0.5 text-[11px] font-semibold text-w-champagne-fg">
+                            <Sparkles className="h-3 w-3" aria-hidden="true" />
+                            Gym
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="mt-2.5 font-bold text-w-ink">{ex.name}</h3>
+                      <p className="mt-1 text-xs capitalize text-w-muted">
+                        {ex.muscleGroups.join(", ")}
+                        {ex.equipment.length ? ` · ${ex.equipment.join(", ")}` : ""}
+                      </p>
+                    </div>
+                    <Link
+                      to={`/m/workout/learn/${ex.id}`}
+                      className="inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-xl border border-w-border bg-w-surface-alt px-3 text-xs font-semibold text-w-ink transition-colors hover:border-w-border-strong"
+                    >
+                      <BookOpen className="h-3.5 w-3.5 text-w-accent-fg" aria-hidden="true" />
+                      3D Demo &amp; Cues
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </QueryBoundary>
+      </section>
     </div>
   );
 }
 
 function WorkoutHomeSkeleton() {
   return (
-    <div className="space-y-6 max-w-4xl mx-auto" role="status" aria-label="Loading workouts">
+    <div className="space-y-5" role="status" aria-label="Loading Discover">
       <SkeletonCard />
-      <SkeletonRows rows={3} />
+      <SkeletonRows rows={4} />
     </div>
   );
 }

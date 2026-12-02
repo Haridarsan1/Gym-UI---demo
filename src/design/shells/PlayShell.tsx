@@ -9,6 +9,7 @@ import { railLabel } from "@/app/screens";
 import { useCan, useSession } from "@/app/SessionContext";
 import { QrCode, ListChecks, Dumbbell } from "lucide-react";
 import { AvatarMenu } from "@/design/shells/AvatarMenu";
+import { ThemeToggleButton } from "@/design/ThemeToggle";
 import { NAV_PAD, NavRail, NavSidebar, type NavEntry, type NavGroup, type RaisedNav } from "@/design/shells/AppNav";
 import { useMe } from "@/api/hooks";
 import { AREA_PATH, ROLE_LABEL } from "@/domain/roles";
@@ -46,14 +47,17 @@ export function PlayShell({ area, todaysWorkout }: { area: "member" | "trainer";
   const name = me.data?.name || session?.name || "";
 
   const tab = ({ isActive }: { isActive: boolean }) =>
-    cn("flex h-14 min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[0.7rem] font-semibold transition-colors", isActive ? "text-ember-700" : "text-clay-muted hover:text-clay-ink");
+    cn(
+      "flex h-[3.25rem] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[0.6875rem] font-semibold transition-colors",
+      isActive ? "bg-w-accent-soft text-w-accent-fg" : "text-w-muted hover:text-w-ink",
+    );
 
   const brand = (compact: boolean) => (
     <Link to={AREA_PATH[area]} className={cn("flex min-h-[2.75rem] min-w-[2.75rem] items-center gap-2.5", compact ? "justify-center" : "min-w-0")} aria-label={`${gym?.name ?? "Home"}, home`}>
       {gym ? (
         <>
           <GymMark name={gym.name} logoUrl={gym.logoUrl} />
-          {!compact && <span className="truncate font-bold tracking-tight">{gym.name}</span>}
+          {!compact && <span className="truncate font-bold tracking-tight text-w-ink">{gym.name}</span>}
         </>
       ) : (
         <>
@@ -65,8 +69,8 @@ export function PlayShell({ area, todaysWorkout }: { area: "member" | "trainer";
   );
 
   return (
-    <div className={cn("min-h-dvh bg-clay-canvas dark:bg-stadium-950 pb-[calc(9.5rem+env(safe-area-inset-bottom,0px))] text-clay-ink dark:text-clay-canvas sm:pb-0", !immersive && NAV_PAD)}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
+    <div className={cn("min-h-dvh bg-w-canvas pb-[calc(7rem+env(safe-area-inset-bottom,0px))] text-w-ink sm:pb-0", !immersive && NAV_PAD)}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-full focus:bg-w-surface focus:px-4 focus:py-2 focus:text-w-ink">
         Skip to content
       </a>
       {!immersive && (
@@ -77,22 +81,26 @@ export function PlayShell({ area, todaysWorkout }: { area: "member" | "trainer";
             raised={raised}
             groups={groups}
             footer={
-              <div className="flex items-center gap-3 px-1">
+              <div className="flex items-center gap-2 px-1">
                 <AvatarMenu drop="up" />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{name}</p>
-                  <p className="text-xs text-clay-muted">{session ? ROLE_LABEL[session.role] : ""}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-w-ink">{name}</p>
+                  <p className="text-xs text-w-muted">{session ? ROLE_LABEL[session.role] : ""}</p>
                 </div>
+                <ThemeToggleButton className="!h-9 !w-9" />
               </div>
             }
           />
         </>
       )}
       {!immersive && (
-        <header className="print-hide sticky top-0 z-30 border-b border-clay-line bg-clay-canvas/90 backdrop-blur sm:hidden">
+        <header className="print-hide sticky top-0 z-30 border-b border-w-border bg-w-canvas/95 backdrop-blur sm:hidden">
           <div className="mx-auto flex h-16 max-w-2xl items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top,0px)]">
             {brand(false)}
-            <AvatarMenu />
+            <div className="flex items-center gap-2">
+              <ThemeToggleButton />
+              <AvatarMenu />
+            </div>
           </div>
         </header>
       )}
@@ -101,29 +109,40 @@ export function PlayShell({ area, todaysWorkout }: { area: "member" | "trainer";
         <Outlet />
       </main>
       {!immersive && (
-        <nav aria-label="Main" className="print-hide fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] sm:hidden">
-          <div className="clay mx-auto grid max-w-md grid-cols-5 items-end !rounded-3xl px-1 pb-1 pt-1">
-            {left.map((s) => (
-              <NavLink key={s.id} to={screenPath(area, s)} end={s.path === ""} className={tab}>
-                <s.icon className="h-6 w-6" aria-hidden="true" />
-                {s.label ?? s.title}
-              </NavLink>
-            ))}
-            <div className="relative flex h-14 justify-center">
-              <Button3DLink to={raised.to} haptic aria-label={raised.label} className="absolute -top-8 !h-16 !min-h-0 !w-16 !rounded-full !p-0">
-                <RaisedIcon className="h-7 w-7" aria-hidden="true" />
-              </Button3DLink>
-              <span aria-hidden="true" className="absolute bottom-1 text-[0.7rem] font-semibold text-clay-muted">
-                {short}
-              </span>
+        <nav aria-label="Main" className="print-hide fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:hidden">
+          {area === "member" ? (
+            <div className="w-dock mx-auto grid max-w-md grid-cols-5 items-center rounded-[1.75rem] p-1.5">
+              {tabs.map((s) => (
+                <NavLink key={s.id} to={screenPath(area, s)} end={s.path === ""} className={tab}>
+                  <s.icon className="h-5 w-5" aria-hidden="true" />
+                  <span className="max-w-full truncate">{s.label ?? s.title}</span>
+                </NavLink>
+              ))}
             </div>
-            {right.map((s) => (
-              <NavLink key={s.id} to={screenPath(area, s)} className={tab}>
-                <s.icon className="h-6 w-6" aria-hidden="true" />
-                {s.label ?? s.title}
-              </NavLink>
-            ))}
-          </div>
+          ) : (
+            <div className="w-dock mx-auto grid max-w-md grid-cols-5 items-end rounded-[1.75rem] px-1.5 py-1.5">
+              {left.map((s) => (
+                <NavLink key={s.id} to={screenPath(area, s)} end={s.path === ""} className={tab}>
+                  <s.icon className="h-5 w-5" aria-hidden="true" />
+                  <span className="max-w-full truncate">{s.label ?? s.title}</span>
+                </NavLink>
+              ))}
+              <div className="relative flex h-[3.25rem] justify-center">
+                <Button3DLink to={raised.to} haptic aria-label={raised.label} className="absolute -top-7 !h-14 !min-h-0 !w-14 !rounded-full !p-0">
+                  <RaisedIcon className="h-6 w-6" aria-hidden="true" />
+                </Button3DLink>
+                <span aria-hidden="true" className="absolute bottom-0.5 text-[0.6875rem] font-semibold text-w-muted">
+                  {short}
+                </span>
+              </div>
+              {right.map((s) => (
+                <NavLink key={s.id} to={screenPath(area, s)} className={tab}>
+                  <s.icon className="h-5 w-5" aria-hidden="true" />
+                  <span className="max-w-full truncate">{s.label ?? s.title}</span>
+                </NavLink>
+              ))}
+            </div>
+          )}
         </nav>
       )}
     </div>

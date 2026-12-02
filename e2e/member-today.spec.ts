@@ -12,7 +12,7 @@ test.describe("Today: Arjun (a workout today)", () => {
     const hero = card(page, "Upper body and core");
     await expect(hero.getByText(/^Today’s workout, week 2$/)).toBeVisible();
     await expect(hero.getByText(/5 exercises, about \d+ min/)).toBeVisible();
-    await expect(hero.getByRole("list", { name: "Exercises" }).getByRole("listitem")).toHaveText(["Dumbbell bench press", "One-arm dumbbell row", "Seated dumbbell press", "+2 more"]);
+    await expect(hero.getByRole("list", { name: "Exercises" }).getByRole("listitem")).toHaveText(["01Dumbbell bench press", "02One-arm dumbbell row", "03Seated dumbbell press", "+2 more"]);
     await expect(hero.getByText(/^New plan from Coach Meera, \d+ \w{3}$/)).toBeVisible();
     const start = hero.getByRole("link", { name: "Start workout" });
     await expect(start).toBeVisible();
@@ -22,10 +22,12 @@ test.describe("Today: Arjun (a workout today)", () => {
     expect(box.width).toBeGreaterThan(300);
   });
 
-  test("the raised button in the tab bar starts today’s workout", async ({ page }) => {
-    const raised = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Start today’s workout" });
-    await expect(raised).toBeVisible();
-    await raised.click();
+  test("the primary workout action starts today’s workout", async ({ page, isMobile }) => {
+    const startLink = isMobile
+      ? page.getByRole("region", { name: "Upper body and core" }).getByRole("link", { name: "Start workout" })
+      : page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Start today’s workout" });
+    await expect(startLink).toBeVisible();
+    await startLink.click();
     await expect(page).toHaveURL(/\/m\/workout\/\d{4}-\d{2}-\d{2}$/);
   });
 
@@ -62,12 +64,16 @@ test.describe("Today: Arjun (a workout today)", () => {
 });
 
 test.describe("Today: other states", () => {
-  test("Priya: a rest day, the raised button is the check-in pass, and an overdue invoice is shown calmly", async ({ page }) => {
+  test("Priya: a rest day, the raised button is the check-in pass, and an overdue invoice is shown calmly", async ({ page, isMobile }) => {
     await signInAs(page, "u_member_priya", "/m");
     const hero = card(page, "Rest day");
     await expect(hero.getByText(/^Your next workout is Wed 18 Nov: Full body B\. Rest is part of the plan\.$/)).toBeVisible();
     await expect(hero.getByRole("link", { name: "Open check-in pass" })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Check-in pass" })).toBeVisible();
+    if (!isMobile) {
+      await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Check-in pass" })).toBeVisible();
+    } else {
+      await expect(page.getByRole("main").getByRole("link", { name: "Check-in pass", exact: true })).toBeVisible();
+    }
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Start today’s workout/ })).toHaveCount(0);
     const due = page.getByLabel("Payment due");
     await expect(due).toContainText("of ₹2,950 was due 4 days ago.");

@@ -38,12 +38,12 @@ function ExerciseLearnInner() {
       <div className="flex items-center justify-between">
         <Link
           to={backUrl}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-clay-muted dark:text-stadium-300 hover:text-clay-ink dark:hover:text-white"
+          className="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-w-muted transition-colors hover:bg-w-surface-alt hover:text-w-ink"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Back to Overview
         </Link>
-        <span className="rounded-full bg-ember-100 dark:bg-ember-950/60 px-3 py-1 text-xs font-bold text-ember-800 dark:text-ember-300 capitalize">
+        <span className="rounded-full bg-w-accent-soft px-3 py-1 text-xs font-bold capitalize text-w-accent-fg">
           {meta.difficulty} Level
         </span>
       </div>

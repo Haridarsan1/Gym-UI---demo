@@ -55,15 +55,15 @@ function AssessmentScreen({ v }: { v: AssessmentView }) {
       <ThreeZone
         listWidth="minmax(11.5rem,14rem)"
         list={
-          <nav aria-label="On this page" className="clay p-3">
-            <div className="flex items-center gap-2 px-1 pb-2">
+          <nav aria-label="On this page" className="app-surface p-3">
+            <div className="flex items-center gap-2 border-b border-clay-line/70 dark:border-stadium-800 px-1 pb-2.5">
               <Avatar name={v.memberName} />
               <span className="min-w-0 truncate font-semibold">{v.memberName}</span>
             </div>
-            <ul className="space-y-1 text-[0.95rem]">
-              <li><a href="#as-title" className="flex min-h-[2.75rem] items-center rounded-xl px-3 hover:bg-clay-canvas">Assessment</a></li>
-              <li><a href="#gl-title" className="flex min-h-[2.75rem] items-center rounded-xl px-3 hover:bg-clay-canvas">Goals</a></li>
-              <li><a href="#hs-title" className="flex min-h-[2.75rem] items-center rounded-xl px-3 hover:bg-clay-canvas">History</a></li>
+            <ul className="mt-2 space-y-1 text-sm">
+              <li><a href="#as-title" className="flex min-h-[2.75rem] items-center rounded-xl px-3 transition-colors hover:bg-clay-canvas/70 dark:hover:bg-stadium-800/60">Assessment</a></li>
+              <li><a href="#gl-title" className="flex min-h-[2.75rem] items-center rounded-xl px-3 transition-colors hover:bg-clay-canvas/70 dark:hover:bg-stadium-800/60">Goals</a></li>
+              <li><a href="#hs-title" className="flex min-h-[2.75rem] items-center rounded-xl px-3 transition-colors hover:bg-clay-canvas/70 dark:hover:bg-stadium-800/60">History</a></li>
             </ul>
           </nav>
         }

@@ -22,34 +22,34 @@ export function GoalsCard({ v }: { v: AssessmentView }) {
   const active = v.goals.filter((g) => g.status === "active");
   const past = v.goals.filter((g) => g.status !== "active");
   return (
-    <section aria-labelledby="gl-title" className="clay p-4">
+    <section aria-labelledby="gl-title" className="app-surface p-5">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="gl-title" className="text-lg font-bold">Goals</h2>
+        <h2 id="gl-title" className="text-base font-bold tracking-tight">Goals</h2>
         <Button3D size="md" variant="white" onClick={() => setDialog({ kind: "new" })}>
           <Plus className="h-5 w-5" aria-hidden="true" />
           Add a goal
         </Button3D>
       </div>
       {active.length === 0 ? (
-        <p className="mt-2 text-[0.95rem] text-clay-muted">No active goals. A goal gives {v.firstName} a target and a date, and tells you how often to review.</p>
+        <p className="mt-2 text-sm text-clay-muted dark:text-stadium-300">No active goals. A goal gives {v.firstName} a target and a date, and tells you how often to review.</p>
       ) : (
-        <ul aria-label="Active goals" className="mt-3 space-y-2">
+        <ul aria-label="Active goals" className="mt-3 space-y-2.5">
           {active.map((g) => (
-            <li key={g.id} className="rounded-2xl bg-clay-canvas px-3 py-3">
+            <li key={g.id} className="app-surface-muted px-3.5 py-3">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-semibold">{g.title}</span>
-                <span className="text-xs font-semibold text-clay-muted">{STATUS[g.status]}</span>
+                <span className="text-xs font-semibold text-clay-muted dark:text-stadium-400">{STATUS[g.status]}</span>
               </div>
               {g.fraction !== null && (
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-clay-line" role="img" aria-label={`${Math.round(g.fraction * 100)}% of the way`}>
+                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-clay-line dark:bg-stadium-700" role="img" aria-label={`${Math.round(g.fraction * 100)}% of the way`}>
                   <div className="h-full rounded-full bg-ember-650" style={{ width: `${Math.round(g.fraction * 100)}%` }} />
                 </div>
               )}
-              <p className="mt-1 text-sm text-clay-muted">
+              <p className="mt-1.5 text-sm text-clay-muted dark:text-stadium-300">
                 {g.current !== undefined ? `Now ${g.current} ${g.unit}. ` : "No reading yet. "}Target {g.target} {g.unit} by {formatDayMonth(g.targetDate)}. Review every {g.reviewEveryDays} days.
               </p>
               {g.targetReached && <p className="mt-1 text-sm font-semibold text-status-active-fg">Target reached. Confirm it when you have seen it for yourself.</p>}
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 <Button3D size="md" variant={g.targetReached ? "mint" : "white"} onClick={() => setDialog({ kind: "achieve", goal: g })}>Confirm achieved</Button3D>
                 <Button3D size="md" variant="white" onClick={() => setDialog({ kind: "revise", goal: g })}>Revise</Button3D>
                 <Button3D size="md" variant="white" onClick={() => setDialog({ kind: "close", goal: g })}>Close</Button3D>
@@ -60,12 +60,12 @@ export function GoalsCard({ v }: { v: AssessmentView }) {
       )}
       {past.length > 0 && (
         <details className="mt-3">
-          <summary className="min-h-[2.75rem] cursor-pointer py-2 font-semibold">Earlier goals ({past.length})</summary>
-          <ul aria-label="Earlier goals" className="space-y-1.5 text-[0.95rem]">
+          <summary className="min-h-[2.75rem] cursor-pointer py-2 text-sm font-semibold">Earlier goals ({past.length})</summary>
+          <ul aria-label="Earlier goals" className="space-y-1.5 text-sm">
             {past.map((g) => (
-              <li key={g.id} className="flex justify-between gap-3 rounded-2xl bg-clay-canvas px-3 py-2">
+              <li key={g.id} className="app-surface-muted flex justify-between gap-3 px-3 py-2">
                 <span>{g.title}</span>
-                <span className="shrink-0 text-sm text-clay-muted">{STATUS[g.status]}</span>
+                <span className="shrink-0 text-clay-muted dark:text-stadium-400">{STATUS[g.status]}</span>
               </li>
             ))}
           </ul>

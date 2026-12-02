@@ -18,8 +18,8 @@ import { formatDate } from "@/lib/when";
 export function Photos() {
   const query = usePhotos();
   return (
-    <section aria-labelledby="photos-title" className="clay p-5">
-      <h2 id="photos-title" className="text-lg font-bold">Progress photos</h2>
+    <section aria-labelledby="photos-title" className="w-card p-5 sm:p-6">
+      <h2 id="photos-title" className="text-lg font-bold tracking-tight text-w-ink">Progress photos</h2>
       <QueryBoundary query={query} errorTitle="We couldn’t load your photos" skeleton={<SkeletonRows rows={2} label="Loading your photos" />}>
         {({ consent, photos }) => (consent ? <PhotoGrid photos={photos} /> : <NoConsent />)}
       </QueryBoundary>
@@ -29,14 +29,14 @@ export function Photos() {
 
 function NoConsent() {
   return (
-    <div className="mt-2">
-      <p className="flex items-start gap-3 rounded-2xl bg-clay-lavender px-4 py-4 text-[0.95rem]">
-        <Lock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+    <div className="mt-3">
+      <p className="flex items-start gap-3 rounded-xl border border-w-border bg-w-lavender-soft px-4 py-4 text-[0.95rem] text-w-ink">
+        <Lock className="mt-0.5 h-5 w-5 shrink-0 text-w-lavender-fg" aria-hidden="true" />
         <span>
           Progress photos are private, so we only keep them if you agree. Only you and your trainer can see them. The front desk and finance team never can.
         </span>
       </p>
-      <Link to="/m/me#consent" className="mt-3 inline-flex min-h-[2.75rem] items-center font-semibold underline underline-offset-4">
+      <Link to="/m/me#consent" className="mt-3 inline-flex min-h-[2.75rem] items-center font-semibold text-w-ink underline underline-offset-4">
         Turn on photo consent in Me
       </Link>
     </div>
@@ -63,22 +63,22 @@ function PhotoGrid({ photos }: { photos: PhotoView[] }) {
 
   return (
     <div className="mt-2">
-      <p className="text-sm text-clay-muted">Only you and your trainer can see these. Add one every few weeks to see the change.</p>
+      <p className="text-sm text-w-muted">Only you and your trainer can see these. Add one every few weeks to see the change.</p>
       <input ref={input} id="photo-input" type="file" accept="image/*" className="sr-only" aria-label="Choose a progress photo" onChange={(e) => void onPick(e.target.files?.[0])} />
-      <Button3D variant="white" className="mt-3 w-full" disabled={add.isPending} onClick={() => input.current?.click()}>
+      <Button3D variant="white" className="mt-3 w-full sm:w-auto" disabled={add.isPending} onClick={() => input.current?.click()}>
         <Camera className="h-5 w-5" aria-hidden="true" />
         {add.isPending ? "Saving photo…" : "Add a photo"}
       </Button3D>
       {photos.length === 0 ? (
-        <p className="mt-3 rounded-2xl bg-clay-lavender px-4 py-4 text-[0.95rem]">No photos yet. Add your first one today, and it becomes your starting point.</p>
+        <p className="mt-3 rounded-xl border border-w-border bg-w-surface-alt px-4 py-4 text-[0.95rem] text-w-muted">No photos yet. Add your first one today, and it becomes your starting point.</p>
       ) : (
-        <ul className="mt-3 grid grid-cols-3 gap-2" aria-label="Your progress photos, newest first">
+        <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6" aria-label="Your progress photos, newest first">
           {photos.map((p) => (
             <li key={p.id}>
-              <button type="button" aria-haspopup="dialog" onClick={() => setOpen(p)} className="block aspect-[3/4] w-full overflow-hidden rounded-xl bg-clay-lavender">
+              <button type="button" aria-haspopup="dialog" onClick={() => setOpen(p)} className="block aspect-[3/4] w-full overflow-hidden rounded-xl border border-w-border bg-w-surface-alt transition-transform hover:scale-[1.02]">
                 <img src={p.dataUrl} alt={`Progress photo from ${formatDate(p.takenOn)}`} className="h-full w-full object-cover" />
               </button>
-              <p className="mt-1 text-center text-xs text-clay-muted">{formatDate(p.takenOn)}</p>
+              <p className="mt-1.5 text-center text-xs font-medium text-w-muted">{formatDate(p.takenOn)}</p>
             </li>
           ))}
         </ul>

@@ -8,11 +8,11 @@ export function EmptyState({ icon: Icon = Inbox, title, children, action }: { ic
   return (
     <div className="clay-well grid place-items-center !rounded-3xl px-6 py-12 text-center">
       <div>
-        <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-clay-muted shadow-sm">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-w-border bg-w-surface text-w-muted shadow-sm">
           <Icon className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h2 className="mt-4 text-lg font-bold">{title}</h2>
-        {children && <p className="mx-auto mt-1 max-w-sm text-[0.95rem] text-clay-muted">{children}</p>}
+        <h2 className="mt-4 text-lg font-bold text-w-ink">{title}</h2>
+        {children && <p className="mx-auto mt-1 max-w-sm text-[0.95rem] text-w-muted">{children}</p>}
         {action && <div className="mt-5 flex justify-center">{action}</div>}
       </div>
     </div>

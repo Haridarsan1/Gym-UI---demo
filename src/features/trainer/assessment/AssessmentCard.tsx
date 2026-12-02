@@ -13,13 +13,13 @@ import { Field, NumberInput, ToggleChips, inputClass } from "@/features/trainer/
 export function AssessmentCard({ v }: { v: AssessmentView }) {
   if (v.state === "consent_withdrawn") {
     return (
-      <section aria-labelledby="as-title" className="clay p-4">
-        <h2 id="as-title" className="text-lg font-bold">Assessment</h2>
-        <div role="status" className="mt-3 flex gap-3 rounded-2xl bg-status-pending-bg p-4 text-status-pending-fg">
+      <section aria-labelledby="as-title" className="app-surface p-5">
+        <h2 id="as-title" className="text-base font-bold tracking-tight">Assessment</h2>
+        <div role="status" className="mt-3 flex gap-3 rounded-xl bg-status-pending-bg p-4 text-status-pending-fg">
           <ShieldAlert className="h-6 w-6 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-bold">Assessment consent withdrawn</p>
-            <p className="mt-1 text-[0.95rem]">
+            <p className="mt-1 text-sm">
               {v.firstName} turned off assessments{v.consentChangedOn ? ` on ${formatDate(v.consentChangedOn)}` : ""}. Earlier assessments are hidden from everyone at the gym, you included, and a new one can’t be recorded. The records are kept until the retention period ends or {v.firstName} asks for them to be deleted. Goals are not part of this and stay as they are.
             </p>
           </div>
@@ -29,10 +29,10 @@ export function AssessmentCard({ v }: { v: AssessmentView }) {
   }
   if (v.state === "no_consent") {
     return (
-      <section aria-labelledby="as-title" className="clay p-4">
-        <h2 id="as-title" className="text-lg font-bold">Assessment</h2>
-        <p role="status" className="mt-3 rounded-2xl bg-clay-lavender p-4 text-[0.95rem]">
-          <span className="font-bold">{v.firstName} hasn’t agreed to assessments.</span> Ask them to turn it on under Profile, in their app, or ask the front desk to record it. Until then no assessment can be recorded or read.
+      <section aria-labelledby="as-title" className="app-surface p-5">
+        <h2 id="as-title" className="text-base font-bold tracking-tight">Assessment</h2>
+        <p role="status" className="app-surface-muted mt-3 p-4 text-sm text-clay-muted dark:text-stadium-300">
+          <span className="font-bold text-clay-ink dark:text-white">{v.firstName} hasn’t agreed to assessments.</span> Ask them to turn it on under Profile, in their app, or ask the front desk to record it. Until then no assessment can be recorded or read.
         </p>
       </section>
     );
@@ -67,9 +67,9 @@ function Form({ v }: { v: AssessmentView }) {
     );
   };
   return (
-    <section aria-labelledby="as-title" className="clay p-4">
-      <h2 id="as-title" className="text-lg font-bold">{latest ? "Record a new assessment" : "Record the first assessment"}</h2>
-      <p className="text-sm text-clay-muted">
+    <section aria-labelledby="as-title" className="app-surface p-5">
+      <h2 id="as-title" className="text-base font-bold tracking-tight">{latest ? "Record a new assessment" : "Record the first assessment"}</h2>
+      <p className="text-sm text-clay-muted dark:text-stadium-300">
         {latest ? `Starts from the one on ${formatDate(latest.recordedOn)}. Saving adds a new record and keeps the old ones.` : "Training background, availability and a baseline. Everything here is optional except the days."} Only you and {v.firstName} can read it.
       </p>
       <form
@@ -120,20 +120,20 @@ function Form({ v }: { v: AssessmentView }) {
 /** Earlier assessments, newest first, each with who recorded it. */
 export function HistoryCard({ v }: { v: AssessmentView }) {
   return (
-    <section aria-labelledby="hs-title" className="clay p-4">
-      <h2 id="hs-title" className="text-lg font-bold">Assessment history</h2>
+    <section aria-labelledby="hs-title" className="app-surface p-5">
+      <h2 id="hs-title" className="text-base font-bold tracking-tight">Assessment history</h2>
       {v.state !== "recorded" ? (
-        <p className="mt-2 text-[0.95rem] text-clay-muted">{v.state === "none" ? "Nothing recorded yet." : "Hidden while consent is off."}</p>
+        <p className="mt-2 text-sm text-clay-muted dark:text-stadium-300">{v.state === "none" ? "Nothing recorded yet." : "Hidden while consent is off."}</p>
       ) : (
-        <ol aria-label="Assessments" className="mt-2 space-y-2">
+        <ol aria-label="Assessments" className="mt-3 space-y-2">
           {v.assessments.map((a, i) => (
-            <li key={a.id} className="rounded-2xl bg-clay-canvas px-3 py-2.5 text-[0.95rem]">
+            <li key={a.id} className="app-surface-muted px-3.5 py-2.5 text-sm">
               <p className="font-semibold">{formatDate(a.recordedOn)}{i === 0 ? " (current)" : ""}</p>
-              <p className="text-sm text-clay-muted">By {a.recordedByName}. {EXPERIENCE_LABEL[a.experience]}{a.yearsTraining ? `, ${a.yearsTraining} years` : ""}.</p>
-              <p className="text-sm text-clay-muted">
+              <p className="text-clay-muted dark:text-stadium-300">By {a.recordedByName}. {EXPERIENCE_LABEL[a.experience]}{a.yearsTraining ? `, ${a.yearsTraining} years` : ""}.</p>
+              <p className="text-clay-muted dark:text-stadium-400">
                 {[a.baseline.weightKg && `${a.baseline.weightKg} kg`, a.baseline.bodyFatPct && `${a.baseline.bodyFatPct}% body fat`, a.baseline.waistCm && `${a.baseline.waistCm} cm waist`, a.baseline.restingHr && `${a.baseline.restingHr} bpm`].filter(Boolean).join(", ") || "No baseline recorded"}
               </p>
-              {a.restrictions && <p className="mt-1 text-sm">Restrictions: {a.restrictions}</p>}
+              {a.restrictions && <p className="mt-1">Restrictions: {a.restrictions}</p>}
             </li>
           ))}
         </ol>

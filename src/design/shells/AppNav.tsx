@@ -41,20 +41,20 @@ export const NAV_PAD = "sm:pl-[5.5rem] lg:pl-64";
 export function NavRail({ brand, raised, groups, footer, className }: { brand?: ReactNode; raised?: RaisedNav; groups: NavGroup[]; footer?: ReactNode; className?: string }) {
   const item = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "flex min-h-[3.5rem] w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-center text-[0.7rem] font-semibold leading-tight transition-colors",
+      "flex min-h-[3.25rem] w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-center text-[0.7rem] font-semibold leading-tight transition-colors",
       isActive
-        ? "bg-white dark:bg-stadium-800 text-ember-700 dark:text-ember-400 shadow-sm"
-        : "text-clay-muted dark:text-stadium-300 hover:bg-white/70 dark:hover:bg-stadium-800 hover:text-clay-ink dark:hover:text-clay-canvas"
+        ? "border border-w-border bg-w-surface-alt text-w-ink shadow-sm [&>svg]:text-w-accent-fg"
+        : "text-w-muted hover:bg-w-surface-alt/60 hover:text-w-ink"
     );
   return (
-    <nav aria-label="Main" className={cn("print-hide fixed inset-y-0 left-0 z-40 hidden w-[5.5rem] flex-col items-center border-r border-clay-line dark:border-stadium-800 bg-clay-peach/60 dark:bg-stadium-900 py-4 sm:flex lg:hidden", className)}>
+    <nav aria-label="Main" className={cn("print-hide fixed inset-y-0 left-0 z-40 hidden w-[5.5rem] flex-col items-center border-r border-w-border bg-w-surface/95 py-4 backdrop-blur sm:flex lg:hidden", className)}>
       {brand && <div className="mb-3">{brand}</div>}
       {raised && (
         <div className="mb-3 flex flex-col items-center gap-1">
           <Button3DLink to={raised.to} haptic aria-label={raised.label} className="!h-14 !min-h-0 !w-14 !rounded-2xl !p-0">
             <raised.icon className="h-6 w-6" aria-hidden="true" />
           </Button3DLink>
-          <span aria-hidden="true" className="text-[0.7rem] font-semibold text-clay-muted">
+          <span aria-hidden="true" className="text-[0.7rem] font-semibold text-w-muted">
             {raised.short}
           </span>
         </div>
@@ -62,7 +62,7 @@ export function NavRail({ brand, raised, groups, footer, className }: { brand?: 
       <div className="flex w-full flex-1 flex-col items-center gap-1 overflow-y-auto">
         {groups.flatMap((g) => g.items).map((e) => (
           <NavLink key={e.id} to={e.to} end={e.end} className={item}>
-            <e.icon className="h-6 w-6 shrink-0" aria-hidden="true" />
+            <e.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className="line-clamp-2">{e.short}</span>
           </NavLink>
         ))}
@@ -79,13 +79,13 @@ export function NavRail({ brand, raised, groups, footer, className }: { brand?: 
 export function NavSidebar({ brand, raised, groups, footer, className }: { brand: ReactNode; raised?: RaisedNav; groups: NavGroup[]; footer?: ReactNode; className?: string }) {
   const item = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "flex min-h-[2.75rem] items-center gap-3 rounded-xl px-3 text-[0.95rem] transition-colors",
+      "relative flex min-h-[2.625rem] items-center gap-3 rounded-xl px-3 text-[0.925rem] transition-colors",
       isActive
-        ? "bg-ember-50 dark:bg-stadium-800 font-semibold text-ember-700 dark:text-ember-400"
-        : "text-clay-muted dark:text-stadium-300 hover:bg-white dark:hover:bg-stadium-800 hover:text-clay-ink dark:hover:text-clay-canvas"
+        ? "border border-w-border bg-w-surface-alt font-semibold text-w-ink shadow-sm [&>svg]:text-w-accent-fg"
+        : "text-w-muted hover:bg-w-surface-alt/60 hover:text-w-ink"
     );
   return (
-    <aside className={cn("print-hide fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-clay-line dark:border-stadium-800 bg-clay-peach/60 dark:bg-stadium-900 lg:flex", className)}>
+    <aside className={cn("print-hide fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-w-border bg-w-surface/95 backdrop-blur lg:flex", className)}>
       <div className="px-5 pb-4 pt-6">{brand}</div>
       <nav aria-label="Main" className="flex flex-1 flex-col overflow-y-auto px-3 pb-4">
         {raised && (
@@ -95,21 +95,21 @@ export function NavSidebar({ brand, raised, groups, footer, className }: { brand
           </Button3DLink>
         )}
         {groups.map((g, i) => (
-          <div key={g.heading ?? i} className="mt-4 first:mt-0">
-            {g.heading && <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-clay-subtle">{g.heading}</p>}
-            <ul>
+          <div key={g.heading ?? i} className="mt-5 first:mt-0">
+            {g.heading && <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-w-subtle">{g.heading}</p>}
+            <ul className="space-y-0.5">
               {g.items.map((e) => (
                 <li key={e.id}>
                   {e.side ? (
                     <Tooltip label={e.label} side="right">
                       <NavLink to={e.to} end={e.end} className={(s) => cn(item(s), "w-full")}>
-                        <e.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                        <e.icon className="h-[1.125rem] w-[1.125rem] shrink-0" aria-hidden="true" />
                         <span className="whitespace-nowrap">{e.side}</span>
                       </NavLink>
                     </Tooltip>
                   ) : (
                     <NavLink to={e.to} end={e.end} className={item}>
-                      <e.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      <e.icon className="h-[1.125rem] w-[1.125rem] shrink-0" aria-hidden="true" />
                       <span className="whitespace-nowrap">{e.label}</span>
                     </NavLink>
                   )}
@@ -119,7 +119,7 @@ export function NavSidebar({ brand, raised, groups, footer, className }: { brand
           </div>
         ))}
       </nav>
-      {footer && <div className="border-t border-clay-line p-3">{footer}</div>}
+      {footer && <div className="border-t border-w-border p-3">{footer}</div>}
     </aside>
   );
 }

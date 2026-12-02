@@ -44,8 +44,8 @@ function Grid({ f, unitLabel }: { f: Frame; unitLabel?: string }) {
 /** The line under a chart that says what is selected, or what the latest value is. Values lead, labels follow. */
 function Readout({ value, label, gap }: { value?: string; label: string; gap?: boolean }) {
   return (
-    <p className="mt-1 min-h-[1.75rem] text-sm text-clay-muted" aria-live="polite">
-      {gap ? <span>{label}</span> : <><span className="text-base font-bold text-clay-ink">{value}</span> <span>{label}</span></>}
+    <p className="mt-1 min-h-[1.75rem] text-sm text-clay-muted dark:text-stadium-300" aria-live="polite">
+      {gap ? <span>{label}</span> : <><span className="text-base font-bold text-clay-ink dark:text-white">{value}</span> <span>{label}</span></>}
     </p>
   );
 }
@@ -53,7 +53,7 @@ function Readout({ value, label, gap }: { value?: string; label: string; gap?: b
 /** Table view of a chart’s values: every number a readout shows is also here, without tapping. */
 export function TableView({ caption, columns, rows }: { caption: string; columns: string[]; rows: string[][] }) {
   return (
-    <details className="mt-2 rounded-xl bg-clay-lavender px-3 py-1">
+    <details className="app-surface-muted mt-2 px-3 py-1">
       <summary className="flex min-h-[2.75rem] cursor-pointer items-center text-sm font-semibold">View as table</summary>
       <div className="max-h-56 overflow-auto pb-2">
         <table className="w-full text-left text-sm">
@@ -67,7 +67,7 @@ export function TableView({ caption, columns, rows }: { caption: string; columns
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={i} className="border-t border-clay-line">
+              <tr key={i} className="border-t border-clay-line dark:border-stadium-700">
                 {r.map((cell, j) => (
                   <td key={j} className="py-1 pr-3 tabular">{cell}</td>
                 ))}

@@ -53,7 +53,7 @@ export default function Log() {
 
 function Placeholder({ children }: { children: string }) {
   return (
-    <div className="clay grid place-items-center px-6 py-14 text-center text-clay-muted">
+    <div className="app-surface grid place-items-center px-6 py-14 text-center text-clay-muted dark:text-stadium-400">
       <div>
         <UserRound className="mx-auto h-8 w-8" aria-hidden="true" />
         <p className="mt-2 max-w-[18rem]">{children}</p>
@@ -67,23 +67,23 @@ function ClientPicker() {
   const query = useClients({ search });
   return (
     <section aria-labelledby="pick-client" className="space-y-3">
-      <h2 id="pick-client" className="text-lg font-bold">Which client?</h2>
+      <h2 id="pick-client" className="text-base font-bold tracking-tight">Which client?</h2>
       <label className="relative block">
         <span className="sr-only">Search clients</span>
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-clay-muted" aria-hidden="true" />
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or phone" className="h-11 w-full rounded-xl border border-clay-line bg-white pl-10 pr-3 focus:border-ember-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-300" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-clay-muted dark:text-stadium-400" aria-hidden="true" />
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or phone" className="h-11 w-full rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 pl-10 pr-3 text-sm text-clay-ink dark:text-clay-canvas shadow-sm focus:border-ember-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-300" />
       </label>
       <QueryBoundary query={query} errorTitle="We couldn’t load your clients" skeleton={<SkeletonRows rows={5} />}>
         {(rows) => rows.length === 0 ? <EmptyState title="No clients match">Clear the search to see everyone you train.</EmptyState> : (
-          <ul className="divide-y divide-clay-line rounded-2xl bg-white shadow-sm">
+          <ul className="app-surface divide-y divide-clay-line/70 dark:divide-stadium-800 overflow-hidden">
             {rows.map((c) => (
               <li key={c.memberId}>
-                <Link to={`/t/log?client=${c.memberId}`} className="flex min-h-[3.25rem] items-center justify-between gap-3 px-4 py-2 hover:bg-clay-lavender/60">
+                <Link to={`/t/log?client=${c.memberId}`} className="flex min-h-[3.25rem] items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-clay-canvas/70 dark:hover:bg-stadium-800/60">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{c.name}</span>
-                    <span className="block truncate text-sm text-clay-muted">{c.programName ?? "No plan yet"}</span>
+                    <span className="block truncate text-sm text-clay-muted dark:text-stadium-300">{c.programName ?? "No plan yet"}</span>
                   </span>
-                  <span className="shrink-0 text-sm font-semibold text-ember-700">Log session</span>
+                  <span className="shrink-0 text-sm font-semibold text-ember-700 dark:text-ember-400">Log session</span>
                 </Link>
               </li>
             ))}
@@ -109,15 +109,15 @@ function DayList({ memberId, date }: { memberId: string; date?: string }) {
             {d.days.length === 0 ? (
               <EmptyState title="No workouts in the last two weeks">There is nothing scheduled to log. Build or publish a plan from the client’s page.</EmptyState>
             ) : (
-              <ul className="divide-y divide-clay-line rounded-2xl bg-white shadow-sm">
+              <ul className="app-surface divide-y divide-clay-line/70 dark:divide-stadium-800 overflow-hidden">
                 {d.days.map((day) => (
                   <li key={day.date}>
-                    <Link to={`/t/log?client=${memberId}&date=${day.date}`} aria-current={day.date === date ? "page" : undefined} className={cn("block min-h-[3.25rem] px-4 py-2 hover:bg-clay-lavender/60", day.date === date && "bg-clay-lavender")}>
+                    <Link to={`/t/log?client=${memberId}&date=${day.date}`} aria-current={day.date === date ? "page" : undefined} className={cn("block min-h-[3.25rem] px-4 py-2.5 transition-colors hover:bg-clay-canvas/70 dark:hover:bg-stadium-800/60", day.date === date && "border-l-2 border-l-ember-600 bg-ember-50/75 dark:bg-ember-800/25")}>
                       <span className="flex items-center justify-between gap-3">
                         <span className="font-semibold">{day.isToday ? "Today" : formatWeekdayDate(day.date)}</span>
                         <span className="text-sm font-semibold">{STATUS_WORDS[day.status]}</span>
                       </span>
-                      <span className="block truncate text-sm text-clay-muted">{day.title}{day.enteredByLabel ? `, ${day.enteredByLabel}` : ""}{day.corrected ? ", corrected" : ""}</span>
+                      <span className="block truncate text-sm text-clay-muted dark:text-stadium-300">{day.title}{day.enteredByLabel ? `, ${day.enteredByLabel}` : ""}{day.corrected ? ", corrected" : ""}</span>
                     </Link>
                   </li>
                 ))}
@@ -139,9 +139,9 @@ function Session({ memberId, date }: { memberId: string; date: string }) {
         if (v.finished && mode === "view") return <FinishedLog view={v} onCorrect={() => setMode("correct")} />;
         if (v.blockedReason && !v.finished) {
           return (
-            <section className="clay p-6" aria-labelledby="blocked">
+            <section className="app-surface p-6" aria-labelledby="blocked">
               <h2 id="blocked" className="text-xl font-bold">{v.title}</h2>
-              <p className="mt-1 text-clay-muted">{v.blockedReason}</p>
+              <p className="mt-1 text-clay-muted dark:text-stadium-300">{v.blockedReason}</p>
             </section>
           );
         }

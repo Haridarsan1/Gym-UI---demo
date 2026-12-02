@@ -25,10 +25,10 @@ export function PreferencesCard({ p }: { p: ProfileData }) {
   };
   return (
     <>
-      <section aria-labelledby="messages-title" className="clay-flat space-y-5 p-5">
+      <section aria-labelledby="messages-title" className="w-card space-y-5 p-5 sm:p-6">
         <div>
-          <h2 id="messages-title" className="text-lg font-bold">Emails we send you</h2>
-          <p className="text-[0.95rem] text-clay-muted">
+          <h2 id="messages-title" className="text-lg font-bold text-w-ink">Emails we send you</h2>
+          <p className="mt-0.5 text-[0.95rem] text-w-muted">
             {p.email ? `We only contact you by email, at ${p.email}.` : "We only contact you by email, and there is no email address on your account. Ask the front desk to add one."}
           </p>
         </div>
@@ -39,11 +39,11 @@ export function PreferencesCard({ p }: { p: ProfileData }) {
             </li>
           ))}
         </ul>
-        <p className="text-sm text-clay-muted">Receipts and payment confirmations always come to you, because they are your records. Offers and news are under Consent.</p>
+        <p className="rounded-xl bg-w-surface-alt px-3.5 py-2.5 text-sm text-w-muted">Receipts and payment confirmations always come to you, because they are your records. Offers and news are under Consent.</p>
       </section>
 
-      <section aria-labelledby="device-title" className="clay-flat space-y-3 p-5">
-        <h2 id="device-title" className="text-lg font-bold">On this phone</h2>
+      <section aria-labelledby="device-title" className="w-card space-y-3 p-5 sm:p-6">
+        <h2 id="device-title" className="text-lg font-bold text-w-ink">On this phone</h2>
         <Switch
           id="haptics"
           checked={p.hapticsOn}

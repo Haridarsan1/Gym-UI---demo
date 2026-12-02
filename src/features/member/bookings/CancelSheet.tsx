@@ -39,19 +39,19 @@ export function CancelSheet({ booking, policy, nowIso, onClose }: { booking: Boo
         <>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold">Cancel this session?</h2>
-              <p className="text-clay-muted">
+              <h2 className="text-xl font-bold text-w-ink">Cancel this session?</h2>
+              <p className="text-w-muted">
                 {formatWeekdayDate(istDateOf(booking.startsAt))}, {formatTime(booking.startsAt)} with Coach {booking.trainerName.split(" ")[0]}
               </p>
             </div>
-            <button type="button" onClick={close} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-clay-muted hover:bg-clay-lavender">
+            <button type="button" onClick={close} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-w-muted hover:bg-w-surface-alt">
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
-          <p role="note" className={`mt-4 rounded-2xl px-4 py-3 text-[0.95rem] font-semibold ${outcome === "consumed" ? "bg-status-pending-bg text-status-pending-fg" : "bg-mint-100 text-mint-700"}`}>
+          <p role="note" className={`mt-4 rounded-2xl px-4 py-3 text-[0.95rem] font-semibold ${outcome === "consumed" ? "border border-w-champagne bg-w-champagne-soft text-w-ink" : "border border-w-sage bg-w-sage-soft text-w-sage"}`}>
             {cancelNowText(booking.outcomeNow, booking.freeUntil, nowIso)}
           </p>
-          <p className="mt-2 text-sm text-clay-muted">{lateTermsText(booking.freeUntil, nowIso, policy.lateCancelConsumesCredit, policy.noShowConsumesCredit)}</p>
+          <p className="mt-2 text-sm text-w-muted">{lateTermsText(booking.freeUntil, nowIso, policy.lateCancelConsumesCredit, policy.noShowConsumesCredit)}</p>
           {error && <p role="alert" className="mt-3 text-sm font-semibold text-status-danger-fg">{error}</p>}
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <Button3D variant="ink" size="lg" className="sm:flex-1" disabled={cancel.isPending || !outcome} onClick={() => void submit()}>

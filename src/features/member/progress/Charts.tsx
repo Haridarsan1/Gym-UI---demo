@@ -30,7 +30,7 @@ export function WeightCard({ data, range, onLog }: { data: ProgressData; range: 
       {points.length ? (
         <>
           <LineChart label="Weight" unit="kg" points={points} from={range.from} to={range.to} maxGapDays={21} />
-          <p className="text-xs text-clay-muted">A line breaks where there are more than three weeks between readings.</p>
+          <p className="text-xs text-w-muted">A line breaks where there are more than three weeks between readings.</p>
           <TableView caption="Weight readings" columns={["Date", "Weight (kg)", "Entered by"]} rows={data.measurements.filter((m) => m.kind === "weight" && m.measuredOn >= range.from).map((m) => [formatDate(m.measuredOn), formatValue(m.value, 1), m.by]).reverse()} />
         </>
       ) : (
@@ -83,8 +83,8 @@ export function StrengthCard({ data, range, initialExerciseId }: { data: Progres
       ) : (
         <>
           <label className="block">
-            <span className="text-sm font-semibold text-clay-muted">Exercise</span>
-            <select value={current.exerciseId} onChange={(e) => setPick(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-clay-line bg-white px-3 font-semibold">
+            <span className="text-sm font-semibold text-w-muted">Exercise</span>
+            <select value={current.exerciseId} onChange={(e) => setPick(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-w-border bg-w-surface px-3 font-semibold text-w-ink">
               {options.map((o) => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
@@ -114,8 +114,8 @@ export function VolumeCard({ data, range }: { data: ProgressData; range: Range }
   return (
     <MetricCard id="volume-title" title="Weekly volume" hint="Load times completed reps, added up for each week." stats={<Stats baseline={s?.baseline} latest={s?.latest} change={s?.change} unit="kg" decimals={0} />}>
       <label className="block">
-        <span className="text-sm font-semibold text-clay-muted">Exercise</span>
-        <select value={pick} onChange={(e) => setPick(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-clay-line bg-white px-3 font-semibold">
+        <span className="text-sm font-semibold text-w-muted">Exercise</span>
+        <select value={pick} onChange={(e) => setPick(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-w-border bg-w-surface px-3 font-semibold text-w-ink">
           <option value="all">All exercises</option>
           {data.volume.exercises.map((e) => (
             <option key={e.id} value={e.id}>{e.name}</option>
@@ -125,7 +125,7 @@ export function VolumeCard({ data, range }: { data: ProgressData; range: Range }
       {s ? (
         <>
           <BarChart label={`Weekly volume, ${name}`} unit="kg" weeks={weeks} values={series} noun="workouts" />
-          <p className="text-xs text-clay-muted">A week with no workout is left blank, not drawn as zero.</p>
+          <p className="text-xs text-w-muted">A week with no workout is left blank, not drawn as zero.</p>
           <TableView caption={`Weekly volume, ${name}`} columns={["Week of", "Volume (kg)"]} rows={weeks.map((w, i) => [formatDayMonth(w), series[i] === null ? "No workouts" : formatValue(series[i]!)]).reverse()} />
         </>
       ) : (
@@ -146,7 +146,7 @@ export function AttendanceCard({ data, range }: { data: ProgressData; range: Ran
       {s ? (
         <>
           <BarChart label="Visits per week" unit="visits" weeks={weeks} values={values} noun="visits" />
-          <p className="text-xs text-clay-muted">Average {average === null ? "–" : formatValue(average, 1)} visits a week. Weeks of a freeze, and weeks before you joined, are left blank.</p>
+          <p className="text-xs text-w-muted">Average {average === null ? "–" : formatValue(average, 1)} visits a week. Weeks of a freeze, and weeks before you joined, are left blank.</p>
           <TableView caption="Visits per week" columns={["Week of", "Visits"]} rows={weeks.map((w, i) => [formatDayMonth(w), values[i] === null ? "Not counted" : String(values[i])]).reverse()} />
         </>
       ) : (
@@ -175,7 +175,7 @@ export function CompletionCard({ data, range }: { data: ProgressData; range: Ran
           </p>
           <StackedBars label="Workouts per week by result" weeks={weeks} data={stacks} />
           <Legend totals={{ completed: rangeTotal.completed, partial: rangeTotal.partial, skipped: rangeTotal.skipped, missed: rangeTotal.missed }} />
-          {rangeTotal.extra > 0 && <p className="mt-1 text-sm text-clay-muted">Plus {rangeTotal.extra} extra {rangeTotal.extra === 1 ? "workout" : "workouts"} on days with nothing planned.</p>}
+          {rangeTotal.extra > 0 && <p className="mt-1 text-sm text-w-muted">Plus {rangeTotal.extra} extra {rangeTotal.extra === 1 ? "workout" : "workouts"} on days with nothing planned.</p>}
           <TableView
             caption="Workouts per week by result"
             columns={["Week of", "Scheduled", "Completed", "Partly done", "Skipped", "Not logged"]}

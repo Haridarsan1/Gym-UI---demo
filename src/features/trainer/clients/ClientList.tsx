@@ -27,10 +27,10 @@ export function ClientList({ selectedId, search, filter, onSearch, onFilter, lin
   const query = useClients({ search, flag: filter === "all" ? undefined : filter });
   return (
     <section aria-label="Clients" className="space-y-3">
-      <label className="clay-flat flex min-h-[2.75rem] items-center gap-2 px-4">
-        <Search className="h-5 w-5 shrink-0 text-clay-muted" aria-hidden="true" />
+      <label className="flex min-h-[2.75rem] items-center gap-2 rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 px-3.5 shadow-sm focus-within:border-ember-600 focus-within:ring-2 focus-within:ring-ember-300">
+        <Search className="h-4 w-4 shrink-0 text-clay-muted dark:text-stadium-400" aria-hidden="true" />
         <span className="sr-only">Search clients by name or phone</span>
-        <input type="search" value={search} onChange={(e) => onSearch(e.target.value)} placeholder="Search by name or phone" className="min-h-[2.75rem] w-full bg-transparent outline-none placeholder:text-clay-subtle" />
+        <input type="search" value={search} onChange={(e) => onSearch(e.target.value)} placeholder="Search by name or phone" className="min-h-[2.75rem] w-full bg-transparent text-sm outline-none placeholder:text-clay-subtle dark:placeholder:text-stadium-400" />
       </label>
       <Chips label="Show clients" value={filter} options={FILTERS} onChange={onFilter} />
       <QueryBoundary query={query} errorTitle="We couldn’t load your clients" skeleton={<SkeletonRows rows={6} label="Loading clients" />}>
@@ -39,10 +39,10 @@ export function ClientList({ selectedId, search, filter, onSearch, onFilter, lin
             <EmptyState title={search || filter !== "all" ? "No clients match" : "No clients yet"}>{search || filter !== "all" ? "Try a different name, or show everyone." : "Clients assigned to you appear here."}</EmptyState>
           ) : (
             <>
-              <p aria-live="polite" className="px-1 text-sm text-clay-muted">{rows.length === 1 ? "1 client" : `${rows.length} clients`}</p>
-              <ul className="space-y-1" aria-label="Your clients">
+              <p aria-live="polite" className="px-1 text-xs font-semibold uppercase tracking-[0.06em] text-clay-muted dark:text-stadium-400">{rows.length === 1 ? "1 client" : `${rows.length} clients`}</p>
+              <ul className="app-surface divide-y divide-clay-line/60 dark:divide-stadium-800/70 p-1.5" aria-label="Your clients">
                 {rows.map((r) => (
-                  <li key={r.memberId}>
+                  <li key={r.memberId} className="py-0.5 first:pt-0 last:pb-0">
                     <ClientListRow row={r} selected={r.memberId === selectedId} to={`/t/clients/${r.memberId}${linkSuffix}`} />
                   </li>
                 ))}
@@ -57,11 +57,11 @@ export function ClientList({ selectedId, search, filter, onSearch, onFilter, lin
 
 function ClientListRow({ row: r, selected, to }: { row: ClientRowData; selected: boolean; to: string }) {
   return (
-    <Link to={to} aria-current={selected ? "page" : undefined} className={cn("flex min-h-[3.5rem] w-full items-center gap-3 rounded-2xl px-3 py-2 transition-colors", selected ? "bg-ember-50 ring-2 ring-ember-200" : "hover:bg-clay-canvas")}>
+    <Link to={to} aria-current={selected ? "page" : undefined} className={cn("flex min-h-[3.5rem] w-full items-center gap-3 rounded-xl border px-3 py-2 transition-colors", selected ? "border-ember-300/80 bg-ember-50/75 dark:border-ember-500/40 dark:bg-ember-800/25" : "border-transparent hover:bg-clay-canvas/70 dark:hover:bg-stadium-800/60")}>
       <Avatar name={r.name} />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{r.name}</span>
-        <span className="block truncate text-sm text-clay-muted">{r.programName ?? "No plan yet"}</span>
+        <span className="block truncate text-sm text-clay-muted dark:text-stadium-300">{r.programName ?? "No plan yet"}</span>
         {r.flags.length > 0 && (
           <span className="mt-1 flex flex-wrap gap-1">
             {r.flags.map((f) => (

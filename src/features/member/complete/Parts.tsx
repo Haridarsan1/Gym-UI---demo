@@ -8,7 +8,7 @@ import { kgText } from "@/domain/celebration";
 import { useTween } from "@/features/member/complete/useReveal";
 import { cn } from "@/lib/format";
 
-const eyebrow = "text-sm font-semibold text-clay-muted";
+const eyebrow = "text-sm font-semibold text-w-muted";
 
 /** A part of the celebration. It pops in when it appears, unless everything is shown at once. */
 function Part({ label, tone = "white", pop, effect, children }: { label: string; tone?: "white" | "mint" | "lilac"; pop: boolean; effect?: CelebrationKind; children: React.ReactNode }) {
@@ -16,7 +16,18 @@ function Part({ label, tone = "white", pop, effect, children }: { label: string;
     if (pop && effect) celebrate(effect);
   }, [pop, effect]);
   return (
-    <section aria-label={label} className={cn("scroll-mb-32 p-5", tone === "mint" ? "clay-mint rounded-[1.75rem]" : tone === "lilac" ? "clay !bg-lilac-100 text-clay-ink ring-2 ring-lilac-300" : "clay", pop && "pop-in")}>
+    <section
+      aria-label={label}
+      className={cn(
+        "scroll-mb-32 p-5",
+        tone === "mint"
+          ? "rounded-[1.25rem] border border-w-sage bg-w-sage-soft text-w-ink"
+          : tone === "lilac"
+            ? "rounded-[1.25rem] border border-w-lavender bg-w-lavender-soft text-w-ink"
+            : "clay",
+        pop && "pop-in"
+      )}
+    >
       {children}
     </section>
   );
@@ -36,7 +47,7 @@ export function ResultPart({ s, pop }: { s: WorkoutSummary; pop: boolean }) {
         : { title: "Skipped today", line: "That is fine. Your next workout is waiting when you are." };
   return (
     <Part label="Result" tone={s.status === "completed" ? "mint" : "white"} pop={pop} effect={s.status === "skipped" ? undefined : "result"}>
-      <span className="grid h-12 w-12 place-items-center rounded-full bg-white/70" aria-hidden="true">
+      <span className="grid h-12 w-12 place-items-center rounded-full border border-w-border bg-w-surface text-w-ink" aria-hidden="true">
         {s.status === "skipped" ? <Moon className="h-7 w-7" /> : <Check className="h-7 w-7" />}
       </span>
       <h2 className="mt-3 text-[1.7rem] font-bold leading-tight tracking-tight">{words.title}</h2>
@@ -54,7 +65,7 @@ export function VolumePart({ kg, pop, running, ms }: { kg: number; pop: boolean;
         <span role="img" className="font-display text-6xl font-extrabold leading-none tabular-nums" aria-label={`${kgText(kg)} kilograms moved`}>
           <span aria-hidden="true">{kgText(shown)}</span>
         </span>
-        <span aria-hidden="true" className="text-lg font-semibold text-clay-muted">kg moved</span>
+        <span aria-hidden="true" className="text-lg font-semibold text-w-muted">kg moved</span>
       </p>
     </Part>
   );
@@ -64,7 +75,7 @@ export function RecordPart({ r, pop }: { r: WorkoutSummary["records"][number]; p
   return (
     <Part label="Personal record" tone="lilac" pop={pop} effect="record">
       <div className="flex items-center gap-4">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/70" aria-hidden="true">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-w-border bg-w-surface text-w-ink" aria-hidden="true">
           <Trophy className="h-6 w-6" />
         </span>
         <div className="min-w-0">
@@ -84,7 +95,7 @@ export function GoalPart({ g, pop }: { g: WorkoutSummary["targetsReached"][numbe
   return (
     <Part label="Target reached" tone="mint" pop={pop} effect="goal">
       <div className="flex items-center gap-4">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/70" aria-hidden="true">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-w-border bg-w-surface text-w-ink" aria-hidden="true">
           <Flag className="h-7 w-7" />
         </span>
         <div>
@@ -116,7 +127,7 @@ export function WeekPart({ s, pop, running }: { s: WorkoutSummary; pop: boolean;
         </Ring>
         <div className="min-w-0 flex-1 space-y-2">
           <StreakFlame weeks={s.streak.after} paused={paused} />
-          <p className="text-sm text-clay-muted">
+          <p className="text-sm text-w-muted">
             {paused ? "Your streak is paused while your membership is frozen." : grew ? `Your streak grew from ${s.streak.before} to ${s.streak.after} ${s.streak.after === 1 ? "week" : "weeks"}.` : "Keep going to build your streak."}
           </p>
         </div>
@@ -129,7 +140,7 @@ export function BadgePart({ b, pop }: { b: WorkoutSummary["badges"][number]; pop
   return (
     <Part label="Badge earned" tone="mint" pop={pop} effect="badge">
       <div className="flex items-center gap-4">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/70" aria-hidden="true">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-w-border bg-w-surface text-w-ink" aria-hidden="true">
           <Award className="h-8 w-8" />
         </span>
         <div>

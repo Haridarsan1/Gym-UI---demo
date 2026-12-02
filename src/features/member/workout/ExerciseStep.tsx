@@ -55,26 +55,26 @@ export function ExerciseStep({
     <section aria-labelledby={headingId} className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-clay-muted dark:text-stadium-300">{SECTION[p.section]}</p>
-          <h2 id={headingId} tabIndex={-1} className="mt-1 text-[1.7rem] font-bold leading-tight tracking-tight text-clay-ink dark:text-clay-canvas focus:outline-none">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-w-subtle">{SECTION[p.section]}</p>
+          <h2 id={headingId} tabIndex={-1} className="mt-1 text-[1.7rem] font-bold leading-tight tracking-tight text-w-ink focus:outline-none">
             {shown.name}
           </h2>
-          {swapped && <p className="text-sm font-semibold text-lilac-700 dark:text-lilac-300">Instead of {x.exercise.name}</p>}
-          <p className="mt-1 text-clay-muted dark:text-stadium-300">Target: {describeTarget(p)}</p>
-          {swapped && <p className="text-sm text-clay-muted dark:text-stadium-300">Your sets are saved against {x.exercise.name}.</p>}
+          {swapped && <p className="text-sm font-semibold text-w-lavender-fg">Instead of {x.exercise.name}</p>}
+          <p className="mt-1 text-w-muted">Target: {describeTarget(p)}</p>
+          {swapped && <p className="text-sm text-w-muted">Your sets are saved against {x.exercise.name}.</p>}
         </div>
 
         <Link
           to={learnUrl}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-clay-canvas dark:bg-stadium-800 px-3 py-1.5 text-xs font-bold text-ember-700 dark:text-ember-300 border border-clay-line dark:border-stadium-700 hover:bg-clay-peach dark:hover:bg-stadium-700 transition-colors shrink-0 mt-2"
+          className="mt-1 inline-flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-xl border border-w-border bg-w-surface px-3.5 text-xs font-bold text-w-accent-fg transition-colors hover:border-w-border-strong hover:bg-w-surface-alt"
         >
-          <BookOpen className="h-3.5 w-3.5" />
+          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
           <span>3D Form</span>
         </Link>
       </div>
 
       {/* COMPACT 3D DEMONSTRATION VIEWER */}
-      <div className="w-full h-56 sm:h-64 rounded-2xl overflow-hidden border border-clay-line/80 shadow-2xs">
+      <div className="h-56 w-full overflow-hidden rounded-2xl border border-w-border sm:h-64">
         <ExerciseViewer
           exerciseId={shown.id}
           animationKey={meta.animationKey}

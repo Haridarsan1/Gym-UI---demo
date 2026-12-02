@@ -431,7 +431,7 @@ test.describe("Reviews and check-ins", () => {
     await expect(items.last()).toContainText("Strong block.");
     await expect(items.last()).toContainText(/Follow-up (was|is) on/);
     await expect(page.locator("main")).not.toContainText("shoulder a little tight");
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today", exact: true }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home", exact: true }).click();
     await expect(page.getByRole("region", { name: /^New review from/ })).toHaveCount(0);
   });
 

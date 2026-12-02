@@ -63,7 +63,7 @@ export default function Library() {
       params={params} selectedId={ex} linkSuffix={suffix} onSearch={(q) => set({ q: q || undefined })}
       filters={(data) =>
         wide ? null : (
-          <details className="clay-flat px-4" open={hasFilters(params) ? true : undefined}>
+          <details className="app-surface px-4" open={hasFilters(params) ? true : undefined}>
             <summary className="flex min-h-[2.75rem] cursor-pointer items-center gap-2 font-semibold"><SlidersHorizontal className="h-5 w-5" aria-hidden="true" />Filters{hasFilters(params) ? " (on)" : ""}</summary>
             <div className="pb-4 pt-2"><FilterPanel data={data} value={params} onChange={onFilters} /></div>
           </details>

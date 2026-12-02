@@ -8,7 +8,7 @@ const WORDS: Record<WeekDayState, string> = {
   done: "workout done", partial: "workout partly done", skipped: "workout skipped", planned: "workout planned", missed: "workout not logged", rest: "rest day", frozen: "frozen day",
 };
 
-/** The seven days of this week as small clay circles. Tapping one opens that day in the program. */
+/** The seven days of this week as small circles. Tapping one opens that day in the program. */
 export function DayStrip({ days }: { days: WeekDay[] }) {
   return (
     <ol aria-label="Days this week" className="mt-4 flex items-end justify-between">
@@ -24,7 +24,9 @@ export function DayStrip({ days }: { days: WeekDay[] }) {
               {d.state === "done" && <Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" />}
               {d.state === "frozen" && <Snowflake className="h-5 w-5" aria-hidden="true" />}
             </span>
-            <span aria-hidden="true" className={d.isToday ? "text-xs font-bold" : "text-xs text-clay-muted"}>{WEEKDAY[i]}</span>
+            <span aria-hidden="true" className={d.isToday ? "text-xs font-bold text-w-ink" : "text-xs text-w-muted"}>
+              {WEEKDAY[i]}
+            </span>
           </Link>
         </li>
       ))}

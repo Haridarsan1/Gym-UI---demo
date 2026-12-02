@@ -69,16 +69,18 @@ function Profile({ p }: { p: MemberProfileData }) {
 
   return (
     <article aria-label={`Member ${p.member.name}`} className="space-y-4">
-      <header className="clay p-4 sm:p-5">
-        <Link to="/desk/members" className="mb-2 inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-xl pr-3 font-semibold text-clay-muted hover:text-clay-ink"><ArrowLeft className="h-5 w-5" aria-hidden="true" />Members</Link>
+      <header className="app-surface p-5">
+        <Link to="/desk/members" className="mb-2 inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-xl pr-3 text-sm font-semibold text-clay-muted hover:text-clay-ink dark:text-stadium-300 dark:hover:text-white"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Members</Link>
         <div className="flex flex-wrap items-center gap-4">
           <Avatar name={p.member.name} className="h-16 w-16 text-xl" />
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-2xl font-bold tracking-tight lg:text-3xl">{p.member.name}</h1>
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-clay-muted">
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-clay-muted dark:text-stadium-300">
               {m && <MembershipStatusPill status={m.status} />}
               <span>{m ? m.planName : "No membership"}</span>
+              <span aria-hidden="true">·</span>
               <span>{p.member.branchName}</span>
+              <span aria-hidden="true">·</span>
               <span>{p.member.phone}{p.member.email ? `, ${p.member.email}` : ""}</span>
               <span data-testid="app-status">{p.app.status === "joined" ? `App: joined${p.app.joinedOn ? ` on ${formatDate(p.app.joinedOn)}` : ""}` : p.app.status === "invited" ? `App: invited on ${formatDate(p.app.invitedOn!)}, not joined yet` : p.app.email ? "App: not invited" : "App: can’t be invited, no email address"}</span>
             </p>
@@ -90,12 +92,12 @@ function Profile({ p }: { p: MemberProfileData }) {
           </div>
         </div>
         {p.member.sharing.length > 0 && (
-          <p className="mt-3 rounded-2xl bg-clay-lavender px-4 py-2 text-sm">Shares a phone number or email with {p.member.sharing.map((s, i) => <span key={s.id}>{i > 0 ? ", " : ""}<Link to={`/desk/members/${s.id}`} className="font-semibold underline underline-offset-4">{s.name}</Link></span>)}. At login they choose their own profile.</p>
+          <p className="app-surface-muted mt-3 px-4 py-2.5 text-sm">Shares a phone number or email with {p.member.sharing.map((s, i) => <span key={s.id}>{i > 0 ? ", " : ""}<Link to={`/desk/members/${s.id}`} className="font-semibold underline underline-offset-4">{s.name}</Link></span>)}. At login they choose their own profile.</p>
         )}
       </header>
 
       <div role="tablist" aria-label="Member sections" className="flex gap-2 overflow-x-auto pb-1">
-        {TABS.map((t) => <button key={t.value} role="tab" id={`tab-${t.value}`} aria-selected={t.value === tab} aria-controls="member-panel" type="button" onClick={() => pick(t.value)} className={cn("min-h-[2.75rem] shrink-0 cursor-pointer rounded-full px-4 text-sm font-semibold", t.value === tab ? "bg-clay-ink text-white" : "bg-clay-lavender")}>{t.label}</button>)}
+        {TABS.map((t) => <button key={t.value} role="tab" id={`tab-${t.value}`} aria-selected={t.value === tab} aria-controls="member-panel" type="button" onClick={() => pick(t.value)} className={cn("min-h-[2.75rem] shrink-0 cursor-pointer rounded-xl border px-4 text-sm font-semibold transition-colors", t.value === tab ? "border-clay-ink bg-clay-ink text-white dark:border-ember-500 dark:bg-ember-600" : "border-clay-line bg-white text-clay-ink hover:bg-clay-canvas dark:border-stadium-700 dark:bg-stadium-900 dark:text-clay-canvas dark:hover:bg-stadium-800")}>{t.label}</button>)}
       </div>
 
       <div role="tabpanel" id="member-panel" aria-labelledby={`tab-${tab}`} className="space-y-4">
@@ -136,8 +138,8 @@ function MembershipTab({ p, canManage, canPay, canRefund, open, collect }: { p: 
   );
   return (
     <>
-      <section aria-labelledby="ms-title" className="clay p-4 sm:p-5">
-        <h2 id="ms-title" className="text-lg font-bold">Membership</h2>
+      <section aria-labelledby="ms-title" className="app-surface p-5">
+        <h2 id="ms-title" className="text-base font-bold tracking-tight">Membership</h2>
         {!m ? <p className="mt-2 text-clay-muted">{p.member.firstName} has no membership yet. {canManage && "Choose a plan below to start one."}</p> : (
           <>
             <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">

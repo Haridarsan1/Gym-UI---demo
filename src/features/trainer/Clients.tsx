@@ -67,7 +67,7 @@ export default function Clients() {
 
 function Placeholder({ children }: { children: string }) {
   return (
-    <div className="clay grid place-items-center px-6 py-14 text-center text-clay-muted">
+    <div className="app-surface grid place-items-center px-6 py-14 text-center text-clay-muted dark:text-stadium-400">
       <div>
         <UserRound className="mx-auto h-8 w-8" aria-hidden="true" />
         <p className="mt-2 max-w-[16rem]">{children}</p>

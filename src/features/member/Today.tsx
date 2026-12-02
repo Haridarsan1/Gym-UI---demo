@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { QrCode } from "lucide-react";
 import { useToday } from "@/api/hooks";
 import type { TodayData } from "@/api/member";
 import { QueryBoundary } from "@/design/QueryBoundary";
@@ -23,39 +25,47 @@ export default function Today() {
   );
 }
 
-/**
- * Phone and tablet: one column, with the two small cards side by side from 640 px.
- * Desktop (1024 px and up): two columns. The workout, any review and the week strip on the left; the streak, training
- * sessions, next booking and membership on the right.
- */
 function TodayContent({ t }: { t: TodayData }) {
   const desktop = useMediaQuery(MEDIA.desktop);
   const head = (
-    <header>
-      <p className="text-sm text-clay-muted">{formatWeekdayDate(t.today)}</p>
-      <h1 className="text-[1.7rem] font-bold leading-tight tracking-tight lg:text-4xl">
-        {greeting(t.nowIso)}, {t.firstName}
-      </h1>
+    <header className="flex flex-wrap items-end justify-between gap-3">
+      <div className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-w-subtle">{formatWeekdayDate(t.today)}</p>
+        <h1 className="text-[1.8rem] font-bold leading-tight tracking-tight text-w-ink lg:text-[2.2rem]">
+          {greeting(t.nowIso)}, {t.firstName}
+        </h1>
+      </div>
+      <Link
+        to="/m/pass"
+        className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-full border border-w-border bg-w-surface px-4 text-sm font-semibold text-w-ink shadow-sm transition-colors hover:border-w-border-strong hover:bg-w-surface-alt"
+      >
+        <QrCode className="h-4 w-4 text-w-accent-fg" aria-hidden="true" />
+        Check-in pass
+      </Link>
     </header>
   );
+
   if (desktop) {
     return (
-      <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start gap-8">
-        <div className="space-y-6">
-          {head}
-          <Notices t={t} />
-          <WorkoutCard t={t} />
-          <ReviewCard t={t} />
-          <WeekCard t={t} part="strip" />
-        </div>
-        <div className="space-y-6 pt-[4.25rem]">
-          <WeekCard t={t} part="streak" />
-          <SessionsCard t={t} />
-          <MembershipCard t={t} />
+      <div className="space-y-6">
+        {head}
+        <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start gap-7">
+          <div className="space-y-6">
+            <Notices t={t} />
+            <WorkoutCard t={t} />
+            <WeekCard t={t} part="strip" />
+            <ReviewCard t={t} />
+          </div>
+          <div className="space-y-5">
+            <WeekCard t={t} part="streak" />
+            <SessionsCard t={t} />
+            <MembershipCard t={t} />
+          </div>
         </div>
       </div>
     );
   }
+
   return (
     <div className="space-y-5">
       {head}
@@ -63,7 +73,7 @@ function TodayContent({ t }: { t: TodayData }) {
       <WorkoutCard t={t} />
       <ReviewCard t={t} />
       <WeekCard t={t} />
-      <div className="grid items-start gap-5 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <SessionsCard t={t} />
         <MembershipCard t={t} />
       </div>

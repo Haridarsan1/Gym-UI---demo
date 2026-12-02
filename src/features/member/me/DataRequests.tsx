@@ -52,10 +52,10 @@ export function DataRequests({ p }: { p: ProfileData }) {
   const openOf = (k: RequestView["kind"]) => p.requests.some((r) => r.kind === k && (r.status === "requested" || r.status === "in_progress"));
 
   return (
-    <section aria-labelledby="data-title" className="clay-flat space-y-4 p-5">
+    <section aria-labelledby="data-title" className="w-card space-y-4 p-5 sm:p-6">
       <div>
-        <h2 id="data-title" className="text-lg font-bold">Your data</h2>
-        <p className="text-[0.95rem] text-clay-muted">You can ask the gym for a copy of what it holds about you, or ask for it to be deleted. The gym answers under its retention policy.</p>
+        <h2 id="data-title" className="text-lg font-bold text-w-ink">Your data</h2>
+        <p className="mt-0.5 text-[0.95rem] text-w-muted">You can ask the gym for a copy of what it holds about you, or ask for it to be deleted. The gym answers under its retention policy.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Button3D variant="white" onClick={() => open("export")}>
@@ -67,20 +67,20 @@ export function DataRequests({ p }: { p: ProfileData }) {
           Ask for deletion
         </Button3D>
       </div>
-      {(openOf("export") || openOf("deletion")) && <p className="text-sm text-clay-muted">You already have a request open. Asking again won’t make a second one.</p>}
+      {(openOf("export") || openOf("deletion")) && <p className="text-sm text-w-muted">You already have a request open. Asking again won’t make a second one.</p>}
       <div>
-        <h3 className="font-bold">Your requests</h3>
+        <h3 className="font-bold text-w-ink">Your requests</h3>
         {p.requests.length === 0 ? (
-          <p className="text-[0.95rem] text-clay-muted">No requests yet. When you ask, it is listed here with its status.</p>
+          <p className="mt-1 text-[0.95rem] text-w-muted">No requests yet. When you ask, it is listed here with its status.</p>
         ) : (
-          <ul className="mt-1 divide-y divide-clay-line" aria-label="Your requests">
+          <ul className="mt-2 divide-y divide-w-border" aria-label="Your requests">
             {p.requests.map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-3 py-2">
+              <li key={r.id} className="flex items-center justify-between gap-3 py-2.5">
                 <span>
-                  <span className="block font-semibold">{r.kind === "export" ? "Copy of your data" : "Deletion of your data"}</span>
-                  <span className="block text-sm text-clay-muted">Asked on {formatDate(istDateOf(r.requestedAt))}</span>
+                  <span className="block font-semibold text-w-ink">{r.kind === "export" ? "Copy of your data" : "Deletion of your data"}</span>
+                  <span className="block text-sm text-w-muted">Asked on {formatDate(istDateOf(r.requestedAt))}</span>
                 </span>
-                <span className="rounded-full bg-clay-lavender px-3 py-1 text-sm font-semibold">{STATUS[r.status]}</span>
+                <span className="rounded-full bg-w-lavender-soft px-3 py-1 text-sm font-semibold text-w-lavender-fg">{STATUS[r.status]}</span>
               </li>
             ))}
           </ul>
@@ -89,8 +89,8 @@ export function DataRequests({ p }: { p: ProfileData }) {
 
       <Sheet open={kind !== null} onClose={() => !request.isPending && setKind(null)} label={t?.title ?? "Request"} className="p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-xl font-bold">{t?.title}</h2>
-          <button type="button" onClick={() => setKind(null)} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-clay-muted hover:bg-clay-lavender">
+          <h2 className="text-xl font-bold text-w-ink">{t?.title}</h2>
+          <button type="button" onClick={() => setKind(null)} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-w-muted hover:bg-w-surface-alt">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>

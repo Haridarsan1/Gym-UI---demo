@@ -15,7 +15,7 @@ export default function Receipt() {
   const query = useReceipt(invoiceId);
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4">
-      <Link to="/m/membership" className="print-hide -ml-1 inline-flex min-h-[2.75rem] items-center gap-1 font-semibold text-ember-700">
+      <Link to="/m/membership" className="print-hide -ml-1 inline-flex min-h-[2.75rem] items-center gap-1 font-semibold text-w-accent-fg hover:underline">
         <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         Membership
       </Link>

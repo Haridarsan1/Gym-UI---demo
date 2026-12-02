@@ -48,7 +48,7 @@ export async function coachLogJourney(page: Page) {
   await done.getByRole("button", { name: "Correct this log" }).click();
   await expect(page.getByText("Correcting a finished log. The original is kept.")).toBeVisible();
   for (let i = 0; i < 12; i++) {
-    const change = page.getByRole("button", { name: "Change set 1" });
+    const change = page.getByRole("button", { name: /^Change( set 1)?$/ }).first();
     if (await change.count()) {
       await change.click();
       const reps = page.getByRole("form", { name: "Set 1" }).getByRole("textbox", { name: "Reps" });

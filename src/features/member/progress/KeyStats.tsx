@@ -3,6 +3,13 @@ import { formatValue } from "@/design/charts/scale";
 import { completionTotals, pointsFor, summarize } from "@/domain/progress";
 import type { Range } from "@/features/member/progress/Charts";
 
+const ACCENTS = [
+  "bg-w-accent",
+  "bg-w-sage",
+  "bg-w-lavender",
+  "bg-w-champagne",
+] as const;
+
 /** The four figures that say how things are going, before any chart. Each follows the date range; a missing figure is “–”. */
 export function KeyStats({ data, range }: { data: ProgressData; range: Range }) {
   const weight = summarize(pointsFor(data.measurements, "weight", range.from, range.to));
@@ -24,15 +31,19 @@ export function KeyStats({ data, range }: { data: ProgressData; range: Range }) 
   ];
   return (
     <section aria-label="Key stats">
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {tiles.map((t) => (
-          <div key={t.label} className="clay-flat p-4">
-            <dt className="text-sm font-semibold text-clay-muted">{t.label}</dt>
-            <dd className="mt-1 font-display text-4xl font-extrabold leading-none">
+      <dl className="grid grid-cols-2 overflow-hidden rounded-[1.25rem] border border-w-border bg-w-surface shadow-sm md:grid-cols-4">
+        {tiles.map((t, idx) => (
+          <div
+            key={t.label}
+            className="relative flex flex-col justify-between border-b border-r border-w-border p-4 transition-colors hover:bg-w-surface-alt/40 sm:p-5 [&:nth-child(2n)]:border-r-0 md:[&:nth-child(2n)]:border-r md:[&:nth-child(4n)]:border-r-0 [&:nth-last-child(-n+2)]:border-b-0 md:border-b-0"
+          >
+            <span aria-hidden="true" className={`absolute inset-x-4 top-0 h-[3px] rounded-b-full ${ACCENTS[idx]}`} />
+            <dt className="pt-1 text-xs font-semibold tracking-wide text-w-muted">{t.label}</dt>
+            <dd className="mt-2 font-display text-[2.2rem] font-extrabold leading-none text-w-ink tabular sm:text-[2.6rem]">
               {t.value}
-              {t.unit && <span className="ml-1 font-sans text-sm font-semibold text-clay-muted">{t.unit}</span>}
+              {t.unit && <span className="ml-1 font-sans text-sm font-semibold text-w-muted">{t.unit}</span>}
             </dd>
-            <dd className="mt-1 text-sm text-clay-muted">{t.note}</dd>
+            <dd className="mt-2 text-xs font-medium text-w-muted">{t.note}</dd>
           </div>
         ))}
       </dl>

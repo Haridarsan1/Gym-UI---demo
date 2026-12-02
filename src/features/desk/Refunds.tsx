@@ -34,18 +34,18 @@ export default function Refunds() {
               {d.pending.length === 0 ? <EmptyState title="No refund is waiting">Requests from the front desk appear here.</EmptyState> : (
                 <ul aria-label="Refund requests" className="grid gap-3 lg:grid-cols-2">
                   {d.pending.map((r) => (
-                    <li key={r.id} className="clay p-4">
+                    <li key={r.id} className="app-surface p-5">
                       <div className="flex flex-wrap items-baseline justify-between gap-2"><Link to={`/desk/members/${r.memberId}?tab=billing`} className="inline-flex min-h-[2.75rem] items-center text-lg font-bold underline-offset-4 hover:underline">{r.name}</Link><span className="font-display text-3xl font-extrabold tabular">{formatRupees(r.amountPaise)}</span></div>
-                      <p className="text-sm text-clay-muted">{r.branchName}, invoice {r.invoiceNumber}. Asked by {r.requestedBy} on {formatDate(istDateOf(r.requestedAt))}{r.source === "cancellation" ? ", after a cancellation" : ""}.</p>
-                      <p className="mt-1 max-w-[70ch]">“{r.reason}”</p>
+                      <p className="text-sm text-clay-muted dark:text-stadium-300">{r.branchName}, invoice {r.invoiceNumber}. Asked by {r.requestedBy} on {formatDate(istDateOf(r.requestedAt))}{r.source === "cancellation" ? ", after a cancellation" : ""}.</p>
+                      <p className="mt-1.5 max-w-[70ch] text-sm">“{r.reason}”</p>
                       {r.preview && (
-                        <p className="mt-2 rounded-2xl bg-clay-canvas p-3 text-[0.95rem]">
+                        <p className="app-surface-muted mt-3 p-3 text-sm">
                           {r.preview.paymentId ? <>Goes back against the {r.preview.method} payment{r.preview.receiptNumber ? `, receipt ${r.preview.receiptNumber}` : ""} (up to {formatRupees(r.preview.refundablePaise)} left). </> : null}
                           {r.preview.creditsReversed > 0 ? <span className="font-semibold">{r.preview.creditsReversed} unused training {r.preview.creditsReversed === 1 ? "credit is" : "credits are"} taken back.</span> : "No training credits are taken back."}
                           {r.preview.blocked && <span className="mt-1 block font-semibold text-status-danger-fg">{r.preview.blocked}</span>}
                         </p>
                       )}
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="mt-3.5 flex flex-wrap gap-2">
                         <Button3D size="md" variant="ember" disabled={!!r.preview?.blocked} onClick={() => setActing({ r, decision: "approve" })} aria-label={`Approve the refund for ${r.name}`}>Approve</Button3D>
                         <Button3D size="md" variant="white" onClick={() => setActing({ r, decision: "reject" })} aria-label={`Reject the refund for ${r.name}`}>Reject</Button3D>
                       </div>
@@ -54,14 +54,14 @@ export default function Refunds() {
                 </ul>
               )}
             </section>
-            <section aria-labelledby="h-title" className="clay p-4 sm:p-5">
-              <h2 id="h-title" className="text-lg font-bold">Decided</h2>
-              {d.decided.length === 0 ? <p className="mt-2 text-clay-muted">Nothing decided yet.</p> : (
-                <ul aria-label="Decided refunds" className="mt-2 divide-y divide-clay-line">
+            <section aria-labelledby="h-title" className="app-surface p-5">
+              <h2 id="h-title" className="text-base font-bold tracking-tight">Decided</h2>
+              {d.decided.length === 0 ? <p className="mt-2 text-sm text-clay-muted dark:text-stadium-300">Nothing decided yet.</p> : (
+                <ul aria-label="Decided refunds" className="mt-2 divide-y divide-clay-line/70 dark:divide-stadium-800">
                   {d.decided.map((r) => (
                     <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-3">
-                      <span className="min-w-0"><span className="font-semibold">{r.name}</span> <span className="text-sm text-clay-muted">{r.branchName}, invoice {r.invoiceNumber}</span><span className="block text-sm text-clay-muted">{r.status === "approved" ? "Approved" : "Rejected"} by {r.decidedBy} on {r.decidedAt ? formatDate(istDateOf(r.decidedAt)) : ""}. Asked by {r.requestedBy}: “{r.reason}”{r.decisionNote ? ` Note: ${r.decisionNote}` : ""}</span></span>
-                      <span className="text-right"><span className="block font-semibold tabular">{formatRupees(r.amountPaise)}</span><span className="block text-sm font-semibold">{r.status === "approved" ? "Refunded" : "Rejected"}</span></span>
+                      <span className="min-w-0"><span className="font-semibold">{r.name}</span> <span className="text-sm text-clay-muted dark:text-stadium-300">{r.branchName}, invoice {r.invoiceNumber}</span><span className="block text-sm text-clay-muted dark:text-stadium-400">{r.status === "approved" ? "Approved" : "Rejected"} by {r.decidedBy} on {r.decidedAt ? formatDate(istDateOf(r.decidedAt)) : ""}. Asked by {r.requestedBy}: “{r.reason}”{r.decisionNote ? ` Note: ${r.decisionNote}` : ""}</span></span>
+                      <span className="text-right"><span className="block font-semibold tabular">{formatRupees(r.amountPaise)}</span><span className="block text-xs font-semibold text-clay-muted dark:text-stadium-300">{r.status === "approved" ? "Refunded" : "Rejected"}</span></span>
                     </li>
                   ))}
                 </ul>

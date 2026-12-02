@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { ScanLine, Search } from "lucide-react";
+import { Link } from "react-router-dom";
+import { HandCoins, ReceiptText, ScanLine, Search, UserPlus, Users } from "lucide-react";
 import { useMe } from "@/api/hooks";
 import { useCheckInActions, useMemberSearch, useTodayCheckIns } from "@/api/deskHooks";
 import type { CheckInOutcome, MemberHit } from "@/api/checkin";
@@ -79,58 +80,81 @@ export default function CheckIn() {
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[1.7rem] font-bold tracking-tight lg:text-4xl">Check-in</h1>
-        {chosen === "all" && branches.length > 1 && (
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            Branch
-            <select value={branchId} onChange={(e) => setLocal(e.target.value)} className="h-11 rounded-xl border border-clay-line bg-white px-3">
-              {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-            </select>
-          </label>
-        )}
+        <div>
+          <h1 className="text-[1.75rem] font-bold tracking-tight lg:text-[2.125rem]">Check-in</h1>
+          <p className="text-sm text-clay-muted dark:text-stadium-300">Search by name or phone, or scan a member’s pass.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <nav aria-label="Desk quick actions" className="flex flex-wrap gap-2">
+            <Link to="/desk/new" className="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 px-3 text-sm font-semibold text-clay-ink dark:text-clay-canvas shadow-sm transition-colors hover:bg-clay-canvas dark:hover:bg-stadium-800">
+              <UserPlus className="h-4 w-4 text-ember-600 dark:text-ember-400" aria-hidden="true" />
+              New member
+            </Link>
+            <Link to="/desk/members" className="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 px-3 text-sm font-semibold text-clay-ink dark:text-clay-canvas shadow-sm transition-colors hover:bg-clay-canvas dark:hover:bg-stadium-800">
+              <Users className="h-4 w-4 text-clay-muted dark:text-stadium-400" aria-hidden="true" />
+              Members
+            </Link>
+            <Link to="/desk/payments/new" className="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 px-3 text-sm font-semibold text-clay-ink dark:text-clay-canvas shadow-sm transition-colors hover:bg-clay-canvas dark:hover:bg-stadium-800">
+              <HandCoins className="h-4 w-4 text-clay-muted dark:text-stadium-400" aria-hidden="true" />
+              Collect payment
+            </Link>
+            <Link to="/desk/dues" className="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 px-3 text-sm font-semibold text-clay-ink dark:text-clay-canvas shadow-sm transition-colors hover:bg-clay-canvas dark:hover:bg-stadium-800">
+              <ReceiptText className="h-4 w-4 text-clay-muted dark:text-stadium-400" aria-hidden="true" />
+              Dues
+            </Link>
+          </nav>
+          {chosen === "all" && branches.length > 1 && (
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              Branch
+              <select value={branchId} onChange={(e) => setLocal(e.target.value)} className="h-11 rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 px-3 text-clay-ink dark:text-clay-canvas">
+                {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+              </select>
+            </label>
+          )}
+        </div>
       </header>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-4">
-          <section aria-label="Find a member" className="clay p-4">
+          <section aria-label="Find a member" className="app-surface p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-3">
               <label className="relative min-w-[14rem] flex-1">
                 <span className="sr-only">Search members by name or phone</span>
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-clay-muted" aria-hidden="true" />
-                <input ref={input} type="search" role="combobox" aria-expanded={hits.length > 0} aria-controls="hits" aria-activedescendant={hits[active] ? `hit-${hits[active]!.memberId}` : undefined} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} autoFocus autoComplete="off" placeholder="Name or phone number" className="h-14 w-full rounded-2xl border border-clay-line bg-white pl-11 pr-3 text-lg focus:border-ember-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-300" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-clay-muted dark:text-stadium-400" aria-hidden="true" />
+                <input ref={input} type="search" role="combobox" aria-expanded={hits.length > 0} aria-controls="hits" aria-activedescendant={hits[active] ? `hit-${hits[active]!.memberId}` : undefined} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} autoFocus autoComplete="off" placeholder="Name or phone number" className="h-13 min-h-[3.25rem] w-full rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 pl-11 pr-3 text-base text-clay-ink dark:text-clay-canvas shadow-sm focus:border-ember-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-300" />
               </label>
               <Button3D variant="ember" size="lg" onClick={() => setScanning(true)}>
                 <ScanLine className="h-5 w-5" aria-hidden="true" />
                 Scan QR
               </Button3D>
             </div>
-            <p className="mt-2 hidden text-sm text-clay-muted md:block">Press <kbd className="rounded bg-clay-canvas px-1.5">/</kbd> to search, <kbd className="rounded bg-clay-canvas px-1.5">S</kbd> to scan, <kbd className="rounded bg-clay-canvas px-1.5">Enter</kbd> to check in the highlighted member.</p>
+            <p className="mt-2 hidden text-xs text-clay-muted dark:text-stadium-400 md:block">Press <kbd className="rounded border border-clay-line dark:border-stadium-700 bg-clay-canvas dark:bg-stadium-800 px-1.5 py-0.5 font-sans">/</kbd> to search, <kbd className="rounded border border-clay-line dark:border-stadium-700 bg-clay-canvas dark:bg-stadium-800 px-1.5 py-0.5 font-sans">S</kbd> to scan, <kbd className="rounded border border-clay-line dark:border-stadium-700 bg-clay-canvas dark:bg-stadium-800 px-1.5 py-0.5 font-sans">Enter</kbd> to check in the highlighted member.</p>
             {q.trim().length >= 2 && (
-              <ul id="hits" role="listbox" aria-label="Matching members" className="mt-3 divide-y divide-clay-line overflow-hidden rounded-2xl border border-clay-line bg-white">
-                {hits.length === 0 && !search.isFetching && <li className="px-4 py-3 text-clay-muted">No member matches “{q.trim()}” at this branch. Check the spelling, or register them in New member.</li>}
+              <ul id="hits" role="listbox" aria-label="Matching members" className="mt-3 divide-y divide-clay-line/70 dark:divide-stadium-800 overflow-hidden rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900">
+                {hits.length === 0 && !search.isFetching && <li className="px-4 py-3 text-sm text-clay-muted dark:text-stadium-300">No member matches “{q.trim()}” at this branch. Check the spelling, or register them in New member.</li>}
                 {hits.map((h, i) => (
                   <li key={h.memberId} id={`hit-${h.memberId}`} role="option" aria-selected={i === active}>
-                    <button type="button" onClick={() => pick(h)} disabled={checkIn.isPending} className={cn("flex min-h-[3.5rem] w-full cursor-pointer items-center gap-3 px-4 py-2 text-left", i === active ? "bg-ember-50" : "hover:bg-clay-canvas")}>
+                    <button type="button" onClick={() => pick(h)} disabled={checkIn.isPending} className={cn("flex min-h-[3.5rem] w-full cursor-pointer items-center gap-3 px-4 py-2 text-left transition-colors", i === active ? "bg-ember-50 dark:bg-ember-800/30" : "hover:bg-clay-canvas/70 dark:hover:bg-stadium-800/60")}>
                       <Avatar name={h.name} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold">{h.name}</span>
-                        <span className="block truncate text-sm text-clay-muted">{h.phone}{h.planName ? `, ${h.planName}` : ""}</span>
+                        <span className="block truncate text-sm text-clay-muted dark:text-stadium-300">{h.phone}{h.planName ? `, ${h.planName}` : ""}</span>
                       </span>
-                      <span className="shrink-0 font-bold text-ember-700">Check in</span>
+                      <span className="shrink-0 text-sm font-bold text-ember-700 dark:text-ember-400">Check in</span>
                     </button>
                   </li>
                 ))}
               </ul>
             )}
-            {error && <p role="alert" className="mt-3 rounded-2xl bg-status-danger-bg px-4 py-3 font-semibold text-status-danger-fg">{error}</p>}
+            {error && <p role="alert" className="mt-3 rounded-xl bg-status-danger-bg px-4 py-3 text-sm font-semibold text-status-danger-fg">{error}</p>}
           </section>
 
           {outcome ? <Result key={outcome.checkInId} r={outcome} onNext={next} onOutcome={setOutcome} /> : (
-            <section className="clay grid place-items-center px-6 py-14 text-center text-clay-muted" aria-label="Waiting for a member">
+            <section className="app-surface-muted grid place-items-center px-6 py-9 text-center text-clay-muted dark:text-stadium-300" aria-label="Waiting for a member">
               <div>
-                <ScanLine className="mx-auto h-10 w-10" aria-hidden="true" />
-                <p className="mt-3 text-xl font-semibold text-clay-ink">Ready for the next member</p>
-                <p className="mt-1">Search by name or phone, or scan their pass. The answer shows here.</p>
+                <ScanLine className="mx-auto h-8 w-8 text-clay-muted dark:text-stadium-400" aria-hidden="true" />
+                <p className="mt-2.5 text-lg font-semibold text-clay-ink dark:text-white">Ready for the next member</p>
+                <p className="mt-1 text-sm">Search by name or phone, or scan their pass. The answer shows here.</p>
               </div>
             </section>
           )}
@@ -154,21 +178,21 @@ export default function CheckIn() {
 function TodayList({ branchId }: { branchId?: string }) {
   const query = useTodayCheckIns(branchId);
   return (
-    <section aria-labelledby="today-title" className="clay min-w-0 p-4">
-      <h2 id="today-title" className="text-lg font-bold">Today’s check-ins</h2>
+    <section aria-labelledby="today-title" className="app-surface min-w-0 p-4 sm:p-5">
+      <h2 id="today-title" className="text-base font-bold tracking-tight">Today’s check-ins</h2>
       <QueryBoundary query={query} errorTitle="We couldn’t load today’s check-ins" skeleton={<SkeletonRows rows={5} />}>
         {(t) => (
           <>
-            <p className="mt-1 text-sm text-clay-muted" aria-live="polite">{t.branchName}: {t.entered} in{t.denied ? `, ${t.denied} turned away` : ""}{t.overrides ? `, ${t.overrides} by override` : ""}</p>
-            {t.rows.length === 0 ? <p className="mt-3 text-[0.95rem] text-clay-muted">Nobody has checked in yet today.</p> : (
-              <ul aria-label="Today’s check-ins" className="mt-2 max-h-[32rem] divide-y divide-clay-line overflow-y-auto">
+            <p className="mt-1 text-sm text-clay-muted dark:text-stadium-300" aria-live="polite">{t.branchName}: {t.entered} in{t.denied ? `, ${t.denied} turned away` : ""}{t.overrides ? `, ${t.overrides} by override` : ""}</p>
+            {t.rows.length === 0 ? <p className="mt-3 text-sm text-clay-muted dark:text-stadium-400">Nobody has checked in yet today.</p> : (
+              <ul aria-label="Today’s check-ins" className="mt-3 max-h-[32rem] divide-y divide-clay-line/70 dark:divide-stadium-800 overflow-y-auto">
                 {t.rows.map((r) => (
-                  <li key={r.id} className="flex items-center justify-between gap-3 py-2">
+                  <li key={r.id} className="flex items-center justify-between gap-3 py-2.5">
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{r.name}</span>
-                      <span className="block truncate text-sm text-clay-muted">{formatTime(r.at)}, {r.method === "qr" ? "scanned" : "at the desk"}{r.note ? `, ${r.note}` : ""}</span>
+                      <span className="block truncate text-xs text-clay-muted dark:text-stadium-400">{formatTime(r.at)}, {r.method === "qr" ? "scanned" : "at the desk"}{r.note ? `, ${r.note}` : ""}</span>
                     </span>
-                    <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold", r.result === "denied" ? "bg-status-danger-bg text-status-danger-fg" : r.result === "allowed" ? "bg-status-active-bg text-status-active-fg" : "bg-lilac-100 text-lilac-700")}>{RESULT_WORDS[r.result]}</span>
+                    <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold", r.result === "denied" ? "bg-status-danger-bg text-status-danger-fg" : r.result === "allowed" ? "bg-status-active-bg text-status-active-fg" : "bg-lilac-100 text-lilac-700")}>{RESULT_WORDS[r.result]}</span>
                   </li>
                 ))}
               </ul>

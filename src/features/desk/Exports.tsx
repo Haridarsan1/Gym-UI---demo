@@ -32,16 +32,16 @@ export default function Exports() {
       setError(isApiError(e) ? e.message : "We couldn’t make the file. Try again.");
     }
   };
-  const field = "mt-1 block h-11 rounded-xl border border-clay-line bg-white px-3";
+  const field = "mt-1 block h-11 rounded-xl border border-clay-line dark:border-stadium-700 bg-white dark:bg-stadium-900 px-3 text-clay-ink dark:text-clay-canvas";
   return (
-    <div className="max-w-3xl space-y-4">
-      <h1 className="text-[1.7rem] font-bold tracking-tight lg:text-4xl">Exports</h1>
-      <p className="max-w-[70ch] text-clay-muted">Download a CSV for {branchId === "all" ? "all the branches you can see" : "the branch you have selected"}. It has names, ids and money. It has no phone numbers, emails or health records.</p>
+    <div className="max-w-3xl space-y-5">
+      <h1 className="text-[1.75rem] font-bold tracking-tight lg:text-[2.125rem]">Exports</h1>
+      <p className="max-w-[70ch] text-sm text-clay-muted dark:text-stadium-300">Download a CSV for {branchId === "all" ? "all the branches you can see" : "the branch you have selected"}. It has names, ids and money. It has no phone numbers, emails or health records.</p>
       <div role="radiogroup" aria-label="What to export" className="grid gap-3 sm:grid-cols-2">
         {(Object.keys(EXPORT_KINDS) as ExportKind[]).map((k) => (
-          <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={cn("clay min-h-[2.75rem] cursor-pointer p-4 text-left", kind === k && "ring-2 ring-ember-600")}>
+          <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={cn("app-surface min-h-[2.75rem] cursor-pointer p-4 text-left transition-colors", kind === k ? "border-ember-600 bg-ember-50/70 dark:border-ember-500 dark:bg-ember-800/20" : "hover:bg-clay-canvas/60 dark:hover:bg-stadium-800/50")}>
             <span className="block font-bold">{EXPORT_KINDS[k].label}</span>
-            <span className="block text-sm text-clay-muted">{EXPORT_KINDS[k].detail}</span>
+            <span className="mt-0.5 block text-sm text-clay-muted dark:text-stadium-300">{EXPORT_KINDS[k].detail}</span>
           </button>
         ))}
       </div>

@@ -41,7 +41,7 @@ export function Conflicts({ s }: { s: ScheduleData }) {
   const [moving, setMoving] = useState<SessionRow | null>(null);
   if (!s.conflicts.length) return null;
   return (
-    <section aria-labelledby="cf-title" className="clay border-2 border-ember-200 p-4">
+    <section aria-labelledby="cf-title" className="app-surface border-ember-300/80 dark:border-ember-500/40 p-4">
       <h2 id="cf-title" className="flex items-center gap-2 text-lg font-bold">
         <AlertTriangle className="h-5 w-5 text-ember-700" aria-hidden="true" />
         {s.conflicts.length === 1 ? "1 booked session is on your leave" : `${s.conflicts.length} booked sessions are on your leave`}
@@ -69,7 +69,7 @@ function ToMark({ s, rows }: { s: ScheduleData; rows: SessionRow[] }) {
   const [asking, setAsking] = useState<{ row: SessionRow; outcome: "attended" | "no_show" } | null>(null);
   if (!rows.length) return null;
   return (
-    <section aria-labelledby="mk-title" className="clay p-4">
+    <section aria-labelledby="mk-title" className="app-surface p-4">
       <h2 id="mk-title" className="text-lg font-bold">To mark</h2>
       <p className="text-sm text-clay-muted">Attended: {s.creditRules.attended.toLowerCase()}. No-show: {s.creditRules.no_show.toLowerCase()}.</p>
       <ul aria-label="Sessions to mark" className="mt-3 space-y-2">
@@ -124,7 +124,7 @@ function ConfirmMark({ s, row, outcome, onClose }: { s: ScheduleData; row: Sessi
 
 function Day({ date, today, rows, title }: { date: string; today: string; rows: SessionRow[]; title?: string }) {
   return (
-    <section aria-labelledby={`day-${date}`} className="clay p-4">
+    <section aria-labelledby={`day-${date}`} className="app-surface p-4">
       <h2 id={`day-${date}`} className="text-lg font-bold">{title ?? (date === today ? "Today" : formatWeekdayDate(date))}</h2>
       <ul aria-label={title ?? (date === today ? "Today’s sessions" : `Sessions on ${formatWeekdayDate(date)}`)} className="mt-2 space-y-2">
         {rows.map((r) => <Item key={r.id} r={r} />)}

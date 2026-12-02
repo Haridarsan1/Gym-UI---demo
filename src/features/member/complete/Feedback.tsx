@@ -37,16 +37,16 @@ export function Feedback({ date, effort: effort0, recovery: recovery0 }: { date:
               aria-pressed={effort === n}
               aria-label={`Effort ${n} of 10`}
               onClick={() => pick("effort", n, effort)}
-              className={cn("font-display h-11 rounded-xl text-xl font-extrabold", effort === n ? "bg-clay-ink text-white" : "bg-clay-lavender")}
+              className={cn("font-display h-11 rounded-xl text-xl font-extrabold transition-colors", effort === n ? "bg-w-ink text-w-canvas" : "border border-w-border bg-w-lavender-soft text-w-ink hover:border-w-border-strong")}
             >
               {n}
             </button>
           ))}
         </div>
-        <p className="mt-1 text-xs text-clay-muted">1 is very easy, 10 is all you had.</p>
+        <p className="mt-1 text-xs text-w-muted">1 is very easy, 10 is all you had.</p>
       </fieldset>
       <fieldset className="mt-4">
-        <legend className="text-sm font-semibold">How recovered do you feel?</legend>
+        <legend className="text-sm font-semibold text-w-ink">How recovered do you feel?</legend>
         <div className="mt-2 grid grid-cols-5 gap-2">
           {RECOVERY.map((label, i) => (
             <button
@@ -54,7 +54,7 @@ export function Feedback({ date, effort: effort0, recovery: recovery0 }: { date:
               type="button"
               aria-pressed={recovery === i + 1}
               onClick={() => pick("recovery", i + 1, recovery)}
-              className={cn("min-h-[2.75rem] rounded-xl px-1 text-[0.8rem] font-bold leading-tight", recovery === i + 1 ? "bg-clay-ink text-white" : "bg-clay-lavender")}
+              className={cn("min-h-[2.75rem] rounded-xl px-1 text-[0.8rem] font-bold leading-tight transition-colors", recovery === i + 1 ? "bg-w-ink text-w-canvas" : "border border-w-border bg-w-lavender-soft text-w-ink hover:border-w-border-strong")}
             >
               {label}
             </button>
