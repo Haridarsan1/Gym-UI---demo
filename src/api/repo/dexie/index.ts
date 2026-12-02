@@ -16,7 +16,8 @@ export function dexieGymRepos(tenantId: string): GymRepos {
 
 export const dexieRepos: Repos = {
   forGym: dexieGymRepos,
-  transaction: (tenantId, fn) => db.transaction("rw", db.tables, () => fn(dexieGymRepos(tenantId))),
+  // The callback must itself be an `async` function: Dexie counts the first native `await` only for those, and a plain function that returns a promise commits early.
+  transaction: (tenantId, fn) => db.transaction("rw", db.tables, async () => await fn(dexieGymRepos(tenantId))),
   global: {
     users: { get: (id) => db.users.get(id) },
     members: {

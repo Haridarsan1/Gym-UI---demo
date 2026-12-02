@@ -1,5 +1,5 @@
 import { ensureSeeded, ensureTraining } from "@/demo";
-import { db } from "@/demo/db";
+import { repos } from "@/api/repo";
 import { simulateNetwork } from "@/demo/simulate";
 import { now } from "@/api/clock";
 import { todayIST } from "@/domain/dates";
@@ -15,7 +15,7 @@ import { LOTUS_TENANT_ID } from "@/app/demoAccounts";
  * With a real backend this becomes the server reading the login token.
  */
 async function resolvePrincipal(userId: string, supportSessionId?: string): Promise<Principal> {
-  const user = await db.users.get(userId);
+  const user = await repos.global.users.get(userId);
   if (!user) throw new ApiError("unauthenticated", "Your session has ended. Log in again.");
   if (user.status === "invited") throw new ApiError("forbidden", "You haven’t accepted your invitation yet. Open the link in the email we sent you.");
   if (user.status !== "active") throw new ApiError("forbidden", "This account is switched off. Ask your gym owner to turn it back on.");
@@ -26,12 +26,12 @@ async function resolvePrincipal(userId: string, supportSessionId?: string): Prom
   }
 
   if (user.role === "member") {
-    const member = user.memberId ? await db.members.get(user.memberId) : undefined;
+    const member = user.tenantId && user.memberId ? await repos.forGym(user.tenantId).members.get(user.memberId) : undefined;
     if (!member) throw new ApiError("unauthenticated", "Your session has ended. Log in again.");
     return { userId, role: user.role, tenantId: user.tenantId, branchIds: [member.homeBranchId], memberId: member.id, ...(await accessOf(user.tenantId)) };
   }
 
-  const staff = await db.staffRoles.where("userId").equals(userId).first();
+  const staff = user.tenantId ? await repos.forGym(user.tenantId).staff.byUser(userId) : undefined;
   if (!staff) throw new ApiError("forbidden", "This account has no role at the gym. Ask your gym owner to assign one.");
   return { userId, role: staff.role, tenantId: staff.tenantId, branchIds: staff.branchIds, limits: staff.limits, ...(await accessOf(staff.tenantId)) };
 }
@@ -39,7 +39,7 @@ async function resolvePrincipal(userId: string, supportSessionId?: string): Prom
 /** What the gym’s subscription allows today, read from its record on every call (S02). */
 async function accessOf(tenantId: string | null): Promise<Pick<Principal, "access" | "accessNote">> {
   if (!tenantId) return {};
-  const t = await db.tenants.get(tenantId);
+  const t = await repos.forGym(tenantId).gym.get();
   if (!t) return {};
   const today = todayIST(now());
   if (quickStatus(t.subscription, today)) return {};

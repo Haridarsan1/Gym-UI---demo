@@ -244,6 +244,38 @@ export function describeRepoContract(name: string, make: () => RepoHarness): voi
         expect(await h.auditCount(A)).toBe(0);
       });
 
+      it("let every read and then a write happen inside one transaction", async () => {
+        await h.repos.transaction(A, async (tx) => {
+          await tx.gym.get();
+          await tx.users.get("u_desk_a");
+          await tx.users.getMany(["u_desk_a"]);
+          await tx.users.listByGym();
+          await tx.staff.byUser("u_desk_a");
+          await tx.staff.listByGym();
+          await tx.members.get("mem_a1");
+          await tx.members.getMany(["mem_a1"]);
+          await tx.members.findByQrToken("qr-mem_a1-token");
+          await tx.members.listActive(["br_a"]);
+          await tx.members.search({ branchIds: ["br_a"], query: "asha", limit: 3 });
+          await tx.consents.listForMembers(["mem_a1"]);
+          await tx.branches.get("br_a");
+          await tx.branches.list();
+          await tx.memberships.listForMember("mem_a1");
+          await tx.memberships.listForMembers(["mem_a1"]);
+          await tx.invoices.listForMember("mem_a1");
+          await tx.payments.listForMember("mem_a1");
+          await tx.checkIns.get("ci_a1");
+          await tx.checkIns.listForMember("mem_a1");
+          await tx.checkIns.listForBranchBetween("br_a", "2026-11-17T00:00:00.000Z", "2026-11-18T00:00:00.000Z");
+          await tx.checkIns.countOverridesBy("u_desk_a", "2026-11-17T00:00:00.000Z", "2026-11-18T00:00:00.000Z");
+          await tx.emailLog.get("em_a1");
+          await tx.emailLog.listByCampaign("inv_k1");
+          await tx.checkIns.add(checkIn("ci_after_reads", A, "mem_a1"));
+          await tx.audit.append(audit("ae_after_reads", A));
+        });
+        expect((await a.checkIns.get("ci_after_reads"))?.id).toBe("ci_after_reads");
+      });
+
       it("are bound to their gym too", async () => {
         await h.repos.transaction(A, async (tx) => {
           expect(tx.tenantId).toBe(A);
