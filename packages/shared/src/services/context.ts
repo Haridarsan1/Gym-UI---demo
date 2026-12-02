@@ -1,13 +1,11 @@
-import { ensureSeeded, ensureTraining } from "@/demo";
 import { repos } from "@/api/repo";
-import { simulateNetwork } from "@/demo/simulate";
 import { now } from "@/api/clock";
 import { todayIST } from "@/domain/dates";
 import { quickStatus } from "@/domain/subscriptionQuick";
 import { ApiError } from "@/api/errors";
 import { can, type Action, type Principal, type Resource } from "@/domain/permissions";
-import type { Session } from "@/app/session";
-import { LOTUS_TENANT_ID } from "@/app/demoAccounts";
+import type { Session } from "@/domain/session";
+import { runtime } from "@/api/runtime";
 
 /**
  * Works out who is calling from the database, not from the session the browser sent. A tampered session can’t
@@ -21,7 +19,10 @@ async function resolvePrincipal(userId: string, supportSessionId?: string): Prom
   if (user.status !== "active") throw new ApiError("forbidden", "This account is switched off. Ask your gym owner to turn it back on.");
 
   if (user.role === "platform_admin") {
-    if (supportSessionId) return (await import("@/api/supportAccess")).supportPrincipal(userId, supportSessionId);
+    if (supportSessionId) {
+      if (!runtime.supportPrincipal) throw new ApiError("forbidden", "Support access isn’t available here.");
+      return runtime.supportPrincipal(userId, supportSessionId);
+    }
     return { userId, role: user.role, tenantId: null, branchIds: [] };
   }
 
@@ -56,19 +57,9 @@ export interface CallContext {
  */
 export async function open(session: Session | null): Promise<CallContext> {
   if (!session) throw new ApiError("unauthenticated", "Log in to continue.");
-  await simulateNetwork();
-  await ensureSeeded();
-  // The second demo gym and Ember’s invoices to the gyms are built when someone first needs them, not on a member’s first visit.
-  const lotus = session.tenantId === LOTUS_TENANT_ID || session.role === "platform_admin";
-  const invoices = session.role === "owner" || session.role === "platform_admin";
-  if (lotus || invoices) {
-    const second = await import("@/demo/second");
-    if (lotus) await second.ensureLotus();
-    if (invoices) await second.ensureSaasInvoices();
-  }
+  await runtime.beforeCall?.(session);
   const principal = await resolvePrincipal(session.userId, session.support?.sessionId);
-  // Training data is for the member and trainer apps; nobody else downloads or builds it.
-  if (principal.role === "member" || principal.role === "trainer") await ensureTraining();
+  await runtime.afterPrincipal?.(principal);
   return { principal };
 }
 

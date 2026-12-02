@@ -1,19 +1,10 @@
 import { dexieRepos } from "@/api/repo/dexie";
-import type { Repos } from "@/api/repo/ports";
+import { setDefaultRepos } from "@/api/repo/registry";
+import { installDemoRuntime } from "@/demo/runtime";
 
 export * from "@/api/repo/ports";
+export { repos, useRepos } from "@/api/repo/registry";
 
-let current: Repos = dexieRepos;
-
-/** The repositories the API uses. Demo mode: Dexie. Tests can swap in another with `useRepos`. */
-export const repos: Repos = {
-  forGym: (tenantId) => current.forGym(tenantId),
-  transaction: (tenantId, fn) => current.transaction(tenantId, fn),
-  get global() {
-    return current.global;
-  },
-};
-
-export function useRepos(next: Repos | null): void {
-  current = next ?? dexieRepos;
-}
+// Demo mode: Dexie behind the repositories, and the demo’s own set-up around every call.
+setDefaultRepos(dexieRepos);
+installDemoRuntime();

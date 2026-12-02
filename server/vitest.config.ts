@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: {
     alias: [
       ...sharedAliases,
+      { find: /^@\/api\/repo$/, replacement: at("../packages/shared/src/repo/index.ts") },
       { find: /^@server\//, replacement: `${at("./src")}/` },
       { find: "@", replacement: at("../src") },
     ],

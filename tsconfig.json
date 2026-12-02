@@ -21,6 +21,16 @@
       "@/lib/when": ["packages/shared/src/lib/when.ts"],
       "@/api/repo/ports": ["packages/shared/src/repo/ports.ts"],
       "@/api/repo/contract": ["packages/shared/src/repo/contract.ts"],
+      "@/api/repo/registry": ["packages/shared/src/repo/registry.ts"],
+      "@/api/runtime": ["packages/shared/src/services/runtime.ts"],
+      "@/api/context": ["packages/shared/src/services/context.ts"],
+      "@/api/errors": ["packages/shared/src/services/errors.ts"],
+      "@/api/clock": ["packages/shared/src/services/clock.ts"],
+      "@/api/policies": ["packages/shared/src/services/policies.ts"],
+      "@/api/desk": ["packages/shared/src/services/desk.ts"],
+      "@/api/checkin": ["packages/shared/src/services/checkin.ts"],
+      "@/api/pass": ["packages/shared/src/services/pass.ts"],
+      "@/api/member": ["packages/shared/src/services/member.ts"],
       "@/*": ["src/*"]
     }
   },

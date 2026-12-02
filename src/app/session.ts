@@ -1,13 +1,12 @@
-import type { Principal } from "@/domain/permissions";
+import type { Session } from "@/domain/session";
+
+export type { Session };
 
 /**
  * The signed-in demo user, kept in localStorage so a refresh keeps you signed in. It carries what the permission
  * checks need. In demo mode the API layer looks the user up again by `userId` and does not trust these fields.
  * This file is imported by the login page, so it must not pull in React Query, Dexie or Zod.
  */
-export interface Session extends Principal {
-  name: string;
-}
 
 /** Where an administrator’s own session is kept while they are inside a gym under support access, so ending the access puts them back. */
 export const ADMIN_SESSION_KEY = "ember.admin.session";
