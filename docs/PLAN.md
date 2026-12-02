@@ -179,7 +179,7 @@ Optional expansion (POS, chat, wearables, nutrition) is out of scope until rollo
 | Drag to reorder | `@dnd-kit/core` and `@dnd-kit/sortable` (approved and confirmed for M2; exact pins, published at least two weeks before they are added) | Program builder only, in its own chunk. Move up and Move down buttons stay for keyboard users |
 | Demo database | Dexie (IndexedDB) with seed + reset | Survives refresh; reset button for demos |
 | Repositories (M6B) | `src/api/repo/`: interfaces scoped to one gym, Dexie as the first implementation | API code stops importing Dexie, so the same service code can later run on the server against Postgres. See [docs/BACKEND.md](BACKEND.md) |
-| Server (M6B, approved, not yet installed) | Fastify, Postgres with Drizzle, pg-boss; AWS (RDS and a container service); the web app stays on Vercel | Decided after M6. Added, pinned, when the server skeleton starts. See [docs/BACKEND.md](BACKEND.md) |
+| Server (M6B, installed in `server/`) | Fastify 5.12.8, drizzle-orm 0.45.4, drizzle-kit 0.31.11, pg 8.23.1, pg-boss 12.38.2, tsx 4.23.15 (exact pins, own lockfile); AWS (RDS and a container service) later; the web app stays on Vercel | Approved after M6; added when the server skeleton started. See [docs/BACKEND.md](BACKEND.md) |
 | Offline | `vite-plugin-pwa`; offline workout drafts and queue | W03 drafts, gym basements have bad signal |
 | Tests | Vitest (domain rules), Playwright (acceptance flows) | A01–A05 automated |
 
@@ -417,9 +417,9 @@ The audit, decisions, schema and server layout are in [docs/BACKEND.md](BACKEND.
 - [x] Step 4: identity (`context.ts`, `memberInvites.ts`) on repositories. Return-visit JS grew 1.0 KB gzipped per area (`/m` 145.0 to 146.0 KB of 170 KB); revisit when more ports land
 - [x] Step 5: check-in and pass on repositories (no further bundle growth: `/m` 146.0 KB, `/desk` 151.4 KB return visit)
 - [x] Step 6: app invitation tokens are 130 random bits (not a hash of the member id); `policies.ts`, `desk.ts` and `member.ts` on repositories (`/m` 146.2 KB return visit)
-- [ ] Server skeleton: `server/` with its own package.json, Fastify, Postgres in Docker, pg-boss smoke test (dependencies pinned)
-- [ ] Drizzle migrations for the tables behind the existing ports, and RLS (`FORCE ROW LEVEL SECURITY`, policy on `current_setting('app.gym_id')`, set per transaction)
-- [ ] The existing contract suite (`describeRepoContract`) green on Postgres, unchanged. **Before converting any more files**
+- [x] Step 7: server skeleton: `server/` with its own package.json and lockfile, Fastify with `/healthz`, Postgres 17.6 in Docker with the roles `ember_owner` and `ember_app`, a pg-boss smoke test, dependencies pinned
+- [x] Step 8: Drizzle migrations for 25 tables (the ports’ tables plus classes, class_series, waitlist_entries, leads, lead_events) and RLS (`ENABLE` and `FORCE`, policy on `current_setting('app.gym_id')` set per transaction), append-only audit and credit ledger, two SECURITY DEFINER lookups; `rls.test.ts`
+- [x] Step 9: the existing contract suite (`describeRepoContract`) green on Postgres, unchanged (24 cases), plus a round-trip test. Server: 51 tests. **Done before converting any more files**
 - [ ] Convert the rest of `src/api/` to repositories (members, memberships, billing, credits, bookings, training), one aggregate at a time, each adding its repository to Dexie, Postgres and the contract suite; the ratchet test lists what is left
 - [ ] Auth on the server
 - [ ] First slice over HTTP (identity, members, check-in) behind a flag

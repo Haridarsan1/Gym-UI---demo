@@ -26,6 +26,11 @@ npm run test        # Vitest unit tests (domain rules)
 npm run e2e         # Playwright flows (acceptance scenarios, marketing regression)
 npm run e2e:pwa     # service worker and manifest tests (builds first)
 npm run bundle-report  # after build: gzipped JS per route; fails if app code reaches marketing routes
+
+# server/ is its own package (M6B): cd server && npm install, then
+npm run db:up       # Postgres in Docker (ember_owner, ember_app roles)
+npm test            # health route, pg-boss, RLS tests, and the repository contract on Postgres
+npm run typecheck
 ```
 
 Add the `test` and `e2e` scripts in milestone M0 if they don’t exist yet.
