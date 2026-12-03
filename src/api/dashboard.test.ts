@@ -84,3 +84,33 @@ describe("the dashboard", () => {
     expect((await getDashboard(owner, { branchId: "br_andheri" })).alerts.map((a) => a.kind)).not.toContain("cash_variance");
   });
 });
+
+describe("trends on the dashboard", () => {
+  it("compares billed and collected with the period of the same length just before, and matches the figures for that period", async () => {
+    const d = await getDashboard(owner, { from: "2026-10-19", to: "2026-11-17" });
+    expect(d.trends.period).toEqual({ from: "2026-09-19", to: "2026-10-18", days: 30 });
+    const before = await getDashboard(owner, { from: d.trends.period.from, to: d.trends.period.to });
+    expect(before.money.billedPaise).toBeGreaterThan(0);
+    const pct = Math.round(Math.abs((d.money.billedPaise - before.money.billedPaise) / before.money.billedPaise) * 100);
+    expect(d.trends.billed).toMatchObject({ unit: "%", amount: pct });
+    expect(d.trends.billed?.direction).toBe(d.money.billedPaise >= before.money.billedPaise ? (pct === 0 ? "flat" : "up") : "down");
+  });
+
+  it("has no trend where nothing real came before, rather than 0%", async () => {
+    // Before the gym had any invoices there is no previous number to compare with.
+    const d = await getDashboard(owner, { from: "2020-01-01", to: "2020-01-30" });
+    expect(d.trends.billed).toBeNull();
+    expect(d.trends.collected).toBeNull();
+  });
+
+  it("gives dues, active and ending-soon no trend, because the records keep no history of them", async () => {
+    const d = await getDashboard(owner);
+    expect(Object.keys(d.trends).sort()).toEqual(["billed", "collected", "period", "renewalRate"]);
+  });
+
+  it("is made only from the branches a branch manager may see", async () => {
+    const own = await getDashboard(bm);
+    const asked = await getDashboard(bm, { branchId: "br_bandra" });
+    expect(own.trends).toEqual(asked.trends);
+  });
+});

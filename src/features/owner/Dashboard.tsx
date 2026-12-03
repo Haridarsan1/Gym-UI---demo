@@ -4,6 +4,7 @@ import { useDashboard } from "@/api/ownerHooks";
 import type { DashboardData } from "@/api/dashboard";
 import { QueryBoundary } from "@/design/QueryBoundary";
 import { SkeletonRows } from "@/design/Skeleton";
+import { Stat } from "@/design/Stat";
 import { useBranch } from "@/design/shells/BranchContext";
 import { addDays, todayIST } from "@/domain/dates";
 import { HeatMapView, MoneyBars } from "@/features/owner/dashboard/Charts";
@@ -54,13 +55,14 @@ function Body({ d }: { d: DashboardData }) {
     <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <div className="space-y-5">
         <dl aria-label="Key figures" className="grid grid-cols-2 gap-3 md:grid-cols-3">
-          <Kpi label="Billed" value={formatRupees(d.money.billedPaise)} note="Invoiced in this range" />
-          <Kpi label="Collected" value={formatRupees(d.money.collectedPaise)} note={d.money.refundedPaise > 0 ? `${formatRupees(d.money.refundedPaise)} refunded` : "Money received"} />
-          <Kpi label="Dues" value={formatRupees(d.dues.duePaise)} note={`${formatRupees(d.dues.overduePaise)} overdue, ${d.dues.overdueInvoices} ${d.dues.overdueInvoices === 1 ? "invoice" : "invoices"}`} />
-          <Kpi label="Active memberships" value={String(d.memberships.active)} note={`${d.memberships.frozen} frozen`} />
-          <Kpi label="Ending soon" value={String(d.memberships.expiring)} note={`Within ${d.expiryWindowDays} days`} />
-          <Kpi label="Renewals" value={d.renewals.ratePercent === null ? "None due" : `${d.renewals.ratePercent}%`} note={d.renewals.due === 0 ? "No membership ended in this range" : `${d.renewals.renewed} of ${d.renewals.due} that ended`} />
+          <Stat label="Billed" value={formatRupees(d.money.billedPaise)} note="Invoiced in this range" trend={d.trends.billed} days={d.trends.period.days} />
+          <Stat label="Collected" value={formatRupees(d.money.collectedPaise)} note={d.money.refundedPaise > 0 ? `${formatRupees(d.money.refundedPaise)} refunded` : "Money received"} trend={d.trends.collected} days={d.trends.period.days} />
+          <Stat label="Dues" value={formatRupees(d.dues.duePaise)} note={`${formatRupees(d.dues.overduePaise)} overdue, ${d.dues.overdueInvoices} ${d.dues.overdueInvoices === 1 ? "invoice" : "invoices"}`} />
+          <Stat label="Active memberships" value={String(d.memberships.active)} note={`${d.memberships.frozen} frozen`} />
+          <Stat label="Ending soon" value={String(d.memberships.expiring)} note={`Within ${d.expiryWindowDays} days`} />
+          <Stat label="Renewals" value={d.renewals.ratePercent === null ? "None due" : `${d.renewals.ratePercent}%`} note={d.renewals.due === 0 ? "No membership ended in this range" : `${d.renewals.renewed} of ${d.renewals.due} that ended`} trend={d.trends.renewalRate} days={d.trends.period.days} />
         </dl>
+        {(d.trends.billed || d.trends.collected || d.trends.renewalRate) && <p className="-mt-2 text-xs text-clay-muted">Arrows compare with the {d.trends.period.days} days before.</p>}
         <Card title="Billed and collected by week"><MoneyBars weeks={d.weekly} /></Card>
         <Card title="When members come in" note={`${d.heat.total} visits, ${scope}`}><HeatMapView heat={d.heat} /></Card>
       </div>
@@ -97,10 +99,6 @@ function Body({ d }: { d: DashboardData }) {
       </div>
     </div>
   );
-}
-
-function Kpi({ label, value, note }: { label: string; value: string; note: string }) {
-  return <div className="clay p-4"><dt className="text-sm text-clay-muted">{label}</dt><dd className="font-display text-2xl font-extrabold tabular lg:text-3xl">{value}</dd><dd className="text-xs text-clay-muted">{note}</dd></div>;
 }
 
 function Card({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {

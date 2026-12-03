@@ -3,6 +3,7 @@ import { ApiError } from "@/api/errors";
 import { branchScope, openOwner } from "@/api/owner";
 import { addDays, daysBetween } from "@/domain/dates";
 import { dues, heatMap, membershipCounts, money, renewals, trainerUtilisation, weeklyMoney, EXPIRY_WINDOW_DAYS, type Dues, type HeatMap, type MembershipCounts, type Money, type Renewals } from "@/domain/reports";
+import { previousPeriod, trend, trendPoints, type Trend } from "@/domain/trend";
 import type { Session } from "@/app/session";
 
 /**
@@ -29,6 +30,11 @@ export interface DashboardData {
   memberships: MembershipCounts;
   expiryWindowDays: number;
   renewals: Renewals;
+  /**
+   * How the figures that belong to a period moved against the period of the same length just before it. Dues, active and ending-soon figures are counted as of today and the
+   * records keep no history of them, so they have no trend. A trend is null when there is no real number to compare with.
+   */
+  trends: { period: { from: string; to: string; days: number }; billed: Trend | null; collected: Trend | null; renewalRate: Trend | null };
   heat: HeatMap;
   utilisation: { trainers: Array<{ trainerId: string; name: string; availableHours: number; coachedHours: number; percent: number | null }>; availableHours: number; coachedHours: number; percent: number | null };
   alerts: Alert[];
@@ -63,6 +69,9 @@ export async function getDashboard(session: Session | null, raw: DashboardQuery 
   const d = dues(invoices, payments, c.today);
   const counts = membershipCounts(memberships, c.today);
   const ren = renewals(memberships, from, to);
+  const before = previousPeriod(from, to);
+  const mBefore = money({ invoices, payments, refunds: scopedRefunds, ...before });
+  const renBefore = renewals(memberships, before.from, before.to);
   const heat = heatMap(checkIns, from, to);
   const name = new Map(users.map((u) => [u.id, u.name]));
   const u = trainerUtilisation({ availability, shifts, leave, bookings, branchIds: scope, ...range });
@@ -77,7 +86,12 @@ export async function getDashboard(session: Session | null, raw: DashboardQuery 
 
   return {
     today: c.today, from, to, branches: branches.filter((b) => c.branchIds.includes(b.id)).map((b) => ({ id: b.id, name: b.name })), scope,
-    money: m, weekly: weeklyMoney({ invoices, payments, refunds: scopedRefunds, ...range }), dues: d, memberships: counts, expiryWindowDays: EXPIRY_WINDOW_DAYS, renewals: ren, heat,
+    money: m, weekly: weeklyMoney({ invoices, payments, refunds: scopedRefunds, ...range }), dues: d, memberships: counts, expiryWindowDays: EXPIRY_WINDOW_DAYS, renewals: ren,
+    trends: {
+      period: { ...before, days: daysBetween(from, to) + 1 },
+      billed: trend(m.billedPaise, mBefore.billedPaise), collected: trend(m.collectedPaise, mBefore.collectedPaise), renewalRate: trendPoints(ren.ratePercent, renBefore.ratePercent),
+    },
+    heat,
     utilisation: { ...u, trainers: u.trainers.map((t) => ({ ...t, name: name.get(t.trainerId) ?? "Trainer" })).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1) || a.name.localeCompare(b.name)) }, alerts,
   };
 }
