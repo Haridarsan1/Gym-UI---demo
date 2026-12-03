@@ -43,7 +43,7 @@ function Preview({ w, onClose }: { w: WorkoutView; onClose?: () => void }) {
           <p className="text-xs font-semibold text-w-subtle">{formatWeekdayDate(w.date)}, week {w.weekNumber}</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-w-ink">{w.title}</h2>
           <p className="mt-1 text-sm text-w-muted">
-            {w.exercises.filter((x) => x.prescription.section === "main").length} exercises, about {w.minutes} min. {w.versionName}, version {w.versionNumber}.
+            {w.exercises.filter((x) => x.prescription.section === "main").length} exercises, about {w.minutes} min. {w.versionName}.
           </p>
         </div>
         {onClose && (

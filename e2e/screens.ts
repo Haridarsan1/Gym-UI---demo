@@ -25,10 +25,11 @@ export const ADMIN_SCREENS: Array<{ path: string; h1: string | RegExp }> = [{ pa
 export const FINANCE_SCREENS: Array<{ path: string; h1: string | RegExp }> = [{ path: "/desk/finance/refunds", h1: "Refunds" }, { path: "/desk/finance/invoices", h1: "Invoices and payments" }, { path: "/desk/finance/invoices?view=payments", h1: "Invoices and payments" }, { path: "/desk/finance/reconciliation", h1: "Reconciliation" }, { path: "/desk/finance/exports", h1: "Exports" }, { path: "/desk/finance/day-close", h1: "Day close" }];
 export const MEMBER_SCREENS: Array<[string, string | RegExp]> = [
   ["/m", /^Good (morning|afternoon|evening)/],
-  ["/m/program", "Program"],
+  ["/m/program", "Plan"],
   ["/m/progress", "Progress"],
   ["/m/progress/reviews", "Reviews and check-ins"],
-  ["/m/bookings", "Bookings"],
+  ["/m/book", "Book"],
+  ["/m/exercises", "Exercises"],
   ["/m/membership", "Membership"],
   ["/m/pass", "Check-in pass"],
   ["/m/me", "Me"],

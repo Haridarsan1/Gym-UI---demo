@@ -27,7 +27,7 @@ test.describe("Schedule on a phone", () => {
     await expect(page.getByRole("list", { name: "Upcoming leave" })).toContainText("20 Nov 2026");
     await page.goto("/login");
     await page.evaluate(() => localStorage.removeItem("ember.session"));
-    await signInAs(page, "u_member_arjun", "/m/bookings");
+    await signInAs(page, "u_member_arjun", "/m/book");
     await page.getByRole("button", { name: "Book a session" }).first().click();
     const d = page.getByRole("dialog", { name: "Book a session" });
     await d.getByRole("list", { name: "Trainers" }).getByRole("listitem").first().getByRole("button").click();

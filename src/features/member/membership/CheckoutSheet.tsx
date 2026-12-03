@@ -250,7 +250,7 @@ function Result({ r, onClose, onRetry }: { r: PayResult; onClose: () => void; on
         <p className="mt-1 text-sm text-clay-muted">Receipt {r.receiptNumber}. We emailed it to you.</p>
       </div>
       <Button3DLink to={`/m/membership/invoices/${r.invoiceId}`} variant="white" className="w-full" onClick={onClose}>Open receipt</Button3DLink>
-      {fx.kind === "sessions" && <Button3DLink to="/m/bookings?book=1" className="w-full" onClick={onClose}>Book a session</Button3DLink>}
+      {fx.kind === "sessions" && <Button3DLink to="/m/book?book=1" className="w-full" onClick={onClose}>Book a session</Button3DLink>}
       <Button3D variant={fx.kind === "sessions" ? "white" : "ember"} className="w-full" onClick={onClose}>Done</Button3D>
     </div>
   );

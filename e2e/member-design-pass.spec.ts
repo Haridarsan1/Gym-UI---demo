@@ -62,7 +62,7 @@ test.describe("Today: Arjun, design pass", () => {
     await expect(page.getByRole("dialog", { name: "Workout preview" }).getByRole("heading", { name: "Push" })).toBeVisible();
     await page.goto("/m");
     await page.getByRole("list", { name: "Days this week" }).getByRole("link", { name: /rest day$/ }).first().click();
-    await expect(page.getByRole("heading", { name: "Program", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Plan", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "This week" })).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
@@ -104,7 +104,7 @@ test.describe("no uppercase labels and no dot separators in the member app", () 
     await signInAs(page, "u_member_arjun", "/m");
     await check(page, "Today");
     await page.goto("/m/program");
-    await expect(page.getByRole("heading", { name: "Program", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Plan", level: 1 })).toBeVisible();
     await page.getByRole("button", { name: /Preview Upper body and core/ }).click();
     await expect(page.getByRole("dialog", { name: "Workout preview" })).toBeVisible();
     await check(page, "Program preview");
@@ -140,12 +140,12 @@ test.describe("the gym’s own name and logo, never Ember", () => {
     await page.evaluate(() => localStorage.setItem("ember.demo.simulation", JSON.stringify({ minMs: 1500, maxMs: 1500, failureRate: 0 })));
     await page.reload();
     await expect(page.getByRole("banner")).toContainText("Pulse Fitness", { timeout: 800 });
-    await expect(page.getByRole("status", { name: "Loading today" })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Loading Home" })).toBeVisible();
     expect(await page.locator("body").innerText()).not.toMatch(/\bEmber\b/);
     // Failing: every call fails. The page says what went wrong, under the gym’s own header.
     await page.evaluate(() => localStorage.setItem("ember.demo.simulation", JSON.stringify({ minMs: 0, maxMs: 0, failureRate: 1 })));
     await page.reload();
-    await expect(page.getByRole("alert")).toContainText("We couldn’t load today");
+    await expect(page.getByRole("alert")).toContainText("We couldn’t load Home");
     await expect(page.getByRole("banner")).toContainText("Pulse Fitness");
     expect(await page.locator("body").innerText()).not.toMatch(/\bEmber\b/);
   });
@@ -202,9 +202,9 @@ test.describe("the last content scrolls clear of the tab bar and the raised butt
     ["Today", "u_member_arjun", "/m", GREETING],
     ["Today with an overdue invoice (Priya)", "u_member_priya", "/m", /^Good (morning|afternoon|evening), Priya$/],
     ["Today, frozen (Rahul)", "u_member_rahul", "/m", /^Good (morning|afternoon|evening), Rahul$/],
-    ["Program", "u_member_arjun", "/m/program", "Program"],
+    ["Plan", "u_member_arjun", "/m/program", "Plan"],
     ["Progress", "u_member_arjun", "/m/progress", "Progress"],
-    ["Bookings", "u_member_arjun", "/m/bookings", "Bookings"],
+    ["Book", "u_member_arjun", "/m/book", "Book"],
     ["Membership", "u_member_arjun", "/m/membership", "Membership"],
     ["Check-in pass", "u_member_arjun", "/m/pass", "Check-in pass"],
     ["Me", "u_member_arjun", "/m/me", "Me"],

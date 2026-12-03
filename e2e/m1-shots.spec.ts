@@ -52,7 +52,7 @@ test("Today, as four members", async ({ page }) => {
 
 test("Program and the workout session", async ({ page }) => {
   await signInAs(page, "u_member_arjun", "/m/program");
-  await ready(page, "Program");
+  await ready(page, "Plan");
   await shot(page, "program");
   await page.getByRole("button", { name: /Preview Upper body and core/ }).click();
   // From 1024 px the preview sits beside the path; on phones and tablets it is a sheet.
@@ -91,7 +91,7 @@ test("Progress and Reviews", async ({ page }) => {
 });
 
 test("Bookings", async ({ page }) => {
-  await signInAs(page, "u_member_arjun", "/m/bookings");
+  await signInAs(page, "u_member_arjun", "/m/book");
   await expect(region(page, "Training sessions")).toContainText("5 sessions left");
   await shot(page, "bookings");
   await page.getByRole("button", { name: "Book a session" }).first().click();

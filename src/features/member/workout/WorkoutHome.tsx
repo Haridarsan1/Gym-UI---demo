@@ -29,7 +29,7 @@ function WorkoutHomeInner() {
   const workoutQuery = useWorkout(workoutDate, !!workoutDate);
 
   return (
-    <QueryBoundary query={todayQuery} errorTitle="We couldn’t load Discover" skeleton={<WorkoutHomeSkeleton />}>
+    <QueryBoundary query={todayQuery} errorTitle="We couldn’t load Exercises" skeleton={<WorkoutHomeSkeleton />}>
       {(t) => (
         <WorkoutHomeContent
           today={t}
@@ -95,14 +95,14 @@ function WorkoutHomeContent({
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-w-subtle">Guided 3D Fitness &amp; Movement Library</p>
-          <h1 className="text-[1.8rem] font-bold leading-tight tracking-tight text-w-ink lg:text-[2.2rem]">Workout Studio</h1>
+          <p className="text-xs font-semibold text-w-subtle">Search any exercise and see it in 3D</p>
+          <h1 className="text-[1.8rem] font-bold leading-tight tracking-tight text-w-ink lg:text-[2.2rem]">Exercises</h1>
         </div>
         <Link
           to="/m/program"
           className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-full border border-w-border bg-w-surface px-4 text-sm font-semibold text-w-ink shadow-sm transition-colors hover:border-w-border-strong hover:bg-w-surface-alt"
         >
-          View full program
+          View your plan
           <ArrowRight className="h-4 w-4 text-w-accent-fg" aria-hidden="true" />
         </Link>
       </header>
@@ -156,9 +156,6 @@ function WorkoutHomeContent({
                     <Play className="h-4 w-4 fill-current" aria-hidden="true" />
                     {completed ? "Review session" : resume ? "Continue workout" : "Start workout"}
                   </Button3DLink>
-                  <Button3DLink to={`/m/workout/${workoutDate}/overview`} variant="white" size="lg" className="sm:w-auto">
-                    3D Overview
-                  </Button3DLink>
                 </div>
               </div>
 
@@ -171,13 +168,13 @@ function WorkoutHomeContent({
                       {t.streakWeeks}-week streak
                     </span>
                   </div>
-                  <div className="grid grid-cols-7 gap-1.5">
+                  <div className="flex flex-wrap gap-1.5">
                     {t.weekDays.map((d) => (
                       <Link
                         key={d.date}
                         to={`/m/program?date=${d.date}`}
                         className={cn(
-                          "flex min-h-[2.75rem] flex-col items-center justify-center rounded-xl border text-[11px] font-semibold transition-colors",
+                          "flex min-h-[2.75rem] min-w-[2.75rem] flex-1 flex-col items-center justify-center rounded-xl border text-[11px] font-semibold transition-colors",
                           d.state === "done"
                             ? "border-w-sage/40 bg-w-sage-soft text-w-sage-fg"
                             : d.isToday
@@ -327,7 +324,7 @@ function WorkoutHomeContent({
                 <p className="mt-1 text-sm text-w-muted">Try a different search term or clear your active filters.</p>
               </div>
             ) : (
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Discoverable exercises">
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Exercises">
                 {lib.rows.map((ex) => (
                   <li key={ex.id} className="w-card flex flex-col justify-between gap-4 p-4">
                     <div>
@@ -368,7 +365,7 @@ function WorkoutHomeContent({
 
 function WorkoutHomeSkeleton() {
   return (
-    <div className="space-y-5" role="status" aria-label="Loading Discover">
+    <div className="space-y-5" role="status" aria-label="Loading Exercises">
       <SkeletonCard />
       <SkeletonRows rows={4} />
     </div>

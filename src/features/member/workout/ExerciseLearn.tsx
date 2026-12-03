@@ -29,8 +29,8 @@ function ExerciseLearnInner() {
 
   const rigHighlight = selectedAnatomyMuscle ? mapMuscleToRigKey(selectedAnatomyMuscle) : null;
 
-  const backUrl = date ? `/m/workout/${date}/overview` : "/m/workouts";
-  const startExerciseUrl = date ? `/m/workout/${date}` : "/m/workouts";
+  const backUrl = date ? `/m/workout/${date}/overview` : "/m/exercises";
+  const startExerciseUrl = date ? `/m/workout/${date}` : "/m/exercises";
 
   return (
     <div className="space-y-5 max-w-4xl mx-auto pb-16 p-1 sm:p-2">

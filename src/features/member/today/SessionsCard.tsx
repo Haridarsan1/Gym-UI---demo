@@ -27,13 +27,13 @@ export function SessionsCard({ t }: { t: TodayData }) {
           </p>
           <p className="mt-0.5 text-sm text-w-muted">{b.branchName}</p>
           <p className="mt-1 text-xs text-w-muted">{freeCancellationText(b.freeUntil, t.nowIso, b.lateConsumesCredit)}</p>
-          <Link to="/m/bookings" className="mt-2 inline-flex min-h-[2.75rem] items-center text-sm font-semibold text-w-ink underline underline-offset-4">
+          <Link to="/m/book" className="mt-2 inline-flex min-h-[2.75rem] items-center text-sm font-semibold text-w-ink underline underline-offset-4">
             Manage bookings
           </Link>
         </div>
       ) : (
         credits.available > 0 && (
-          <Button3DLink to="/m/bookings" variant="lilac" className="mt-4 w-full">
+          <Button3DLink to="/m/book" variant="lilac" className="mt-4 w-full">
             Book a session
           </Button3DLink>
         )

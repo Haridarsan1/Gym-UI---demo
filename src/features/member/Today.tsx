@@ -18,7 +18,7 @@ export default function Today() {
   const query = useToday();
   return (
     <div>
-      <QueryBoundary query={query} errorTitle="We couldn’t load today" skeleton={<TodaySkeleton />}>
+      <QueryBoundary query={query} errorTitle="We couldn’t load Home" skeleton={<TodaySkeleton />}>
         {(t) => <TodayContent t={t} />}
       </QueryBoundary>
     </div>
@@ -83,8 +83,8 @@ function TodayContent({ t }: { t: TodayData }) {
 
 function TodaySkeleton() {
   return (
-    <div className="space-y-5" aria-label="Loading today" role="status">
-      <h1 className="sr-only">Today</h1>
+    <div className="space-y-5" aria-label="Loading Home" role="status">
+      <h1 className="sr-only">Home</h1>
       <SkeletonCard />
       <SkeletonCard />
       <SkeletonRows rows={2} />

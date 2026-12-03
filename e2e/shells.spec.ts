@@ -53,26 +53,38 @@ test.describe("each role lands in its own home", () => {
 });
 
 test.describe("member app navigation", () => {
-  test("shows the five destinations Home, Train, Discover, Progress, Profile, and secondary links behind the avatar", async ({ page, isMobile }) => {
+  test("shows the five destinations Home, Plan, Book, Progress, Me, and secondary links behind the avatar", async ({ page, isMobile }) => {
     await signInAs(page, "u_member_arjun", "/m");
-    for (const tab of ["Home", "Train", "Discover", "Progress", "Profile"]) await expect(main(page).getByRole("link", { name: tab, exact: true })).toBeVisible();
+    for (const tab of ["Home", "Plan", "Book", "Progress", "Me"]) await expect(main(page).getByRole("link", { name: tab, exact: true })).toBeVisible();
     if (!isMobile) {
       // On tablet and desktop, the sidebar/rail also surfaces today's workout action.
       await expect(main(page).getByRole("link", { name: /^Start (today’s )?workout$/ })).toBeVisible();
     }
     await page.getByRole("button", { name: /Account menu/ }).click();
-    for (const item of ["Bookings", "Membership and receipts", "Check-in pass", "Sign out"]) {
+    for (const item of ["Membership and receipts", "Check-in pass", "Sign out"]) {
       await expect(page.getByRole("button", { name: item }).or(page.getByRole("link", { name: item })).first()).toBeVisible();
     }
+  });
+
+  test("the theme is chosen in Me, not in the header, and Book keeps the old Bookings address working", async ({ page }) => {
+    await signInAs(page, "u_member_arjun", "/m");
+    await expect(page.getByRole("button", { name: /Switch to (dark|light) theme/ })).toHaveCount(0);
+    await page.goto("/m/me");
+    const group = page.getByRole("group", { name: "Theme" });
+    await group.getByRole("button", { name: "Dark" }).click();
+    await expect(group.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+    await page.goto("/m/bookings?book=1");
+    await expect(page).toHaveURL(/\/m\/book\?book=1$/);
+    await expect(page.getByRole("heading", { name: "Book", level: 1 })).toBeVisible();
   });
 
   test("every tab opens its screen", async ({ page, isMobile }) => {
     await signInAs(page, "u_member_arjun", "/m");
     for (const [tab, heading] of [
-      ["Train", "Program"],
-      ["Discover", "Workout Studio"],
+      ["Plan", "Plan"],
+      ["Book", "Book"],
       ["Progress", "Progress"],
-      ["Profile", "Me"],
+      ["Me", "Me"],
       ["Home", /^Good (morning|afternoon|evening), Arjun$/],
     ] as const) {
       await main(page).getByRole("link", { name: tab, exact: true }).click();
@@ -83,12 +95,12 @@ test.describe("member app navigation", () => {
     await expect(page).toHaveURL(/\/m\/workout\/\d{4}-\d{2}-\d{2}$/);
   });
 
-  test("the avatar menu reaches bookings, membership and pass, and no longer lists reviews", async ({ page }) => {
+  test("the avatar menu reaches membership and pass, and no longer lists reviews", async ({ page }) => {
     await signInAs(page, "u_member_arjun", "/m");
     await page.getByRole("button", { name: /Account menu/ }).click();
     await expect(chrome(page).getByRole("link", { name: /Reviews/ })).toHaveCount(0);
     await page.keyboard.press("Escape");
-    for (const [link, heading] of [["Bookings", "Bookings"], ["Membership and receipts", "Membership"], ["Check-in pass", "Check-in pass"]] as const) {
+    for (const [link, heading] of [["Membership and receipts", "Membership"], ["Check-in pass", "Check-in pass"]] as const) {
       await page.getByRole("button", { name: /Account menu/ }).click();
       await chrome(page).getByRole("link", { name: link }).last().click();
       await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();

@@ -73,7 +73,7 @@ test("M1 acceptance: a member signs in, trains, sees progress, books, renews, ch
   await expect(page.getByRole("region", { name: "Workout completion" })).toBeVisible();
 
   // 4. Book a session with the member’s own trainer, and see the credit move.
-  await page.goto("/m/bookings");
+  await page.goto("/m/book");
   await expect(page.getByRole("region", { name: "Training sessions" })).toContainText("5 sessions left");
   await page.getByRole("button", { name: "Book a session" }).first().click();
   const sheet = page.getByRole("dialog", { name: "Book a session" });

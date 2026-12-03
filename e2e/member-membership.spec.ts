@@ -135,7 +135,7 @@ test.describe("Membership: Arjun", () => {
     await expect(d.getByRole("status")).toContainText("Sessions added");
     await expect(d.getByRole("status")).toContainText("You now have 9 to book.");
     await d.getByRole("button", { name: "Done" }).click();
-    await page.goto("/m/bookings");
+    await page.goto("/m/book");
     await expect(page.getByRole("region", { name: "Training sessions" })).toContainText("9 sessions left");
   });
 

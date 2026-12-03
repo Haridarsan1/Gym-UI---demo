@@ -95,8 +95,8 @@ for (const width of WIDTHS) {
 
     test("books a session and cancels it, from the sidebar and a side panel", async ({ page }) => {
       const problems = await open(page, width, "u_member_arjun", "/m");
-      await nav(page, "Bookings").click();
-      await expect(page.getByRole("heading", { name: "Bookings", level: 1 })).toBeVisible();
+      await nav(page, "Book").click();
+      await expect(page.getByRole("heading", { name: "Book", level: 1 })).toBeVisible();
       const credits = page.getByRole("region", { name: "Training sessions" });
       await expect(credits).toContainText("5 sessions left");
       const upcoming = page.getByRole("list", { name: "Upcoming sessions" }).getByRole("article");

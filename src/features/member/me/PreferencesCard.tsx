@@ -3,6 +3,7 @@ import type { ProfileData } from "@/api";
 import { setHapticsEnabled } from "@/design/haptics";
 import { Switch } from "@/design/Switch";
 import { useToast } from "@/design/Toast";
+import { ThemeSegmentedControl } from "@/design/ThemeToggle";
 
 const MESSAGES = [
   { key: "bookingReminders" as const, label: "Booking confirmations and reminders", description: "A confirmation when you book, move or cancel a session, and a reminder before it." },
@@ -40,6 +41,11 @@ export function PreferencesCard({ p }: { p: ProfileData }) {
           ))}
         </ul>
         <p className="rounded-xl bg-w-surface-alt px-3.5 py-2.5 text-sm text-w-muted">Receipts and payment confirmations always come to you, because they are your records. Offers and news are under Consent.</p>
+      </section>
+
+      <section aria-labelledby="theme-title" className="w-card space-y-3 p-5 sm:p-6">
+        <h2 id="theme-title" className="text-lg font-bold text-w-ink">Appearance</h2>
+        <ThemeSegmentedControl large />
       </section>
 
       <section aria-labelledby="device-title" className="w-card space-y-3 p-5 sm:p-6">

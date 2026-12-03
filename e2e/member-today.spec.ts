@@ -45,7 +45,7 @@ test.describe("Today: Arjun (a workout today)", () => {
     await expect(sessions.getByText(/with Meera Joshi$/)).toBeVisible();
     // A 6 pm session can be canceled free until 6 am that day (12 hours before).
     await expect(sessions.getByText(/^Free cancellation until 6:00 am (today|tomorrow|\w{3} \d{1,2} \w{3})$/)).toBeVisible();
-    await expect(sessions.getByRole("link", { name: "Manage bookings" })).toHaveAttribute("href", "/m/bookings");
+    await expect(sessions.getByRole("link", { name: "Manage bookings" })).toHaveAttribute("href", "/m/book");
   });
 
   test("shows the new review card, which opens the Reviews section of Progress", async ({ page }) => {
@@ -93,7 +93,7 @@ test.describe("Today: other states", () => {
       expect(b.height).toBeGreaterThanOrEqual(44);
     }
     await expect(hero.getByRole("link", { name: "Log your weight" })).toHaveAttribute("href", "/m/progress?log=weight");
-    await expect(hero.getByRole("link", { name: "Book a session" })).toHaveAttribute("href", "/m/bookings");
+    await expect(hero.getByRole("link", { name: "Book a session" })).toHaveAttribute("href", "/m/book");
     // Money is never shown in red.
     expect(await due.evaluate((el) => getComputedStyle(el).color)).not.toMatch(/rgb\((1[6-9]\d|2\d\d), ([0-5]?\d), ([0-5]?\d)\)/);
   });
@@ -124,9 +124,9 @@ test.describe("Today: loading and failing", () => {
     await signInAs(page, "u_member_arjun", "/m");
     await page.evaluate(() => localStorage.setItem("ember.demo.simulation", JSON.stringify({ minMs: 1500, maxMs: 1500, failureRate: 0 })));
     await page.reload();
-    await expect(page.getByRole("status", { name: "Loading today" })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Loading Home" })).toBeVisible();
     await expect(page.getByText(/^Good (morning|afternoon|evening), Arjun$/)).toBeVisible({ timeout: 8000 });
-    await expect(page.getByRole("status", { name: "Loading today" })).toHaveCount(0);
+    await expect(page.getByRole("status", { name: "Loading Home" })).toHaveCount(0);
   });
 
   test("says what went wrong and offers Try again when the server cannot be reached", async ({ page }) => {
@@ -134,7 +134,7 @@ test.describe("Today: loading and failing", () => {
     await page.evaluate(() => localStorage.setItem("ember.demo.simulation", JSON.stringify({ minMs: 0, maxMs: 0, failureRate: 1 })));
     await page.reload();
     const alert = page.getByRole("alert");
-    await expect(alert).toContainText("We couldn’t load today", { timeout: 15_000 });
+    await expect(alert).toContainText("We couldn’t load Home", { timeout: 15_000 });
     await expect(alert).toContainText("We couldn’t reach the server. Check your connection and try again.");
     await page.evaluate(() => localStorage.setItem("ember.demo.simulation", JSON.stringify({ minMs: 0, maxMs: 0, failureRate: 0 })));
     await alert.getByRole("button", { name: "Try again" }).click();

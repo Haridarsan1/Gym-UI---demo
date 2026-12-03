@@ -69,11 +69,11 @@ function BookingsHero({
         <div className="min-w-0">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur-sm">
             <span className="h-2 w-2 rounded-full bg-[#fc5200]" aria-hidden="true" />
-            <span>{formatWeekdayDate(d.today)}, 1:1 personal training</span>
+            <span>{formatWeekdayDate(d.today)}, personal training</span>
           </div>
 
           <h1 className="mt-3 font-display text-[2.4rem] font-extrabold leading-[0.95] tracking-tight text-white sm:text-[3.1rem]">
-            Bookings
+            Book
           </h1>
 
           <div className="mt-4">

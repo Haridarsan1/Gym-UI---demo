@@ -35,7 +35,7 @@ test.describe("navigation pattern by width", () => {
           expect(b.y + b.height).toBeGreaterThan(HEIGHT(width) - 4);
           expect(b.width).toBeLessThan(width + 1);
           if (who === "member") {
-            for (const label of ["Home", "Train", "Discover", "Progress", "Profile"]) {
+            for (const label of ["Home", "Plan", "Book", "Progress", "Me"]) {
               await expect(navs.first().getByRole("link", { name: label, exact: true })).toBeVisible();
             }
           } else {
@@ -124,13 +124,13 @@ test.describe("sidebar labels", () => {
     // The link is named by the words it shows (WCAG 2.5.3); the full wording is its tooltip.
     const start = side.getByRole("link", { name: "Start workout" });
     await expect(start).toHaveAttribute("title", "Start today’s workout");
-    await expect(side.getByRole("link", { name: "Profile", exact: true })).toBeVisible();
+    await expect(side.getByRole("link", { name: "Me", exact: true })).toBeVisible();
   });
 });
 
 test.describe("booking days", () => {
   test("on a phone the days scroll in one row with a right-edge fade and snapping, and the last chip clears the fade", async ({ page }) => {
-    await at(page, 390, "u_member_arjun", "/m/bookings");
+    await at(page, 390, "u_member_arjun", "/m/book");
     await page.getByRole("button", { name: "Book a session" }).first().click();
     const d = page.getByRole("dialog", { name: "Book a session" });
     await d.getByRole("button", { name: /Meera Joshi/ }).click();
@@ -149,7 +149,7 @@ test.describe("booking days", () => {
 
   for (const width of [768, 1024] as const) {
     test(`at ${width} px every available day is shown in a wrapping grid, with no scrolling row`, async ({ page }) => {
-      await at(page, width, "u_member_arjun", "/m/bookings");
+      await at(page, width, "u_member_arjun", "/m/book");
       await page.getByRole("button", { name: "Book a session" }).first().click();
       const flow = width >= 1024 ? page.getByRole("region", { name: "Book a session" }) : page.getByRole("dialog", { name: "Book a session" });
       await flow.getByRole("button", { name: /Meera Joshi/ }).click();
@@ -348,7 +348,7 @@ test.describe("sheets", () => {
 
   test("a confirmation is a bottom sheet on a phone and a centred dialog from 640 px", async ({ page }) => {
     for (const width of [390, 768, 1440]) {
-      await at(page, width, "u_member_arjun", "/m/bookings");
+      await at(page, width, "u_member_arjun", "/m/book");
       await page.getByRole("button", { name: "Cancel session" }).click();
       const d = page.getByRole("dialog", { name: "Cancel session" });
       await expect(d).toBeVisible();
@@ -362,12 +362,12 @@ test.describe("sheets", () => {
   });
 
   test("booking is a side panel on a tablet and inline, with pickers left and times right, on desktop", async ({ page }) => {
-    await at(page, 768, "u_member_arjun", "/m/bookings");
+    await at(page, 768, "u_member_arjun", "/m/book");
     await page.getByRole("button", { name: "Book a session" }).first().click();
     const panel = page.getByRole("dialog", { name: "Book a session" });
     await expect(panel).toBeVisible();
     expect((await panel.boundingBox())!.x + (await panel.boundingBox())!.width).toBeGreaterThan(766);
-    await at(page, 1440, "u_member_arjun", "/m/bookings");
+    await at(page, 1440, "u_member_arjun", "/m/book");
     await page.getByRole("button", { name: "Book a session" }).first().click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     const inline = page.getByRole("region", { name: "Book a session" });

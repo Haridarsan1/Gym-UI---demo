@@ -17,12 +17,12 @@ async function walkToConfirm(page: Page): Promise<Locator> {
 
 test.describe("Bookings: Arjun", () => {
   test.beforeEach(async ({ page }) => {
-    await signInAs(page, "u_member_arjun", "/m/bookings");
+    await signInAs(page, "u_member_arjun", "/m/book");
     await expect(credits(page)).toContainText("5");
   });
 
   test("shows the credits, the upcoming session with its exact free-cancellation time, and the late terms", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Bookings", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Book", level: 1 })).toBeVisible();
     await expect(credits(page)).toContainText("5 sessions left");
     await expect(credits(page)).toContainText("1 held for upcoming bookings, 2 used.");
     await expect(upcoming(page)).toHaveCount(1);
@@ -199,13 +199,13 @@ test.describe("Bookings: Arjun", () => {
 test.describe("Two tabs booking the same slot (A03)", () => {
   async function tab(context: BrowserContext) {
     const page = await context.newPage();
-    await page.goto("/m/bookings");
+    await page.goto("/m/book");
     await expect(credits(page)).toContainText("sessions left");
     return page;
   }
 
   test("one succeeds; the other sees “That slot was just taken” with the next free slots, and the credits stay right", async ({ page, context }) => {
-    await signInAs(page, "u_member_arjun", "/m/bookings");
+    await signInAs(page, "u_member_arjun", "/m/book");
     await expect(credits(page)).toContainText("5 sessions left");
     const second = await tab(context);
     const a = await walkToConfirm(page);
@@ -250,7 +250,7 @@ test.describe("Two tabs booking the same slot (A03)", () => {
 
 test.describe("No credits, a frozen membership, and nothing booked", () => {
   test("with no credits it explains, offers Buy more sessions, and has no Book button", async ({ page }) => {
-    await signInAs(page, "u_member_priya", "/m/bookings");
+    await signInAs(page, "u_member_priya", "/m/book");
     const c = credits(page);
     await expect(c.getByText("No training sessions left")).toBeVisible();
     await expect(c).toContainText("Each 1:1 session holds one credit.");
@@ -263,12 +263,12 @@ test.describe("No credits, a frozen membership, and nothing booked", () => {
   });
 
   test("a frozen membership explains why booking is closed", async ({ page }) => {
-    await signInAs(page, "u_member_rahul", "/m/bookings");
+    await signInAs(page, "u_member_rahul", "/m/book");
     await expect(page.getByText(/Your membership is frozen, so booking is paused/)).toBeVisible();
   });
 
   test("a member with credits and nothing booked is told what to do", async ({ page }) => {
-    await signInAs(page, "u_member_arjun", "/m/bookings");
+    await signInAs(page, "u_member_arjun", "/m/book");
     await changeStore(page, "bookings", `(v) => v.id === "bk_arjun_3" ? null : false`);
     await page.reload();
     await expect(page.getByRole("heading", { name: "No sessions booked" })).toBeVisible();
@@ -282,7 +282,7 @@ test.describe("Bookings at 390 px", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("the sheet fits the phone: big targets, no sideways scroll, nothing shouted or dotted", async ({ page }) => {
-    await signInAs(page, "u_member_arjun", "/m/bookings");
+    await signInAs(page, "u_member_arjun", "/m/book");
     await expect(credits(page)).toContainText("5 sessions left");
     expect(await hasHorizontalScroll(page)).toBe(false);
     await page.getByRole("button", { name: "Book a session" }).click();

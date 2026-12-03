@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { hasHorizontalScroll, signInAs } from "./helpers";
+import { hasHorizontalScroll, readStore, signInAs } from "./helpers";
 
 const simulate = (page: Page, failureRate: number) =>
   page.evaluate((f) => localStorage.setItem("ember.demo.simulation", JSON.stringify({ minMs: 0, maxMs: 0, failureRate: f })), failureRate);
@@ -11,14 +11,17 @@ async function startWorkout(page: Page) {
   await expect(page.getByRole("heading", { name: "Arm circles", level: 2 })).toBeVisible();
 }
 
-/** Logs every open set of the exercise on screen as prescribed. */
-async function logRemainingSets(page: Page) {
+/** Logs every open set of the exercise on screen as prescribed, and says how many it logged. */
+async function logRemainingSets(page: Page): Promise<number> {
   const log = page.getByRole("button", { name: "Log set" });
+  let logged = 0;
   while (await log.count()) {
     const before = await page.getByRole("list", { name: /^Sets,/ }).getAttribute("aria-label");
     await log.click();
     await expect(page.getByRole("list", { name: /^Sets,/ })).not.toHaveAttribute("aria-label", before!);
+    logged += 1;
   }
+  return logged;
 }
 
 const next = (page: Page) => page.getByRole("button", { name: "Next exercise" }).click();
@@ -80,7 +83,7 @@ test.describe("Workout session: Arjun", () => {
 
     await expect(page).toHaveURL(/\/m\/workout\/\d{4}-\d{2}-\d{2}\/complete$/);
     await expect(page.getByRole("heading", { name: "Workout done" })).toBeVisible();
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Train" }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Plan" }).click();
     await expect(page.getByRole("button", { name: /Upper body and core/ })).toContainText("Done");
     // Opening the preview shows what was done next to the target.
     await page.getByRole("button", { name: /Preview Upper body and core/ }).click();
@@ -104,10 +107,15 @@ test.describe("Workout session: Arjun", () => {
   });
 
   test("saves a draft: after a reload the sets are still there and Today offers Continue", async ({ page }) => {
-    await logRemainingSets(page);
+    const warmUpSets = await logRemainingSets(page);
     await next(page);
+    const loggedSets = async () =>
+      (await readStore(page, "workoutLogs"))
+        .filter((l) => l.status === "draft")
+        .reduce((n, l) => n + (l.entries as Array<{ sets: unknown[] }>).reduce((m, e) => m + e.sets.length, 0), 0);
     await page.getByRole("form", { name: "Set 1" }).getByRole("button", { name: "Log set" }).click();
-    await expect(page.getByText("Saved")).toBeVisible();
+    // “Saved” can still be showing from the earlier exercise, so wait until the draft in the database holds this set.
+    await expect.poll(loggedSets).toBe(warmUpSets + 1);
     await page.reload();
     await expect(page.getByRole("heading", { name: "Dumbbell bench press", level: 2 })).toBeVisible();
     await expect(page.getByRole("list", { name: "Sets, 1 of 3 logged" })).toBeVisible();
@@ -156,7 +164,7 @@ test.describe("Workout session: Arjun", () => {
     await sheet.getByRole("button", { name: "Try again" }).click();
     await expect(page).toHaveURL(/\/complete$/);
     await expect(page.getByRole("heading", { name: /sets done$/ })).toBeVisible();
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Train" }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Plan" }).click();
     await expect(page.getByRole("button", { name: /Upper body and core/ })).toContainText("Partly done");
     await expect(page.getByRole("list", { name: "Days of the week" }).getByText(/^Partly done,/)).toHaveCount(1);
   });

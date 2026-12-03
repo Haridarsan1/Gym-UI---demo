@@ -113,7 +113,7 @@ export function WorkoutCard({ t }: { t: TodayData }) {
           <Button3DLink to="/m/progress?log=weight" variant="white" className="w-full sm:w-auto">
             Log your weight
           </Button3DLink>
-          <Button3DLink to="/m/bookings" variant="white" className="w-full sm:w-auto">
+          <Button3DLink to="/m/book" variant="white" className="w-full sm:w-auto">
             Book a session
           </Button3DLink>
         </div>
@@ -152,10 +152,10 @@ export function WorkoutCard({ t }: { t: TodayData }) {
           Today’s workout, week {p.weekNumber}
         </span>
         <Link
-          to="/m/workouts"
+          to="/m/exercises"
           className="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#C9C1B6] transition-colors hover:bg-white/[0.08] hover:text-white"
         >
-          Workout Studio
+          Exercises
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
@@ -196,9 +196,6 @@ export function WorkoutCard({ t }: { t: TodayData }) {
       <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
         <Button3DLink to={`/m/workout/${p.date}`} size="lg" haptic className="flex-1">
           {resume ? "Continue workout" : "Start workout"}
-        </Button3DLink>
-        <Button3DLink to={`/m/workout/${p.date}/overview`} variant="white" size="lg" className="sm:w-auto">
-          3D Overview
         </Button3DLink>
       </div>
       {resume && <p className="mt-3 text-center text-sm text-[#B4ABA0]">Your sets are saved. Carry on where you stopped.</p>}
