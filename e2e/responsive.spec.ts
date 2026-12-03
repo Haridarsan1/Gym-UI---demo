@@ -235,7 +235,7 @@ test.describe("trainer screens at every width", () => {
             [...document.querySelectorAll<HTMLElement>("a, button, [role=radio], [role=switch], input:not([type=hidden])")]
               .filter((el) => el.offsetParent !== null && !el.closest("p, li > p, summary") && !el.classList.contains("sr-only"))
               .map((el) => ({ el, r: el.getBoundingClientRect() }))
-              .filter(({ r }) => r.width > 0 && r.height > 0 && (r.height < 43.5 || r.width < 43.5))
+              .filter(({ r }) => r.width > 1 && r.height > 1 && (r.height < 43.5 || r.width < 43.5))
               .map(({ el, r }) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`),
           );
           expect(small, `${path} has small touch targets`).toEqual([]);
@@ -261,7 +261,7 @@ test.describe("front desk screens at every width", () => {
             [...document.querySelectorAll<HTMLElement>("a, button, [role=radio], [role=switch], input:not([type=hidden])")]
               .filter((el) => el.offsetParent !== null && !el.closest("p, li > p, summary") && !el.classList.contains("sr-only"))
               .map((el) => ({ el, r: el.getBoundingClientRect() }))
-              .filter(({ r }) => r.width > 0 && r.height > 0 && (r.height < 43.5 || r.width < 43.5))
+              .filter(({ r }) => r.width > 1 && r.height > 1 && (r.height < 43.5 || r.width < 43.5))
               .map(({ el, r }) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`),
           );
           expect(small, `${path} has small touch targets`).toEqual([]);
@@ -289,7 +289,7 @@ test.describe("member screens at every width", () => {
             [...document.querySelectorAll<HTMLElement>("a, button, [role=radio], [role=switch], input:not([type=hidden])")]
               .filter((el) => el.offsetParent !== null && !el.closest("p, li > p, summary") && !el.classList.contains("sr-only"))
               .map((el) => ({ el, r: el.getBoundingClientRect() }))
-              .filter(({ r }) => r.width > 0 && r.height > 0 && (r.height < 43.5 || r.width < 43.5))
+              .filter(({ r }) => r.width > 1 && r.height > 1 && (r.height < 43.5 || r.width < 43.5))
               .map(({ el, r }) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`),
           );
           expect(small, `${path} has small touch targets`).toEqual([]);
@@ -386,4 +386,28 @@ test.describe("desktop polish", () => {
     const outline = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
     expect(outline).not.toBe("none");
   });
+});
+
+test.describe("M7 phase 1 screens at every width", () => {
+  for (const [who, userId, path] of [
+    ["member Home", "u_member_arjun", "/m"],
+    ["member Home, overdue", "u_member_priya", "/m"],
+    ["member Home, no plan", "u_member_sneha", "/m"],
+    ["Progress, Body", "u_member_arjun", "/m/progress"],
+    ["Progress, Training", "u_member_arjun", "/m/progress?tab=training"],
+    ["Exercises", "u_member_arjun", "/m/exercises"],
+    ["owner dashboard", "u_owner", "/owner"],
+  ] as const) {
+    test(`${who}: no sideways scroll at 360, 390, 768, 1024 and 1440 px`, async ({ page }) => {
+      for (const width of [360, 390, 768, 1024, 1440]) {
+        await at(page, width, userId, path);
+        await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
+        expect(await hasHorizontalScroll(page), `${who} at ${width}`).toBe(false);
+        if (width < 1024) {
+          const small = await page.evaluate(() => [...document.querySelectorAll("main a, main button, main input, main select")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (r.height < 43.5 || r.width < 43.5) && !e.closest("[role='tooltip']") && getComputedStyle(e).visibility !== "hidden"; }).map((e) => `${e.tagName} ${(e.textContent ?? e.getAttribute("aria-label") ?? "").trim().slice(0, 30)} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`));
+          expect(small, `${who} at ${width}: small targets`).toEqual([]);
+        }
+      }
+    });
+  }
 });

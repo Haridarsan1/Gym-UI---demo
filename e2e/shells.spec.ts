@@ -325,5 +325,6 @@ test("Button3D lowers by its lip when pressed", async ({ page }) => {
   const during = (await button.boundingBox())!;
   await page.mouse.up();
   expect(during.y - before.y).toBeCloseTo(4, 0);
-  expect(await button.evaluate((el) => /0px 0px 0px/.test(getComputedStyle(el).boxShadow))).toBe(true);
+  // The shadow settles after the press is let go; under load it can still be moving when this runs, so wait for it.
+  await expect.poll(() => button.evaluate((el) => /0px 0px 0px/.test(getComputedStyle(el).boxShadow))).toBe(true);
 });
