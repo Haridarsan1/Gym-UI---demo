@@ -351,9 +351,8 @@ test.describe("Log your weight and measurements", () => {
     await expect(page.locator("canvas[data-confetti]")).toHaveCount(0);
   });
 
-  test("the rest-day link from Today opens the form on weight", async ({ page }) => {
-    await signInAs(page, "u_member_priya", "/m");
-    await page.getByRole("link", { name: "Log your weight" }).click();
+  test("the log=weight link opens the form on weight", async ({ page }) => {
+    await signInAs(page, "u_member_priya", "/m/progress?log=weight");
     await expect(page).toHaveURL(/\/m\/progress\?log=weight$/);
     await expect(page.getByRole("dialog", { name: "Log a measurement" }).getByRole("heading", { name: "Log your weight" })).toBeVisible();
     await page.keyboard.press("Escape");
@@ -419,8 +418,7 @@ test.describe("Progress photos", () => {
 test.describe("Reviews and check-ins", () => {
   test("lists shared reviews newest first, marks the new one, never shows private notes, and clears Today’s card", async ({ page }) => {
     await signInAs(page, "u_member_arjun", "/m");
-    await expect(page.getByRole("region", { name: /^New review from Coach Meera/ })).toBeVisible();
-    await page.getByRole("link", { name: "Read review" }).click();
+    await page.getByRole("region", { name: "At a glance" }).getByRole("link", { name: /^New review from Coach Meera/ }).click();
     await expect(page).toHaveURL(/\/m\/progress\/reviews$/);
     await expect(page.getByRole("heading", { name: "Reviews", level: 1 })).toBeVisible();
     const items = page.getByRole("region", { name: "Shared with you" }).getByRole("article");
@@ -432,7 +430,7 @@ test.describe("Reviews and check-ins", () => {
     await expect(items.last()).toContainText(/Follow-up (was|is) on/);
     await expect(page.locator("main")).not.toContainText("shoulder a little tight");
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home", exact: true }).click();
-    await expect(page.getByRole("region", { name: /^New review from/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /^New review from/ })).toHaveCount(0);
   });
 
   test("the check-in form takes effort, recovery and what got in the way, and lists what was sent", async ({ page }) => {

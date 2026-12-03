@@ -6,12 +6,9 @@ import { QueryBoundary } from "@/design/QueryBoundary";
 import { SkeletonCard, SkeletonRows } from "@/design/Skeleton";
 import { MEDIA, useMediaQuery } from "@/design/useMediaQuery";
 import { greeting, formatWeekdayDate } from "@/lib/when";
-import { MembershipCard } from "@/features/member/today/MembershipCard";
+import { Hero } from "@/features/member/today/Hero";
+import { HomeRows } from "@/features/member/today/HomeRows";
 import { Notices } from "@/features/member/today/Notices";
-import { ReviewCard } from "@/features/member/today/ReviewCard";
-import { SessionsCard } from "@/features/member/today/SessionsCard";
-import { WeekCard } from "@/features/member/today/WeekCard";
-import { WorkoutCard } from "@/features/member/today/WorkoutCard";
 
 /** Today (T07): what to do now, how the week is going, what is coming up, and anything that needs attention. */
 export default function Today() {
@@ -52,15 +49,9 @@ function TodayContent({ t }: { t: TodayData }) {
         <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start gap-7">
           <div className="space-y-6">
             <Notices t={t} />
-            <WorkoutCard t={t} />
-            <WeekCard t={t} part="strip" />
-            <ReviewCard t={t} />
+            <Hero t={t} />
           </div>
-          <div className="space-y-5">
-            <WeekCard t={t} part="streak" />
-            <SessionsCard t={t} />
-            <MembershipCard t={t} />
-          </div>
+          <HomeRows t={t} />
         </div>
       </div>
     );
@@ -70,13 +61,8 @@ function TodayContent({ t }: { t: TodayData }) {
     <div className="space-y-5">
       {head}
       <Notices t={t} />
-      <WorkoutCard t={t} />
-      <ReviewCard t={t} />
-      <WeekCard t={t} />
-      <div className="grid items-start gap-4 sm:grid-cols-2">
-        <SessionsCard t={t} />
-        <MembershipCard t={t} />
-      </div>
+      <Hero t={t} />
+      <HomeRows t={t} />
     </div>
   );
 }

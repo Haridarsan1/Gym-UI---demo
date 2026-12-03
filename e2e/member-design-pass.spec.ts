@@ -74,7 +74,7 @@ test.describe("Today: Arjun, design pass", () => {
     expect(await today.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   });
 
-  test("a membership ending within 7 days gets a champagne card with a Renew button", async ({ page }) => {
+  test("a membership ending within 14 days gets a champagne card with a Renew button", async ({ page }) => {
     await expect(page.getByRole("complementary", { name: "Membership ending soon" })).toHaveCount(0); // 21 days left
     await endMembershipIn(page, 3);
     await page.reload();
@@ -82,13 +82,9 @@ test.describe("Today: Arjun, design pass", () => {
     await expect(card).toContainText("ends in 3 days");
     await expect(card.getByRole("link", { name: "Renew" })).toHaveAttribute("href", "/m/membership?renew=1");
     await expect(card).toHaveCSS("background-color", "rgb(245, 239, 225)");
-    await endMembershipIn(page, 8);
+    await endMembershipIn(page, 15);
     await page.reload();
     await expect(page.getByRole("complementary", { name: "Membership ending soon" })).toHaveCount(0);
-  });
-
-  test("with a streak it reads “12-week streak”, in words, with a flame", async ({ page }) => {
-    await expect(page.getByRole("region", { name: "This week" }).getByRole("img", { name: /^\d+-week streak$/ })).toBeVisible();
   });
 });
 

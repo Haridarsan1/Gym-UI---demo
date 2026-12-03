@@ -127,6 +127,20 @@ export async function getProgress(session: Session | null): Promise<ProgressData
   };
 }
 
+/** The goal Home shows: the soonest active one, or none. Reads only what the goal needs. */
+export async function getHomeGoal(session: Session | null): Promise<GoalView | null> {
+  const c = await openMember(session);
+  for (const a of ["goal.read", "measurement.read", "workoutlog.read"] as const) assertCan(c.principal, a, c.resource);
+  const [goals, rows, logs] = await Promise.all([
+    db.goals.where("memberId").equals(c.memberId).filter((g) => g.status === "active").toArray(),
+    db.measurements.where("memberId").equals(c.memberId).toArray(),
+    db.workoutLogs.where("memberId").equals(c.memberId).toArray(),
+  ]);
+  const readings = effectiveMeasurements(rows.filter((r) => r.kind !== "progress_photo"));
+  const views = goals.map((g) => goalView(g, c.today, readings, logs)).sort((a, b) => a.targetDate.localeCompare(b.targetDate));
+  return views[0] ?? null;
+}
+
 const rank = (s: Goal["status"]) => ({ active: 0, achieved: 1, revised: 2, closed: 3 })[s];
 
 function goalView(g: Goal, today: string, readings: Measurement[], logs: Parameters<typeof strengthSeries>[0]): GoalView {

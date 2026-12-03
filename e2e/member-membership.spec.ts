@@ -214,7 +214,6 @@ test.describe("Membership: other members", () => {
     await page.goto("/m");
     await expect(page.getByRole("complementary", { name: "Payment due" })).toHaveCount(0);
     await expect(page.getByRole("complementary", { name: "Membership ending soon" })).toHaveCount(0); // already renewed
-    await expect(page.getByText("Renewed: your next period starts 21 Nov 2026.")).toBeVisible();
   });
 
   test("Rahul is frozen: freeze details are shown and renewal says why it is closed", async ({ page }) => {

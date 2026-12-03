@@ -298,14 +298,11 @@ test.describe("member screens at every width", () => {
     });
   }
 
-  test("Today is two columns on desktop and the week strip sits under the workout", async ({ page }) => {
+  test("Today is two columns on desktop: the workout on the left, the rows beside it", async ({ page }) => {
     await at(page, 1440, "u_member_arjun", "/m");
     const workout = await box(page, 'section[aria-labelledby="hero-title"]');
-    const sessions = await box(page, 'section[aria-labelledby="sessions-title"]');
-    const week = await box(page, 'section[aria-labelledby="week-title"]');
-    expect(sessions.x).toBeGreaterThan(workout.x + workout.width);
-    expect(week.y).toBeGreaterThan(workout.y + workout.height);
-    expect(Math.abs(week.x - workout.x)).toBeLessThan(2);
+    const rows = await box(page, 'section[aria-label="At a glance"]');
+    expect(rows.x).toBeGreaterThan(workout.x + workout.width);
   });
 
   test("Program shows the selected day beside the path from 1024 px, with no dialog, and the address follows; tablets open a side panel", async ({ page }) => {

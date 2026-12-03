@@ -31,34 +31,35 @@ test.describe("Today: Arjun (a workout today)", () => {
     await expect(page).toHaveURL(/\/m\/workout\/\d{4}-\d{2}-\d{2}$/);
   });
 
-  test("shows the week ring and a streak of several weeks", async ({ page }) => {
-    const week = card(page, "This week");
-    await expect(week.getByRole("img", { name: /^0 of 4 workouts done this week$/ })).toBeVisible();
-    await expect(week.getByRole("img", { name: /^\d+-week streak$/ })).toBeVisible();
-    await expect(week.getByText(/3 more workouts to keep your streak/)).toBeVisible();
+  const glance = (page: Page) => page.getByRole("region", { name: "At a glance" });
+
+  test("shows the week and the streak in one row, and the days of the week", async ({ page }) => {
+    const rows = glance(page);
+    await expect(rows.getByText("0 of 4 workouts this week")).toBeVisible();
+    await expect(rows.getByText(/^\d+ weeks in a row$/)).toBeVisible();
+    await expect(rows.getByRole("list", { name: "Days this week" })).toBeVisible();
   });
 
-  test("shows five sessions left, the next booking, and the exact free-cancellation deadline", async ({ page }) => {
-    const sessions = card(page, "Training sessions");
-    await expect(sessions.getByText("5", { exact: true })).toBeVisible();
-    await expect(sessions.getByText("1 held for a booking")).toBeVisible();
-    await expect(sessions.getByText(/with Meera Joshi$/)).toBeVisible();
-    // A 6 pm session can be canceled free until 6 am that day (12 hours before).
-    await expect(sessions.getByText(/^Free cancellation until 6:00 am (today|tomorrow|\w{3} \d{1,2} \w{3})$/)).toBeVisible();
-    await expect(sessions.getByRole("link", { name: "Manage bookings" })).toHaveAttribute("href", "/m/book");
+  test("shows the goal with its progress, linking to Progress", async ({ page }) => {
+    const goal = glance(page).getByRole("link", { name: /\d+%, [\d.]+ .* to go/ });
+    await expect(goal).toBeVisible();
+    await expect(goal).toHaveAttribute("href", "/m/progress");
   });
 
-  test("shows the new review card, which opens the Reviews section of Progress", async ({ page }) => {
-    const review = card(page, "New review from Coach Meera");
-    await expect(review.getByText(/^New plan is live from/)).toBeVisible();
-    await review.getByRole("link", { name: "Read review" }).click();
+  test("shows the next booking and the sessions left, linking to Book", async ({ page }) => {
+    const row = glance(page).getByRole("link", { name: /sessions? left/ });
+    await expect(row).toContainText("5 sessions left");
+    await expect(row).toContainText(/(today|tomorrow|\w{3} \d{1,2} \w{3})/i);
+    await expect(row).toHaveAttribute("href", "/m/book");
+  });
+
+  test("shows the new review as a row, which opens the Reviews section of Progress", async ({ page }) => {
+    await glance(page).getByRole("link", { name: "New review from Coach Meera" }).click();
     await expect(page).toHaveURL(/\/m\/progress\/reviews$/);
   });
 
-  test("shows the membership and has no payment notice", async ({ page }) => {
-    const m = card(page, "Monthly Plus");
-    await expect(m.getByText("Active")).toBeVisible();
-    await expect(m.getByText(/\(21 days left\)$/)).toBeVisible();
+  test("has no membership card and no payment notice", async ({ page }) => {
+    await expect(card(page, "Monthly Plus")).toHaveCount(0);
     await expect(page.getByLabel("Payment due")).toHaveCount(0);
   });
 });
@@ -68,7 +69,6 @@ test.describe("Today: other states", () => {
     await signInAs(page, "u_member_priya", "/m");
     const hero = card(page, "Rest day");
     await expect(hero.getByText(/^Your next workout is Wed 18 Nov: Full body B\. Rest is part of the plan\.$/)).toBeVisible();
-    await expect(hero.getByRole("link", { name: "Open check-in pass" })).toBeVisible();
     if (!isMobile) {
       await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Check-in pass" })).toBeVisible();
     } else {
@@ -82,18 +82,15 @@ test.describe("Today: other states", () => {
     await expect(page.getByRole("complementary", { name: "Membership ending soon" })).toHaveCount(0);
     await expect(page.getByText(/^Your membership ends on \d{1,2} \w{3}\. You can renew once this is paid\.$/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Renew" })).toHaveCount(0);
-    // The three rest-day actions are full width on a phone, in this order.
+    // The rest day has one action, full width on a phone.
     const actions = hero.getByRole("link");
-    await expect(actions).toHaveText(["Open check-in pass", "Log your weight", "Book a session"]);
+    await expect(actions).toHaveText(["Book a session"]);
     const box = (await hero.boundingBox())!;
     const phone = (page.viewportSize()?.width ?? 1440) < 640;
-    for (let i = 0; i < 3; i++) {
-      const b = (await actions.nth(i).boundingBox())!;
-      if (phone) expect(b.width, `button ${i}`).toBeGreaterThan(box.width - 60);
-      expect(b.height).toBeGreaterThanOrEqual(44);
-    }
-    await expect(hero.getByRole("link", { name: "Log your weight" })).toHaveAttribute("href", "/m/progress?log=weight");
-    await expect(hero.getByRole("link", { name: "Book a session" })).toHaveAttribute("href", "/m/book");
+    const b = (await actions.first().boundingBox())!;
+    if (phone) expect(b.width).toBeGreaterThan(box.width - 60);
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    await expect(actions.first()).toHaveAttribute("href", "/m/book");
     // Money is never shown in red.
     expect(await due.evaluate((el) => getComputedStyle(el).color)).not.toMatch(/rgb\((1[6-9]\d|2\d\d), ([0-5]?\d), ([0-5]?\d)\)/);
   });
@@ -104,18 +101,15 @@ test.describe("Today: other states", () => {
     await expect(page.getByRole("complementary", { name: "Membership frozen" })).toContainText("nothing counts as missed");
     await expect(card(page, "Taking a break")).toBeVisible();
     await expect(page.getByRole("link", { name: /Start (today’s )?workout/ })).toHaveCount(0);
-    await expect(page.getByRole("img", { name: /^\d+-week streak, paused$/ })).toBeVisible();
+    await expect(page.getByRole("region", { name: "At a glance" }).getByText("Streak paused")).toBeVisible();
   });
 
   test("Sneha: no plan yet, with her trainer’s name and no empty cards", async ({ page }) => {
     await signInAs(page, "u_member_sneha", "/m");
     const hero = card(page, "Your plan is on its way");
     await expect(hero).toContainText("Coach Meera is putting your plan together.");
-    await expect(page.getByRole("img", { name: "No workouts planned this week" })).toBeVisible();
-    await expect(page.getByText("Finish your first week to start a streak")).toBeVisible();
-    await expect(page.getByRole("img", { name: /week streak/ })).toHaveCount(0);
-    await expect(card(page, "Training sessions")).toHaveCount(0);
-    await expect(card(page, "10-visit pass")).toContainText("4 visits left");
+    await expect(page.getByRole("region", { name: "At a glance" }).getByText("No workouts this week")).toBeVisible();
+    await expect(page.getByText(/weeks? in a row/)).toHaveCount(0);
   });
 });
 
@@ -155,6 +149,17 @@ test.describe("Today: layout", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await signInAs(page, "u_member_arjun", "/m");
     await expect(card(page, "Upper body and core")).toBeVisible();
-    await expect(card(page, "This week").getByRole("img", { name: /workouts done this week/ })).toBeVisible();
+    await expect(card(page, "At a glance").getByText(/workouts this week/)).toBeVisible();
   });
+});
+
+test("Home fits in about a screen and a half on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const who of ["u_member_arjun", "u_member_priya", "u_member_rahul", "u_member_sneha"]) {
+    await signInAs(page, who, "/m");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("region", { name: "At a glance" })).toBeVisible();
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    expect(height, who).toBeLessThanOrEqual(844 * 1.5);
+  }
 });

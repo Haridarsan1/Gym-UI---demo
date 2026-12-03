@@ -90,11 +90,11 @@ export function WorkoutCard({ t }: { t: TodayData }) {
             ? `${coach(t.trainerName)} is putting your plan together. It will appear here as soon as it is ready.`
             : "Your gym will assign a trainer and publish your plan. Ask the front desk if it has been a while."}
         </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Button3DLink to="/m/pass" variant="white">
-            Open check-in pass
+        {t.credits.available > 0 && (
+          <Button3DLink to="/m/book" variant="white" className="mt-5 w-full sm:w-auto">
+            Book a session
           </Button3DLink>
-        </div>
+        )}
       </Card>
     );
   }
@@ -106,17 +106,9 @@ export function WorkoutCard({ t }: { t: TodayData }) {
         <p className="mt-1 text-w-muted">
           {p.next ? `Your next workout is ${formatWeekdayDate(p.next.date)}: ${p.next.title}.` : "Nothing is planned for the next few weeks."} Rest is part of the plan.
         </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Button3DLink to="/m/pass" variant="white" className="w-full sm:w-auto">
-            Open check-in pass
-          </Button3DLink>
-          <Button3DLink to="/m/progress?log=weight" variant="white" className="w-full sm:w-auto">
-            Log your weight
-          </Button3DLink>
-          <Button3DLink to="/m/book" variant="white" className="w-full sm:w-auto">
-            Book a session
-          </Button3DLink>
-        </div>
+        <Button3DLink to="/m/book" variant="white" className="mt-5 w-full sm:w-auto">
+          Book a session
+        </Button3DLink>
       </Card>
     );
   }
