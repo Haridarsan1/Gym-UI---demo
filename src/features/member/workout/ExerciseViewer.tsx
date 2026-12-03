@@ -41,7 +41,10 @@ const CAMERA_TARGETS: Record<CameraViewAngle, [number, number, number]> = {
 function detectWebGL(): boolean {
   try {
     const canvas = document.createElement("canvas");
-    return !!(window.WebGLRenderingContext && (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")));
+    const gl = (window.WebGLRenderingContext && (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))) as WebGLRenderingContext | null;
+    // Give the test context back at once: browsers allow only about 16 live contexts, and each viewer that opens makes one.
+    if (gl && !gl.isContextLost()) gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }
@@ -246,6 +249,8 @@ export function ExerciseViewer({
       resizeObserver.disconnect();
       cancelAnimationFrame(instance.animFrameId);
       renderer.dispose();
+      // Free the context now rather than at the next garbage collection (browsers keep only about 16 alive), unless the browser already took it back.
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
       scene.clear();
       sceneRef.current = null;
     };

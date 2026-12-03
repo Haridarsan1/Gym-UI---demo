@@ -7,6 +7,8 @@ import { DEMO_SCENARIOS } from "@/app/demoScenarios";
 import { signInDemo } from "@/app/demoSignIn";
 import { readSession } from "@/app/session";
 import { Sheet } from "@/design/Sheet";
+import { Switch } from "@/design/Switch";
+import { setPresenter, usePresenter, usePresenterShortcut } from "@/app/presenter";
 
 /**
  * The demo guide (demo mode): six short scenarios for someone presenting or trying Ember. Each Start signs in as the right person and opens the right screen. Nothing is reset by starting one;
@@ -16,6 +18,8 @@ export default function DemoGuidePage() {
   const existing = readSession();
   const [confirming, setConfirming] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const presenter = usePresenter();
+  usePresenterShortcut();
   const [note, setNote] = useState<string | null>(null);
 
   const start = (userId: string, to: string) => {
@@ -64,6 +68,14 @@ export default function DemoGuidePage() {
             </li>
           ))}
         </ol>
+
+        <section aria-labelledby="presenter-h" className="mt-10 border-t border-clay-line pt-6">
+          <h2 id="presenter-h" className="text-lg font-bold">Presenter mode</h2>
+          <p className="mt-1 max-w-[70ch] text-clay-muted">Shows the demo-only controls: failing a payment, sending a payment event again, scanning a pass at the door, switching role. Off by default. Press Shift and P three times in the app to switch it.</p>
+          <div className="mt-3 max-w-md">
+            <Switch id="presenter" checked={presenter} onChange={setPresenter} label="Presenter mode" />
+          </div>
+        </section>
 
         <section aria-labelledby="reset-h" className="mt-10 border-t border-clay-line pt-6">
           <h2 id="reset-h" className="text-lg font-bold">Start over</h2>

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DEMO_NOW, hasHorizontalScroll, logRemainingSets, readStore } from "./helpers";
+import { enablePresenter, DEMO_NOW, hasHorizontalScroll, logRemainingSets, readStore } from "./helpers";
 
 /**
  * M1 acceptance: one member, one visit, every part of the member app. It follows Arjun from the login screen through a workout
@@ -102,6 +102,7 @@ test("M1 acceptance: a member signs in, trains, sees progress, books, renews, ch
   await page.goto("/m/pass");
   await expect(page.getByText("Ready to scan")).toBeVisible();
   await noSideways("Pass");
+  await enablePresenter(page);
   await page.getByRole("button", { name: "Scan my pass at the door" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Checked in at Andheri" })).toBeVisible();
 

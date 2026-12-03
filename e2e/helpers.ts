@@ -6,6 +6,14 @@ import { DEMO_ACCOUNTS } from "../src/app/demoAccounts";
 export const DEMO_NOW = new Date("2026-11-17T06:30:00.000Z");
 
 /** Signs in as one of the demo people by writing the session the login page would write, then opens `path`. */
+/** Presenter mode shows the demo-only controls (failing payments, event replay, role switcher). It is off by default, so a spec that needs one switches it on. */
+export async function enablePresenter(page: Page) {
+  await page.evaluate(() => {
+    localStorage.setItem("ember.presenter", "1");
+    window.dispatchEvent(new Event("ember:presenter"));
+  });
+}
+
 export async function signInAs(page: Page, userId: string, path = "/app") {
   const a = DEMO_ACCOUNTS.find((x) => x.userId === userId);
   if (!a) throw new Error(`No demo account ${userId}`);

@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { hasHorizontalScroll } from "./helpers";
+import { enablePresenter, hasHorizontalScroll } from "./helpers";
 
 /**
  * The owner’s set-up journeys (M4 steps 3 to 5), shared by the phone spec and the 768 and 1440 px runs. Each is driven the way a person drives it: through the navigation, forms and panels.
@@ -188,6 +188,7 @@ export async function policiesJourney(page: Page, signIn: SignIn) {
 }
 
 const accountMenu = async (page: Page) => {
+  await enablePresenter(page); // the demo switcher in the menu is a presenter-mode control
   await page.getByRole("button", { name: /^Account menu/ }).first().click();
 };
 
@@ -405,6 +406,7 @@ export async function communicationsJourney(page: Page, signIn: SignIn) {
   await expect(page.getByRole("list", { name: "Email wording" })).toContainText("Edited");
 
   // The mail server refuses mail: an offer fails, and the retry works once it is back.
+  await enablePresenter(page);
   await page.getByRole("switch", { name: "Demo: make the mail server refuse mail" }).click();
   await offers.getByRole("button", { name: /^Send to/ }).click();
   const confirm = dialog(page, "Send to a group");

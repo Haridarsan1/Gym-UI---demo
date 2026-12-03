@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { chrome, hasHorizontalScroll, signInAs } from "./helpers";
+import { enablePresenter, chrome, hasHorizontalScroll, signInAs } from "./helpers";
 
 const main = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "Main" });
 
@@ -278,6 +278,7 @@ test.describe("sign out and reset", () => {
 
   test("reset demo data asks first, then confirms with a message", async ({ page }) => {
     await signInAs(page, "u_owner", "/owner");
+    await enablePresenter(page);
     await page.getByRole("button", { name: /Account menu/ }).click();
     await page.getByRole("button", { name: "Reset demo data" }).click();
     await page.getByRole("dialog", { name: "Reset demo data" }).getByRole("button", { name: "Reset demo data" }).click();

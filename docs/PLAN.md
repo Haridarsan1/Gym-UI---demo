@@ -437,7 +437,7 @@ Product plan: [docs/PRODUCT_PLAN.md](PRODUCT_PLAN.md) (wins over older docs on p
 **Phase 1: polish and foundations** (branch `m7-phase1-polish`)
 - [x] Step 1: UX rules in `CLAUDE.md`
 - [x] Step 2: naming and member navigation (Home · Plan · Book · Progress · Me); Book holds personal training
-- [ ] Step 3: presenter mode (demo controls hidden by default)
+- [x] Step 3: presenter mode (demo controls hidden by default)
 - [ ] Step 4: shared `Stat` with trends, on the owner dashboard and member Progress
 - [ ] Step 5: copy pass on member and trainer screens
 - [ ] Step 6: member Home hero and compact rows, goal on Home

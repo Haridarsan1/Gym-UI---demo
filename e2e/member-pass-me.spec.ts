@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { hasHorizontalScroll, readStore, signInAs } from "./helpers";
+import { enablePresenter, hasHorizontalScroll, readStore, signInAs } from "./helpers";
 
 const addRow = (page: Page, store: string, row: Record<string, unknown>) =>
   page.evaluate(([name, value]) => new Promise<void>((resolve, reject) => {
@@ -67,6 +67,7 @@ test.describe("Check-in pass (M05)", () => {
   test("the demo scan checks in, and a second scan within 10 minutes uses no extra visit", async ({ page }) => {
     await signInAs(page, "u_member_sneha", "/m/pass");
     await expect(page.getByText("4 visits left on your pass")).toBeVisible();
+    await enablePresenter(page);
     await page.getByRole("button", { name: "Scan my pass at the door" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Checked in at Andheri" })).toBeVisible();
     await expect(page.getByRole("status")).toContainText("3 visits left");

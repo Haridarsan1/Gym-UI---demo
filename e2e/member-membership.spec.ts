@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { hasHorizontalScroll, readStore, signInAs } from "./helpers";
+import { enablePresenter, hasHorizontalScroll, readStore, signInAs } from "./helpers";
 
 const sheet = (page: Page, name: string | RegExp) => page.getByRole("dialog", { name });
 const demo = (page: Page) => page.getByRole("region", { name: "Demo controls" });
@@ -80,6 +80,7 @@ test.describe("Membership: Arjun", () => {
   });
 
   test("a failed payment says what happened, activates nothing, and can be tried again", async ({ page }) => {
+    await enablePresenter(page);
     await demo(page).getByRole("switch", { name: "Make payments fail" }).click();
     await expect(demo(page).getByRole("switch", { name: "Make payments fail" })).toHaveAttribute("aria-checked", "true");
     await page.getByRole("button", { name: "Renew membership" }).click();
@@ -105,6 +106,7 @@ test.describe("Membership: Arjun", () => {
   });
 
   test("replaying the payment event makes no second payment and no second renewal, and shows it", async ({ page }) => {
+    await enablePresenter(page);
     await page.getByRole("button", { name: "Renew membership" }).click();
     const d = await renewSamePlan(page);
     await expect(d.getByRole("status")).toContainText("Renewed");

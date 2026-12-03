@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, QrCode as QrIcon, ScanLine, ShieldCheck, Sun } from "lucide-react";
 import { isApiError, usePass, useSimulateScan } from "@/api";
 import type { PassData } from "@/api";
-import { DEMO_MODE } from "@/app/mode";
+import { usePresenter } from "@/app/presenter";
 import { Button3D, Button3DLink } from "@/design/Button3D";
 import { celebrate } from "@/design/celebrate";
 import { QueryBoundary } from "@/design/QueryBoundary";
@@ -27,6 +27,7 @@ export default function Pass() {
 }
 
 function PassContent({ d }: { d: PassData }) {
+  const presenter = usePresenter();
   const [awake, setAwake] = useState(true);
   useWakeLock(awake && d.ready);
   // The pass notices a scan that happens while it is open (the screen reads again every few seconds).
@@ -135,7 +136,7 @@ function PassContent({ d }: { d: PassData }) {
             )}
           </section>
 
-          {DEMO_MODE && <DemoScan />}
+          {presenter && <DemoScan />}
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { doWorkout, readStore, signInAs } from "./helpers";
+import { enablePresenter, doWorkout, readStore, signInAs } from "./helpers";
 
 /**
  * Takes the screenshots of the member app that a review uses, then scripts/contact-sheets.mjs puts them on sheets.
@@ -132,6 +132,7 @@ test("Membership: renewing, paying, failing, buying sessions, auto-renew, lists"
   await expect(d.locator(".stamp")).toBeVisible();
   await shot(page, "renew-done");
   await d.getByRole("button", { name: "Done" }).click();
+  await enablePresenter(page);
   await shot(page, "demo-panel", region(page, "Demo controls"));
   await page.getByRole("switch", { name: "Make payments fail" }).click();
   await expect(page.getByRole("switch", { name: "Make payments fail" })).toHaveAttribute("aria-checked", "true");
@@ -173,6 +174,7 @@ test("Check-in pass", async ({ page }) => {
   await signInAs(page, "u_member_arjun", "/m/pass");
   await expect(page.getByText("Ready to scan")).toBeVisible();
   await shot(page, "pass");
+  await enablePresenter(page);
   await page.getByRole("button", { name: "Scan my pass at the door" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Checked in at Andheri" })).toBeVisible();
   await shot(page, "pass-checked-in");

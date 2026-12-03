@@ -5,7 +5,7 @@ import { paletteScreens, screenPath } from "@/app/navigation";
 import { useCan, useSession } from "@/app/SessionContext";
 import { useResetDemo, useSignOut, useSwitchAccount } from "@/app/useSessionActions";
 import { FEATURED_ACCOUNTS } from "@/app/demoSignIn";
-import { DEMO_MODE } from "@/app/mode";
+import { usePresenter } from "@/app/presenter";
 import { Dialog } from "@/design/Dialog";
 import { ROLE_LABEL, areaFor } from "@/domain/roles";
 import { cn } from "@/lib/format";
@@ -26,6 +26,7 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
   const signOut = useSignOut();
   const resetDemo = useResetDemo();
   const switchAccount = useSwitchAccount();
+  const presenter = usePresenter();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listId = useId();
@@ -43,7 +44,7 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
     const go: Command[] = paletteScreens(area, can).map((s) => ({
       id: `go-${s.id}`, label: s.title, hint: "Go to", icon: s.icon, run: () => navigate(screenPath(area, s)),
     }));
-    const switches: Command[] = DEMO_MODE
+    const switches: Command[] = presenter
       ? FEATURED_ACCOUNTS.filter((a) => a.userId !== session.userId).map((a) => ({
           id: `switch-${a.userId}`, label: `Switch to ${ROLE_LABEL[a.role]}`, hint: a.name, icon: Shuffle, run: () => switchAccount(a.userId),
         }))
@@ -51,10 +52,10 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
     return [
       ...go,
       ...switches,
-      { id: "reset", label: "Reset demo data", hint: "Action", icon: RotateCcw, run: () => void resetDemo() },
+      ...(presenter ? [{ id: "reset", label: "Reset demo data", hint: "Action", icon: RotateCcw, run: () => void resetDemo() }] : []),
       { id: "signout", label: "Sign out", hint: "Action", icon: LogOut, run: signOut },
     ];
-  }, [session, can, navigate, resetDemo, signOut, switchAccount]);
+  }, [session, can, navigate, presenter, resetDemo, signOut, switchAccount]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();

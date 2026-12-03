@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { doWorkout, hasHorizontalScroll, signInAs } from "./helpers";
+import { enablePresenter, doWorkout, hasHorizontalScroll, signInAs } from "./helpers";
 
 const GREETING = /^Good (morning|afternoon|evening), Arjun$/;
 
@@ -246,6 +246,7 @@ test.describe("no uppercase labels and no dot separators on Membership, the rece
     await expect(page.locator(".stamp")).toBeVisible();
     await check(page, "Renew, paid");
     await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+    await enablePresenter(page);
     await page.getByRole("button", { name: "Send this event again" }).click();
     await check(page, "Membership after replay");
   });
@@ -255,6 +256,7 @@ test.describe("no uppercase labels and no dot separators on Membership, the rece
     await page.getByRole("button", { name: "Set up auto-renew" }).click();
     await check(page, "Auto-renew");
     await page.keyboard.press("Escape");
+    await enablePresenter(page);
     await page.getByRole("switch", { name: "Make payments fail" }).click();
     await page.getByRole("button", { name: "Buy more sessions" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Continue to payment" }).click();

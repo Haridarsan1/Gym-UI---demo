@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { chrome } from "./helpers";
+import { chrome, enablePresenter } from "./helpers";
 
 const heading = (page: Page, name: string | RegExp) => page.getByRole("heading", { name, level: 1 });
 const fastDemo = (page: Page) => page.addInitScript(() => localStorage.setItem("ember.demo.simulation", JSON.stringify({ minMs: 0, maxMs: 0, failureRate: 0 })));
@@ -200,6 +200,7 @@ test.describe("role switcher", () => {
     await page.goto("/login");
     await page.getByRole("button", { name: /^Owner/ }).click();
     await expect(heading(page, "Dashboard")).toBeVisible();
+    await enablePresenter(page);
     await page.getByRole("button", { name: /Account menu/ }).click();
     await expect(chrome(page).getByRole("button", { name: /^Owner/ })).toHaveCount(0);
     await chrome(page).getByRole("button", { name: /^Front desk/ }).click();
@@ -217,6 +218,7 @@ test.describe("role switcher", () => {
     await page.goto("/login");
     await page.getByRole("button", { name: /^Owner/ }).click();
     await expect(heading(page, "Dashboard")).toBeVisible();
+    await enablePresenter(page);
     await page.getByRole("button", { name: /Account menu/ }).click();
     await chrome(page).getByText("More accounts", { exact: true }).click();
     const more = chrome(page).getByRole("list", { name: "More accounts" });
@@ -228,12 +230,23 @@ test.describe("role switcher", () => {
     await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Farah/, level: 1 })).toBeVisible();
   });
 
+  test("is not offered until presenter mode is on", async ({ page }) => {
+    await fastDemo(page);
+    await page.goto("/login");
+    await page.getByRole("button", { name: /^Owner/ }).click();
+    await expect(heading(page, "Dashboard")).toBeVisible();
+    await page.getByRole("button", { name: /Account menu/ }).click();
+    await expect(chrome(page).getByRole("button", { name: /^Front desk/ })).toHaveCount(0);
+    await expect(chrome(page).getByText("Demo: switch role")).toHaveCount(0);
+  });
+
   test("works from the command palette", async ({ page, isMobile }) => {
     test.skip(isMobile, "Keyboard shortcut");
     await fastDemo(page);
     await page.goto("/login");
     await page.getByRole("button", { name: /^Owner/ }).click();
     await expect(heading(page, "Dashboard")).toBeVisible();
+    await enablePresenter(page);
     await page.keyboard.press("Control+k");
     // The palette is fetched the first time it is asked for: wait for it to open, then type.
     await expect(page.getByRole("combobox", { name: "Type a screen or action" })).toBeFocused();
@@ -263,6 +276,7 @@ test.describe("after the free trial signup", () => {
     await page.getByRole("link", { name: "Open your dashboard" }).click();
     await expect(page).toHaveURL(/\/owner$/);
     await expect(heading(page, "Dashboard")).toBeVisible();
+    await enablePresenter(page);
     await expect(page.getByRole("button", { name: "Account menu for Neha Kulkarni" })).toBeVisible();
   });
 });

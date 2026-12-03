@@ -3,7 +3,7 @@ import { Receipt, Sparkles, Ticket, Wallet } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { useMembership } from "@/api";
 import type { MembershipData } from "@/api";
-import { DEMO_MODE } from "@/app/mode";
+import { usePresenter } from "@/app/presenter";
 import { Button3D } from "@/design/Button3D";
 import { QueryBoundary } from "@/design/QueryBoundary";
 import { SkeletonCard, SkeletonRows } from "@/design/Skeleton";
@@ -37,6 +37,7 @@ function intentFrom(params: URLSearchParams): Intent | null {
 }
 
 function MembershipContent({ d }: { d: MembershipData }) {
+  const presenter = usePresenter();
   const [params, setParams] = useSearchParams();
   const [intent, setIntent] = useState<Intent | null>(() => intentFrom(params));
   const [tab, setTab] = useState<"invoices" | "payments">("invoices");
@@ -141,7 +142,7 @@ function MembershipContent({ d }: { d: MembershipData }) {
           />
           {tab === "invoices" ? <InvoiceList invoices={d.invoices} /> : <PaymentHistory payments={d.payments} />}
 
-          {DEMO_MODE && <DemoPanel d={d} />}
+          {presenter && <DemoPanel d={d} />}
         </div>
 
         <CheckoutSheet intent={intent} d={d} onClose={close} />

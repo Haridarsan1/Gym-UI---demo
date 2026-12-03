@@ -16,7 +16,7 @@ import { useToast } from "@/design/Toast";
 import { istDateOf } from "@/domain/dates";
 import { cn } from "@/lib/format";
 import { formatDate, formatTime } from "@/lib/when";
-import { DEMO_MODE } from "@/app/mode";
+import { usePresenter } from "@/app/presenter";
 import { TemplateEditor } from "@/features/owner/comms/TemplateEditor";
 
 const STATUSES = [{ id: "all", label: "All" }, { id: "failed", label: "Failed" }, { id: "skipped", label: "Not sent" }, { id: "sent", label: "Sent" }] as const;
@@ -49,6 +49,7 @@ export default function Communications() {
 }
 
 function Loaded({ v, q, more }: { v: CommunicationsView; q: { branchId?: string; status?: string; template?: string }; more: () => void }) {
+  const presenter = usePresenter();
   const [params, setParams] = useSearchParams();
   const { send, retry, retryAll, failure } = useCommsActions();
   const toast = useToast();
@@ -88,7 +89,7 @@ function Loaded({ v, q, more }: { v: CommunicationsView; q: { branchId?: string;
         <p className="max-w-[70ch] text-clay-muted">Email only. A message goes only to a member who can be reached and hasn’t turned that kind off; offers and news go only to members who agreed. Every one that doesn’t go says why.</p>
       </header>
 
-      {DEMO_MODE && (
+      {presenter && (
         <section aria-label="Demo control" className="clay p-4 sm:p-5">
           <Switch id="mail-fails" checked={v.emailFails} onChange={(on) => void failure.mutateAsync(on)} label="Demo: make the mail server refuse mail" description={v.emailFails ? "Every email now fails and is logged as Failed. Switch this off, then press Retry, to see them go." : "Switch this on, then send something, to see a failed email and its retry. Nothing is really sent in this demo."} disabled={failure.isPending} />
         </section>

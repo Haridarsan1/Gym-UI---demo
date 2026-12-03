@@ -7,6 +7,7 @@ import { useSignOut, useSwitchAccount } from "@/app/useSessionActions";
 import { FEATURED_ACCOUNTS } from "@/app/demoSignIn";
 import { DEMO_ACCOUNTS, LOTUS_NAME, otherProfiles } from "@/app/demoAccounts";
 import { DEMO_MODE } from "@/app/mode";
+import { usePresenter } from "@/app/presenter";
 import { ROLE_LABEL, areaFor } from "@/domain/roles";
 import { ThemeSegmentedControl } from "@/design/ThemeToggle";
 import { cn } from "@/lib/format";
@@ -17,8 +18,9 @@ export default function AvatarPanel({ id, drop, name, tenantName, close, askRese
   const can = useCan();
   const signOut = useSignOut();
   const switchAccount = useSwitchAccount();
-  const newLogins = useNewMemberLogins(DEMO_MODE);
-  const newStaff = useNewStaffLogins(DEMO_MODE);
+  const presenter = usePresenter();
+  const newLogins = useNewMemberLogins(presenter);
+  const newStaff = useNewStaffLogins(presenter);
   if (!session) return null;
   const setOpen = (_open: boolean) => close();
   const area = areaFor(session.role);
@@ -61,7 +63,7 @@ export default function AvatarPanel({ id, drop, name, tenantName, close, askRese
               </ul>
             </div>
           )}
-          {DEMO_MODE && (
+          {presenter && (
             <div className="border-t border-clay-line py-1">
               <p className="flex items-center gap-2 px-3 pb-1 pt-2 text-xs font-semibold text-clay-subtle">
                 <Shuffle className="h-3.5 w-3.5" aria-hidden="true" /> Demo: switch role
@@ -142,7 +144,7 @@ export default function AvatarPanel({ id, drop, name, tenantName, close, askRese
             </div>
           )}
           <div className="border-t border-clay-line py-1">
-            {DEMO_MODE && (
+            {presenter && (
               <button type="button" className={row} onClick={() => { setOpen(false); askReset(); }}>
                 <RotateCcw className="h-5 w-5 text-clay-muted" aria-hidden="true" />
                 Reset demo data
