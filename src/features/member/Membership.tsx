@@ -77,8 +77,8 @@ function MembershipContent({ d }: { d: MembershipData }) {
               <dd className="mt-0.5 font-display text-2xl font-extrabold text-white tabular">{d.credits.available}</dd>
             </div>
             <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
-              <dt className="text-[0.7rem] font-semibold text-white/70">Invoices</dt>
-              <dd className="mt-0.5 font-display text-2xl font-extrabold text-white tabular">{shownInvoices.length}</dd>
+              <dt className="text-[0.7rem] font-semibold text-white/70">Days left</dt>
+              <dd className="mt-0.5 font-display text-2xl font-extrabold text-white tabular">{m?.daysLeft !== undefined && m.daysLeft >= 0 && m.status !== "canceled" ? m.daysLeft : "–"}</dd>
             </div>
           </dl>
         </div>

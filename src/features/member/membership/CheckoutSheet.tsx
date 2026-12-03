@@ -11,7 +11,7 @@ import { ErrorState } from "@/design/States";
 import type { PayMethod } from "@/domain/renewal";
 import { PayForm, payErrors, type PayFields } from "@/features/member/membership/PayForm";
 import { cn } from "@/lib/format";
-import { formatDate, formatRupees } from "@/lib/when";
+import { formatDate, formatDayMonth, formatRupees } from "@/lib/when";
 
 export type Intent = { kind: "invoice"; invoiceId: string } | { kind: "renewal" } | { kind: "sessions" };
 type Step = "choose" | "pay" | "result";
@@ -242,6 +242,7 @@ function Result({ r, onClose, onRetry }: { r: PayResult; onClose: () => void; on
       </div>
       <div className="text-center">
         <p className="text-lg font-bold">{formatRupees(r.amountPaise)} received</p>
+        {fx.kind === "renewal" && fx.membership?.endsOn && <p className="mt-1 text-xl font-bold text-status-active-fg">Active until {formatDayMonth(fx.membership.endsOn)}</p>}
         {fx.kind === "renewal" && fx.membership && (
           <p className="mt-1">{fx.membership.planName} runs {formatDate(fx.membership.startsOn)} to {formatDate(fx.membership.endsOn!)}.{fx.membership.status === "scheduled" ? " Your current membership carries on until then." : ""}</p>
         )}

@@ -24,8 +24,9 @@ export function Hero({ t }: { t: TodayData }) {
   if (kind === "membership" && m?.status === "active") {
     const overdue = !!t.dues?.overdue;
     const Icon = overdue ? Receipt : CalendarClock;
-    const title = overdue ? "An invoice is overdue" : m.daysLeft === 0 ? "Your membership ends today" : `Your membership ends in ${m.daysLeft} ${m.daysLeft === 1 ? "day" : "days"}`;
-    const text = overdue && t.dues ? `${formatRupees(t.dues.invoiceDuePaise)} on invoice ${t.dues.invoiceNumber}, due ${t.dues.overdueDays} ${t.dues.overdueDays === 1 ? "day" : "days"} ago.` : `It ends on ${formatDate(m.endsOn!)}.`;
+    const days = t.dues?.overdueDays ?? 0;
+    const title = overdue ? `Your renewal is ${days} ${days === 1 ? "day" : "days"} overdue` : m.daysLeft === 0 ? "Your membership ends today" : `Your membership ends in ${m.daysLeft} ${m.daysLeft === 1 ? "day" : "days"}`;
+    const text = overdue && t.dues ? `${formatRupees(t.dues.invoiceDuePaise)} to pay.` : `It ends on ${formatDate(m.endsOn!)}.`;
     return (
       <aside aria-label={overdue ? "Payment due" : "Membership ending soon"} className="rounded-[1.5rem] border border-w-champagne/40 bg-w-champagne-soft p-6 text-w-champagne-fg sm:p-7">
         <Icon className="h-7 w-7" aria-hidden="true" />

@@ -68,9 +68,9 @@ test.describe("Today: other states", () => {
   test("Priya: an overdue invoice takes the hero, shown calmly, with one Pay button", async ({ page, isMobile }) => {
     await signInAs(page, "u_member_priya", "/m");
     const due = page.getByRole("complementary", { name: "Payment due" });
-    await expect(due.getByRole("heading", { name: "An invoice is overdue" })).toBeVisible();
-    await expect(due).toContainText("₹2,950 on invoice");
-    await expect(due).toContainText("due 4 days ago.");
+    await expect(due.getByRole("heading", { name: "Your renewal is 4 days overdue" })).toBeVisible();
+    await expect(due).toContainText("₹2,950 to pay.");
+    await expect(due).not.toContainText(/PFAND|invoice/i); // the invoice number is on the receipt
     await expect(due.getByRole("link")).toHaveText(["Pay ₹2,950"]);
     await expect(due.getByRole("link", { name: "Pay ₹2,950" })).toHaveAttribute("href", /^\/m\/membership\?pay=inv_/);
     await expect(page.getByLabel("Payment due")).toHaveCount(1); // not shown twice
@@ -88,6 +88,25 @@ test.describe("Today: other states", () => {
     expect(await due.evaluate((el) => getComputedStyle(el).color)).not.toMatch(/rgb\((1[6-9]\d|2\d\d), ([0-5]?\d), ([0-5]?\d)\)/);
   });
 
+  test("Priya after paying: Home says Active until, and the rest-day hero has one Book a session button", async ({ page }) => {
+    await signInAs(page, "u_member_priya", "/m");
+    await page.getByRole("complementary", { name: "Payment due" }).getByRole("link", { name: "Pay ₹2,950" }).click();
+    const d = page.getByRole("dialog", { name: "Pay invoice" });
+    await d.getByRole("radio", { name: "Net banking" }).click();
+    await d.getByRole("button", { name: /^Pay ₹2,950$/ }).click();
+    await d.getByLabel("Your bank").selectOption("HDFC Bank");
+    await d.getByRole("button", { name: /^Pay ₹2,950$/ }).click();
+    const done = d.getByRole("status");
+    await expect(done).toContainText("Renewed");
+    await expect(done).toContainText(/^.*Active until \d{1,2} \w{3}/);
+    await d.getByRole("button", { name: "Done" }).click();
+    await page.goto("/m");
+    await expect(page.getByLabel("Payment due")).toHaveCount(0);
+    const hero = card(page, "Rest day");
+    await expect(hero.getByText(/^Your next workout is Wed 18 Nov: Full body B\. Rest is part of the plan\.$/)).toBeVisible();
+    await expect(hero.getByRole("link")).toHaveText(["Book a session"]);
+  });
+
   test("Rahul: a frozen membership explains itself, pauses the streak, and offers no workout", async ({ page }) => {
     await signInAs(page, "u_member_rahul", "/m");
     await expect(page.getByRole("complementary", { name: "Membership frozen" })).toContainText("Your membership is frozen until");
@@ -101,7 +120,12 @@ test.describe("Today: other states", () => {
     await signInAs(page, "u_member_sneha", "/m");
     const hero = card(page, "Your plan is on its way");
     await expect(hero).toContainText("Coach Meera is putting your plan together.");
-    await expect(page.getByRole("region", { name: "At a glance" }).getByText("No workouts this week")).toBeVisible();
+    const book = hero.getByRole("link", { name: "Book your first session" });
+    await expect(book).toHaveAttribute("href", "/m/book");
+    expect((await book.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const row = page.getByRole("region", { name: "At a glance" }).getByText("Your first week starts when your plan arrives");
+    await expect(row).toBeVisible();
+    await expect(page.getByRole("link", { name: /first week starts/ })).toHaveCount(0); // no chevron, not a link
     await expect(page.getByText(/-week streak/)).toHaveCount(0);
   });
 });

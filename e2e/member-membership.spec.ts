@@ -19,6 +19,13 @@ test.describe("Membership: Arjun", () => {
     await expect(page.getByRole("heading", { name: "Membership", level: 1 })).toBeVisible();
   });
 
+  test("the header shows days left and session credits, not a count of invoices", async ({ page }) => {
+    const header = page.getByRole("banner").filter({ hasText: "Session credits" }).or(page.locator("main header").first());
+    await expect(header.getByText("Days left", { exact: true })).toBeVisible();
+    await expect(header.getByText("Days left", { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText("21");
+    await expect(header.getByText("Invoices", { exact: true })).toHaveCount(0);
+  });
+
   test("shows the plan, status, validity, what it includes, and the agreed price", async ({ page }) => {
     const plan = page.getByRole("region", { name: "Monthly Plus" });
     await expect(plan).toContainText("Active");
