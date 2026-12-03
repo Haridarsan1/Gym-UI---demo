@@ -1,4 +1,6 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { Table2 } from "lucide-react";
+import { Tooltip } from "@/design/Tooltip";
 import { daysBetween } from "@/domain/dates";
 import { segments, type Point } from "@/domain/progress";
 import { barPath, formatTick, formatValue, niceTicks } from "@/design/charts/scale";
@@ -52,31 +54,48 @@ function Readout({ value, label, gap }: { value?: string; label: string; gap?: b
 
 /** Table view of a chart’s values: every number a readout shows is also here, without tapping. */
 export function TableView({ caption, columns, rows }: { caption: string; columns: string[]; rows: string[][] }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
   return (
-    <details className="app-surface-muted mt-2 px-3 py-1">
-      <summary className="flex min-h-[2.75rem] cursor-pointer items-center text-sm font-semibold">View as table</summary>
-      <div className="max-h-56 overflow-auto pb-2">
-        <table className="w-full text-left text-sm">
-          <caption className="sr-only">{caption}</caption>
-          <thead>
-            <tr>
-              {columns.map((c) => (
-                <th key={c} scope="col" className="py-1 pr-3 font-semibold">{c}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={i} className="border-t border-clay-line dark:border-stadium-700">
-                {r.map((cell, j) => (
-                  <td key={j} className="py-1 pr-3 tabular">{cell}</td>
+    <div className="mt-2">
+      <div className="flex justify-end">
+        <Tooltip label="View as table" side="top" align="end">
+          <button
+            type="button"
+            aria-label="View as table"
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => setOpen(!open)}
+            className={`grid h-11 w-11 place-items-center rounded-full border transition-colors ${open ? "border-w-ink bg-w-ink text-w-canvas" : "border-w-border bg-w-surface text-w-ink hover:bg-w-surface-alt"}`}
+          >
+            <Table2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </Tooltip>
+      </div>
+      {open && (
+        <div id={id} className="app-surface-muted mt-2 max-h-56 overflow-auto px-3 pb-2">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">{caption}</caption>
+            <thead>
+              <tr>
+                {columns.map((c) => (
+                  <th key={c} scope="col" className="py-1 pr-3 font-semibold">{c}</th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </details>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={i} className="border-t border-clay-line dark:border-stadium-700">
+                  {r.map((cell, j) => (
+                    <td key={j} className="py-1 pr-3 tabular">{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }
 

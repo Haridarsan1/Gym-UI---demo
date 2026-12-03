@@ -441,7 +441,7 @@ Product plan: [docs/PRODUCT_PLAN.md](PRODUCT_PLAN.md) (wins over older docs on p
 - [x] Step 4: shared `Stat` with trends, on the owner dashboard and member Progress
 - [x] Step 5: copy pass on member and trainer screens
 - [x] Step 6: member Home hero and compact rows, goal on Home
-- [ ] Step 7: Progress restructure (summary, Body · Training · Reviews, top 5 records)
+- [x] Step 7: Progress restructure (summary, Body · Training · Reviews, top 5 records)
 - [ ] Step 8: Exercises as a category grid with search
 - [ ] Step 9: owner “Needs attention” as action cards
 - **Done when:** member Home fits in about 1.5 phone screens, no internal terms on member screens, no demo controls with presenter mode off, Progress is at most 2 screens before the tabs.

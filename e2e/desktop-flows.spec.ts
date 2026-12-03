@@ -88,7 +88,7 @@ for (const width of WIDTHS) {
       expect(bench.sets.map((s) => s.reps)).toEqual([10, 10, 8]);
 
       // Back to the app through the navigation, and Progress now counts it.
-      expect(await completed()).toBe(before + 1);
+      await expect.poll(completed).toBe(before + 1);
       await noSideways(page, "Progress after the workout");
       expect(problems).toEqual([]);
     });

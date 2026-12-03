@@ -6,10 +6,11 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR
 
 const card = (page: Page, name: string | RegExp) => page.getByRole("region", { name });
 
-/** Opens the collapsed “More charts” section, where the charts that don’t belong to an active goal wait. */
-const openMore = async (page: Page) => {
-  const summary = page.locator("summary", { hasText: /^More charts/ });
-  if (!(await summary.evaluate((el) => (el.parentElement as HTMLDetailsElement).open))) await summary.click();
+/** Switches between Body and Training, the two parts of Progress that hold charts. */
+const goTab = async (page: Page, tab: "Body" | "Training") => {
+  const link = page.getByRole("navigation", { name: "Section" }).getByRole("link", { name: tab });
+  if ((await link.getAttribute("aria-current")) !== "page") await link.click();
+  await expect(link).toHaveAttribute("aria-current", "page");
 };
 
 const clearMeasurements = (page: Page, memberId: string) =>
@@ -59,21 +60,28 @@ test.describe("Progress: Arjun", () => {
     await expect(card(page, "Weight")).toBeVisible();
   });
 
-  test("has the Progress and Reviews tabs, the date range row, and every chart", async ({ page }) => {
-    await openMore(page);
-    await expect(page.getByRole("navigation", { name: "Section" }).getByRole("link")).toHaveText(["Progress", "Reviews"]);
+  test("has the Body, Training and Reviews tabs, the date range row, and every chart", async ({ page }) => {
+    await expect(page.getByRole("navigation", { name: "Section" }).getByRole("link")).toHaveText(["Body", "Training", "Reviews"]);
     const range = page.getByRole("radiogroup", { name: "Date range" });
     await expect(range.getByRole("radio")).toHaveText(["4 weeks", "12 weeks", "6 months", "All time"]);
     await expect(range.getByRole("radio", { name: "12 weeks" })).toHaveAttribute("aria-checked", "true");
-    for (const name of ["Weight", "Measurements", "Strength", "Weekly volume", "Attendance", "Workout completion", "Personal records", "Goals", "Progress photos"]) await expect(card(page, name)).toBeVisible();
+    for (const name of ["Weight", "Measurements", "Goals", "Progress photos"]) await expect(card(page, name)).toBeVisible();
+    for (const name of ["Strength", "Weekly volume", "Attendance"]) await expect(card(page, name)).toHaveCount(0);
+    await goTab(page, "Training");
+    await expect(page).toHaveURL(/\/m\/progress\?tab=training$/);
+    for (const name of ["Strength", "Weekly volume", "Attendance", "Workout completion", "Personal records"]) await expect(card(page, name)).toBeVisible();
+    for (const name of ["Weight", "Measurements", "Goals"]) await expect(card(page, name)).toHaveCount(0);
   });
 
   test("each chart shows baseline, latest and change", async ({ page }) => {
-    await openMore(page);
-    for (const name of ["Weight", "Measurements", "Strength", "Weekly volume", "Attendance", "Workout completion"]) {
-      const c = card(page, name);
-      for (const label of ["Baseline", "Latest", "Change"]) await expect(c.getByText(label, { exact: true })).toBeVisible();
+    for (const [tab, names] of [["Body", ["Weight", "Measurements"]], ["Training", ["Strength", "Weekly volume", "Attendance", "Workout completion"]]] as const) {
+      await goTab(page, tab);
+      for (const name of names) {
+        const c = card(page, name);
+        for (const label of ["Baseline", "Latest", "Change"]) await expect(c.getByText(label, { exact: true })).toBeVisible();
+      }
     }
+    await goTab(page, "Body");
     const weight = card(page, "Weight");
     await expect(weight.getByText("Change", { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText(/^[+−]?\d+(\.\d)?$/);
     await expect(weight.getByText(/^kg, (down|up|no change)$/)).toBeVisible();
@@ -87,11 +95,12 @@ test.describe("Progress: Arjun", () => {
     expect(await baseline()).not.toBe(twelve);
     await expect(page.getByRole("radio", { name: "4 weeks" })).toHaveAttribute("aria-checked", "true");
     await page.getByRole("radio", { name: "All time" }).click();
+    await goTab(page, "Training");
     await expect(card(page, "Workout completion").getByText(/% completed, \d+ of \d+ scheduled\./)).toBeVisible();
   });
 
   test("a week with no data is a gap, and the readout says so instead of showing zero", async ({ page }) => {
-    await openMore(page);
+    await goTab(page, "Training");
     const volume = card(page, "Weekly volume");
     const chart = volume.getByRole("group", { name: /^Weekly volume, all exercises/ });
     await chart.focus();
@@ -103,6 +112,7 @@ test.describe("Progress: Arjun", () => {
   });
 
   test("completion counts partial, skipped and not logged apart, and they add up to the scheduled workouts", async ({ page }) => {
+    await goTab(page, "Training");
     const c = card(page, "Workout completion");
     const summary = await c.getByText(/% completed, \d+ of \d+ scheduled\./).textContent();
     const scheduled = Number(/of (\d+) scheduled/.exec(summary!)![1]);
@@ -114,7 +124,7 @@ test.describe("Progress: Arjun", () => {
 
   test("every chart has a table view with the same numbers, and says who entered each weight", async ({ page }) => {
     const weight = card(page, "Weight");
-    await weight.getByText("View as table").click();
+    await weight.getByRole("button", { name: "View as table" }).click();
     const table = weight.getByRole("table", { name: "Weight readings" });
     await expect(table.getByRole("columnheader")).toHaveText(["Date", "Weight (kg)", "Entered by"]);
     await expect(table.getByRole("cell", { name: "Meera Joshi" }).first()).toBeVisible();
@@ -131,20 +141,29 @@ test.describe("Progress: Arjun", () => {
   });
 
   test("measurements switch between kinds, and strength between exercises", async ({ page }) => {
-    await openMore(page);
     const m = card(page, "Measurements");
     await expect(m.getByRole("radio")).toHaveText(["Waist", "Body fat"]);
     await m.getByRole("radio", { name: "Body fat" }).click();
     await expect(m.getByText(/^%, (down|up|no change)$/)).toBeVisible();
+    await goTab(page, "Training");
     const s = card(page, "Strength");
     await s.getByLabel("Exercise").selectOption({ label: "Back squat" });
     await expect(s.getByRole("img", { name: /^Back squat, best set: \d+ readings/ })).toBeVisible();
   });
 
-  test("the trophy shelf has one tile for each exercise, newest first, and each opens its history of records", async ({ page }) => {
+  test("the trophy shelf shows the top five exercises, newest first, with See all, and each tile opens its history of records", async ({ page }) => {
+    await goTab(page, "Training");
     const shelf = card(page, "Personal records");
     const tiles = shelf.getByRole("button", { name: /up from/ });
-    expect(await tiles.count()).toBeGreaterThanOrEqual(4);
+    const total = await tiles.count();
+    expect(total).toBeGreaterThanOrEqual(4);
+    expect(total).toBeLessThanOrEqual(5);
+    const seeAll = shelf.getByRole("button", { name: /^See all \d+$/ });
+    if (await seeAll.count()) {
+      await seeAll.click();
+      expect(await tiles.count()).toBeGreaterThan(5);
+      await shelf.getByRole("button", { name: "Show fewer" }).click();
+    }
     const names = await tiles.evaluateAll((els) => els.map((e) => e.querySelector("span")?.nextElementSibling?.textContent ?? ""));
     expect(new Set(names).size).toBe(names.length); // never two tiles for one exercise
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -179,61 +198,55 @@ test.describe("Progress: Arjun", () => {
 });
 
 test.describe("Progress layout", () => {
-  test("key stats come first, then the chart of the weight goal, then completion, then More charts collapsed", async ({ page }) => {
+  test("the summary and the active goal come before the tabs, in at most two phone screens", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await signInAs(page, "u_member_arjun", "/m/progress");
     await expect(card(page, "Weight")).toBeVisible();
     const order = await page.evaluate(() => {
       const top = (el: Element | null) => el?.getBoundingClientRect().top ?? Infinity;
-      const region = (name: string) => [...document.querySelectorAll("section")].find((s) => s.getAttribute("aria-label") === name || s.querySelector("h2")?.textContent === name) ?? null;
-      return { stats: top(region("Key stats")), weight: top(region("Weight")), completion: top(region("Workout completion")), more: top([...document.querySelectorAll("summary")].find((x) => x.textContent?.startsWith("More charts")) ?? null), records: top(region("Personal records")) };
+      return { stats: top(document.querySelector('section[aria-label="Key stats"]')), goal: top(document.querySelector('section[aria-label="Active goal"]')), tabs: top(document.querySelector('nav[aria-label="Section"]')), weight: top([...document.querySelectorAll("section")].find((x) => x.querySelector("h2")?.textContent === "Weight") ?? null) };
     });
-    expect(order.stats).toBeLessThan(order.weight);
-    expect(order.weight).toBeLessThan(order.completion);
-    expect(order.completion).toBeLessThan(order.more);
-    expect(order.more).toBeLessThan(order.records);
+    expect(order.stats).toBeLessThan(order.goal);
+    expect(order.goal).toBeLessThan(order.tabs);
+    expect(order.tabs).toBeLessThan(order.weight);
+    expect(order.tabs).toBeLessThanOrEqual(844 * 2);
     const stats = card(page, "Key stats");
     for (const label of ["Weight", "Workouts completed", "Visits", "Personal records"]) await expect(stats.getByText(label, { exact: true })).toBeVisible();
     await expect(stats.getByText(/^(Down|Up) [\d.]+ kg in this range$/)).toBeVisible();
     await expect(stats.getByText(/^\d+ of \d+ scheduled$/)).toBeVisible();
+    const goal = card(page, "Active goal");
+    await expect(goal).toContainText("Reach 78 kg");
+    await expect(goal.getByRole("progressbar")).toBeVisible();
   });
 
-  test("the charts that are not linked to an active goal wait under More charts, collapsed", async ({ page }) => {
+  test("Body holds the weight and measurement charts, goals and photos; Training holds the rest, and the tab is in the address", async ({ page }) => {
     await signInAs(page, "u_member_arjun", "/m/progress");
-    await expect(card(page, "Weight")).toBeVisible();
-    for (const name of ["Measurements", "Strength", "Weekly volume", "Attendance"]) await expect(card(page, name)).toBeHidden();
-    await openMore(page);
-    for (const name of ["Measurements", "Strength", "Weekly volume", "Attendance"]) await expect(card(page, name)).toBeVisible();
-    await expect(page.locator("summary", { hasText: "More charts" }).locator("span")).toHaveText("4");
-  });
-
-  test("More charts is remembered for each member on this device", async ({ page }) => {
-    await signInAs(page, "u_member_arjun", "/m/progress");
-    await expect(card(page, "Weight")).toBeVisible();
-    await openMore(page);
-    await expect(card(page, "Attendance")).toBeVisible();
-    await expect.poll(() => page.evaluate(() => localStorage.getItem("ember.progress.moreCharts.u_member_arjun"))).toBe("1");
+    await expect(page).toHaveURL(/\/m\/progress$/);
+    await expect(page.getByRole("navigation", { name: "Section" }).getByRole("link", { name: "Body" })).toHaveAttribute("aria-current", "page");
+    await goTab(page, "Training");
+    await expect(page).toHaveURL(/tab=training$/);
     await page.reload();
-    await expect(card(page, "Attendance")).toBeVisible(); // still open for Arjun
-    await signInAs(page, "u_member_priya", "/m/progress");
-    await expect(card(page, "Workout completion")).toBeVisible();
-    await expect(card(page, "Attendance")).toBeVisible(); // her goal is sessions a week, so attendance comes first
-    await expect(card(page, "Strength")).toBeHidden(); // and she has not opened More charts
-    await signInAs(page, "u_member_arjun", "/m/progress");
-    await expect(card(page, "Attendance")).toBeVisible(); // and Arjun’s choice is still there
-    await page.locator("summary", { hasText: "More charts" }).click();
-    await expect.poll(() => page.evaluate(() => localStorage.getItem("ember.progress.moreCharts.u_member_arjun"))).toBe("0");
-    await page.reload();
-    await expect(card(page, "Weight")).toBeVisible();
-    await expect(card(page, "Attendance")).toBeHidden();
+    await expect(card(page, "Weekly volume")).toBeVisible(); // the tab survives a reload
+    await page.getByRole("navigation", { name: "Section" }).getByRole("link", { name: "Reviews" }).click();
+    await expect(page).toHaveURL(/\/m\/progress\/reviews$/);
+    await expect(page.getByRole("navigation", { name: "Section" }).getByRole("link", { name: "Reviews" })).toHaveAttribute("aria-current", "page");
   });
 
-  test("a member with no active goals sees every chart under More charts, after completion", async ({ page }) => {
+  test("Priya’s goal is sessions a week, so Training opens on Attendance, then completion", async ({ page }) => {
+    await signInAs(page, "u_member_priya", "/m/progress?tab=training");
+    const order = await page.evaluate(() => {
+      const top = (name: string) => [...document.querySelectorAll("section")].find((x) => x.querySelector("h2")?.textContent === name)?.getBoundingClientRect().top ?? Infinity;
+      return { attendance: top("Attendance"), completion: top("Workout completion") };
+    });
+    expect(order.attendance).toBeLessThan(order.completion);
+  });
+
+  test("a member with no active goals sees no goal row, and every chart is still reachable", async ({ page }) => {
     await signInAs(page, "u_member_sneha", "/m/progress");
-    await expect(card(page, "Workout completion")).toBeVisible();
-    await expect(card(page, "Weight")).toBeHidden();
-    await openMore(page);
     await expect(card(page, "Weight")).toBeVisible();
-    await expect(page.locator("summary", { hasText: "More charts" }).locator("span")).toHaveText("5");
+    await expect(card(page, "Active goal")).toHaveCount(0);
+    await goTab(page, "Training");
+    await expect(card(page, "Workout completion")).toBeVisible();
   });
 
   test("a strength goal puts the strength chart first, opened on its exercise", async ({ page }) => {
@@ -254,11 +267,12 @@ test.describe("Progress layout", () => {
         tx.onerror = () => reject(tx.error);
       };
     }));
-    await page.reload();
+    await page.goto("/m/progress?tab=training");
     const strength = card(page, "Strength");
     await expect(strength).toBeVisible();
     await expect(strength.getByLabel("Exercise")).toHaveValue("ex_back_squat");
-    await expect(card(page, "Weight")).toBeHidden();
+    const first = await page.evaluate(() => [...document.querySelectorAll("section h2")].map((h) => h.textContent).find((t) => ["Strength", "Weekly volume", "Attendance", "Workout completion"].includes(t ?? "")));
+    expect(first).toBe("Strength");
   });
 });
 
@@ -305,9 +319,8 @@ test.describe("Log your weight and measurements", () => {
     await sheet.getByLabel("How it was measured (optional)").fill("Smart scale");
     await sheet.getByRole("button", { name: "Save body fat" }).click();
     await expect(page.getByText("Body fat saved")).toBeVisible();
-    await openMore(page);
     await card(page, "Measurements").getByRole("radio", { name: "Body fat" }).click();
-    await card(page, "Measurements").getByText("View as table").click();
+    await card(page, "Measurements").getByRole("button", { name: "View as table" }).click();
     await expect(card(page, "Measurements").getByRole("cell", { name: "Smart scale" })).toBeVisible();
   });
 
@@ -472,15 +485,15 @@ test.describe("Progress: empty and failing states", () => {
     await waitForTraining(page);
     await clearMeasurements(page, "mem_sneha");
     await page.reload();
-    await openMore(page);
     await expect(page.getByText(/No weight entries in this range/)).toBeVisible();
     await expect(card(page, "Measurements")).toContainText("No measurements yet");
+    await expect(card(page, "Goals")).toContainText("No goals yet");
+    await expect(card(page, "Weight").getByText("Baseline", { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText("–");
+    await goTab(page, "Training");
     await expect(card(page, "Strength")).toContainText("Strength shows here once you log a workout with weights");
     await expect(card(page, "Weekly volume")).toContainText("No workouts with weights in this range");
     await expect(card(page, "Workout completion")).toContainText("No scheduled workouts have passed");
     await expect(card(page, "Personal records")).toContainText("Your first record appears");
-    await expect(card(page, "Goals")).toContainText("No goals yet");
-    await expect(card(page, "Weight").getByText("Baseline", { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText("–");
   });
 
   test("shows a loading placeholder, and an error with a retry", async ({ page }) => {

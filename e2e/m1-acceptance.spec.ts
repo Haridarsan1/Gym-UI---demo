@@ -68,8 +68,7 @@ test("M1 acceptance: a member signs in, trains, sees progress, books, renews, ch
   expect(await completedCount()).toBe(before + 1);
   await expect(page.getByRole("heading", { name: "Progress", level: 1 })).toBeVisible();
   await noSideways("Progress");
-  const more = page.locator("summary", { hasText: /^More charts/ });
-  if (!(await more.evaluate((el) => (el.parentElement as HTMLDetailsElement).open))) await more.click();
+  await page.getByRole("navigation", { name: "Section" }).getByRole("link", { name: "Training" }).click();
   await expect(page.getByRole("region", { name: "Workout completion" })).toBeVisible();
 
   // 4. Book a session with the member’s own trainer, and see the credit move.
