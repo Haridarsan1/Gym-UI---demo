@@ -112,12 +112,12 @@ test.describe("reviews live inside Progress", () => {
   test("Progress has a Reviews section, reachable by tab, and Progress stays the active tab", async ({ page }) => {
     await signInAs(page, "u_member_arjun", "/m/progress");
     const section = page.getByRole("navigation", { name: "Section" });
-    await expect(section.getByRole("link")).toHaveText(["Progress", "Reviews"]);
+    await expect(section.getByRole("link")).toHaveText(["Body", "Training", "Reviews"]);
     await section.getByRole("link", { name: "Reviews" }).click();
     await expect(page).toHaveURL(/\/m\/progress\/reviews$/);
     await expect(page.getByRole("heading", { name: "Reviews and check-ins", level: 1 })).toBeVisible();
     await expect(main(page).getByRole("link", { name: "Progress", exact: true })).toHaveAttribute("aria-current", "page");
-    await section.getByRole("link", { name: "Progress" }).click();
+    await section.getByRole("link", { name: "Body" }).click();
     await expect(page.getByRole("heading", { name: "Progress", level: 1 })).toBeVisible();
   });
 });
