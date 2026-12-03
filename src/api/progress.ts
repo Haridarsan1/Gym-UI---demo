@@ -4,10 +4,10 @@ import { assertCan } from "@/api/context";
 import { ApiError } from "@/api/errors";
 import { openMember } from "@/api/member";
 import { viewSensitive } from "@/api/sensitive";
-import { currentFor, recordTargetsReached } from "@/api/goals";
+import { goalView, recordTargetsReached, type GoalView } from "@/api/goals";
 import { addDays, daysBetween, istDateOf, weekStart } from "@/domain/dates";
 import {
-  MEMBER_MEASUREMENTS, effectiveMeasurements, goalProgress, loadedExercises, targetReachedAt, measurementError, measurementInfo, recordTimeline, strengthSeries, weekList, weeklyAttendance, weeklyCompletion,
+  MEMBER_MEASUREMENTS, effectiveMeasurements, loadedExercises, measurementError, measurementInfo, recordTimeline, strengthSeries, weekList, weeklyAttendance, weeklyCompletion,
   weeklyVolume, type MemberMeasurementKind, type StrengthPoint, type WeekCompletion,
 } from "@/domain/progress";
 import type { Goal, Measurement, TrainerReview } from "@/domain/types";
@@ -24,6 +24,8 @@ const finished = (l: { status: string }) => l.status === "completed" || l.status
 
 const MEASURED = new Set<string>(MEMBER_MEASUREMENTS.map((m) => m.kind));
 
+export type { GoalView };
+
 export interface ProgressMeasurement {
   id: string;
   kind: string;
@@ -36,25 +38,6 @@ export interface ProgressMeasurement {
   source: Measurement["source"];
 }
 
-export interface GoalView {
-  id: string;
-  title: string;
-  status: Goal["status"];
-  unit: string;
-  baseline?: number;
-  target: number;
-  targetDate: string;
-  /** Days to the target date; negative once it has passed. */
-  daysLeft: number;
-  current?: number;
-  fraction: number | null;
-  /** The metric the goal is measured on, so Progress can show its chart first. */
-  metric: string;
-  /** When a reading or workout first reached the target. The goal stays Active until the trainer confirms Achieved. */
-  targetReachedOn?: string;
-  achievedOn?: string;
-  history: Array<{ date: string; note: string }>;
-}
 
 export interface ProgressData {
   today: string;
@@ -127,33 +110,8 @@ export async function getProgress(session: Session | null): Promise<ProgressData
   };
 }
 
-/** The goal Home shows: the soonest active one, or none. Reads only what the goal needs. */
-export async function getHomeGoal(session: Session | null): Promise<GoalView | null> {
-  const c = await openMember(session);
-  for (const a of ["goal.read", "measurement.read", "workoutlog.read"] as const) assertCan(c.principal, a, c.resource);
-  const [goals, rows, logs] = await Promise.all([
-    db.goals.where("memberId").equals(c.memberId).filter((g) => g.status === "active").toArray(),
-    db.measurements.where("memberId").equals(c.memberId).toArray(),
-    db.workoutLogs.where("memberId").equals(c.memberId).toArray(),
-  ]);
-  const readings = effectiveMeasurements(rows.filter((r) => r.kind !== "progress_photo"));
-  const views = goals.map((g) => goalView(g, c.today, readings, logs)).sort((a, b) => a.targetDate.localeCompare(b.targetDate));
-  return views[0] ?? null;
-}
-
 const rank = (s: Goal["status"]) => ({ active: 0, achieved: 1, revised: 2, closed: 3 })[s];
 
-function goalView(g: Goal, today: string, readings: Measurement[], logs: Parameters<typeof strengthSeries>[0]): GoalView {
-  const current = currentFor(g.metric, readings, logs, today);
-  const p = goalProgress(g, current);
-  const last = g.history.at(-1);
-  const reachedAt = g.status === "active" ? targetReachedAt(g.history) : undefined;
-  return {
-    id: g.id, title: g.title, metric: g.metric, status: g.status, unit: g.unit, baseline: g.baseline, target: g.target, targetDate: g.targetDate, daysLeft: daysBetween(today, g.targetDate), current,
-    fraction: g.status === "achieved" ? 1 : p.fraction, targetReachedOn: reachedAt ? istDateOf(reachedAt) : undefined,
-    achievedOn: g.status === "achieved" && last ? istDateOf(last.at) : undefined, history: g.history.map((h) => ({ date: istDateOf(h.at), note: h.note })),
-  };
-}
 
 // ── Logging a measurement (P01) ─────────────────────────────────────────────────────────────────
 

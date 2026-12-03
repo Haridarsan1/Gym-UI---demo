@@ -1,6 +1,9 @@
 import { db } from "@/demo/db";
-import { weekStart, addDays } from "@/domain/dates";
-import { MEMBER_MEASUREMENTS, STRENGTH_METRICS, TARGET_REACHED, goalProgress, strengthSeries, targetReachedAt } from "@/domain/progress";
+import { assertCan } from "@/api/context";
+import { openMember } from "@/api/member";
+import type { Session } from "@/app/session";
+import { weekStart, addDays, daysBetween, istDateOf } from "@/domain/dates";
+import { effectiveMeasurements, MEMBER_MEASUREMENTS, STRENGTH_METRICS, TARGET_REACHED, goalProgress, strengthSeries, targetReachedAt } from "@/domain/progress";
 import type { Goal, Measurement, WorkoutLog } from "@/domain/types";
 
 const MEASURED = new Set<string>(MEMBER_MEASUREMENTS.map((m) => m.kind));
@@ -39,4 +42,51 @@ export async function recordTargetsReached(args: { memberId: string; userId: str
     reached.push(updated);
   }
   return reached;
+}
+
+// A goal as the member sees it. Lives here, not in progress.ts, so Home can load it without the forms’ schemas.
+export interface GoalView {
+  id: string;
+  title: string;
+  status: Goal["status"];
+  unit: string;
+  baseline?: number;
+  target: number;
+  targetDate: string;
+  /** Days to the target date; negative once it has passed. */
+  daysLeft: number;
+  current?: number;
+  fraction: number | null;
+  /** The metric the goal is measured on, so Progress can show its chart first. */
+  metric: string;
+  /** When a reading or workout first reached the target. The goal stays Active until the trainer confirms Achieved. */
+  targetReachedOn?: string;
+  achievedOn?: string;
+  history: Array<{ date: string; note: string }>;
+}
+
+export function goalView(g: Goal, today: string, readings: Measurement[], logs: Parameters<typeof strengthSeries>[0]): GoalView {
+  const current = currentFor(g.metric, readings, logs, today);
+  const p = goalProgress(g, current);
+  const last = g.history.at(-1);
+  const reachedAt = g.status === "active" ? targetReachedAt(g.history) : undefined;
+  return {
+    id: g.id, title: g.title, metric: g.metric, status: g.status, unit: g.unit, baseline: g.baseline, target: g.target, targetDate: g.targetDate, daysLeft: daysBetween(today, g.targetDate), current,
+    fraction: g.status === "achieved" ? 1 : p.fraction, targetReachedOn: reachedAt ? istDateOf(reachedAt) : undefined,
+    achievedOn: g.status === "achieved" && last ? istDateOf(last.at) : undefined, history: g.history.map((h) => ({ date: istDateOf(h.at), note: h.note })),
+  };
+}
+
+/** The goal Home shows: the soonest active one, or none. Reads only what the goal needs. */
+export async function getHomeGoal(session: Session | null): Promise<GoalView | null> {
+  const c = await openMember(session);
+  for (const a of ["goal.read", "measurement.read", "workoutlog.read"] as const) assertCan(c.principal, a, c.resource);
+  const [goals, rows, logs] = await Promise.all([
+    db.goals.where("memberId").equals(c.memberId).filter((g) => g.status === "active").toArray(),
+    db.measurements.where("memberId").equals(c.memberId).toArray(),
+    db.workoutLogs.where("memberId").equals(c.memberId).toArray(),
+  ]);
+  const readings = effectiveMeasurements(rows.filter((r) => r.kind !== "progress_photo"));
+  const views = goals.map((g) => goalView(g, c.today, readings, logs)).sort((a, b) => a.targetDate.localeCompare(b.targetDate));
+  return views[0] ?? null;
 }

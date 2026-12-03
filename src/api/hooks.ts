@@ -35,7 +35,7 @@ export function useToday() {
 /** The member’s soonest active goal, for Home. */
 export function useHomeGoal() {
   const { session } = useSession();
-  return useQuery({ queryKey: ["member", session?.userId, "home-goal"], queryFn: async () => (await import("@/api/progress")).getHomeGoal(session), enabled: !!session, retry, staleTime: 15_000 });
+  return useQuery({ queryKey: ["member", session?.userId, "home-goal"], queryFn: async () => (await import("@/api/goals")).getHomeGoal(session), enabled: !!session, retry, staleTime: 15_000 });
 }
 
 /** Demo only: staff the owner invited, for the role switcher. */
