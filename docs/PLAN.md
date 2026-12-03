@@ -435,7 +435,7 @@ The audit, decisions, schema and server layout are in [docs/BACKEND.md](BACKEND.
 Product plan: [docs/PRODUCT_PLAN.md](PRODUCT_PLAN.md) (wins over older docs on product and UX; the architecture rules in `CLAUDE.md` still apply). Build notes: [docs/milestones/M7.md](milestones/M7.md). Work is on one branch per phase (`m7-phase1-polish`, …); nothing is pushed to `main` without approval.
 
 **Phase 1: polish and foundations** (branch `m7-phase1-polish`)
-- [ ] Step 1: UX rules in `CLAUDE.md`
+- [x] Step 1: UX rules in `CLAUDE.md`
 - [ ] Step 2: naming and member navigation (Home · Plan · Book · Progress · Me); Book holds personal training
 - [ ] Step 3: presenter mode (demo controls hidden by default)
 - [ ] Step 4: shared `Stat` with trends, on the owner dashboard and member Progress

@@ -58,6 +58,25 @@ Add the `test` and `e2e` scripts in milestone M0 if they don’t exist yet.
 - Every list has a loading skeleton, an empty state that says what to do next, and an error state with a retry.
 - Respect `prefers-reduced-motion`: no animation, same information.
 
+## UX rules (M7, from `docs/PRODUCT_PLAN.md` section 3; every screen, every phase)
+
+1. **One main action per screen.** Each Home has one “do this now” card, visually stronger than the rest. Everything else is secondary.
+2. **Numbers first, words second.** A card shows a big number or status, an icon and a label of about 6 words or fewer. Explanations go behind an info tap (ⓘ), a sheet or a tooltip, never in a paragraph on the card.
+3. **Copy budget.** Card subtitle at most 60 characters. Empty-state text at most 2 short sentences. The main screen never explains how a chart is calculated.
+4. **Summaries, then “See all”.** A Home or overview shows 3 to 5 items per list. Long lists live on their own screen with search and filters.
+5. **Always say what changed.** Every key number shows its trend against the previous equal period (▲ 12% vs last month), green or red by whether the direction is good for that metric. No previous value means no trend, never 0%.
+6. **Alerts are actions.** “19 memberships end soon” comes with a button that does the work, not “See the report”.
+7. **Celebrate real achievements** (workout done, record, streak milestone, goal, member saved). Short and skippable.
+8. **No dead ends.** Every empty state gives a next step. Do not add a control (a bell, a tab) before what it opens exists.
+9. **Faces, not just names.** Where staff see members, show a photo or coloured initials.
+10. **Plain words.** No internal terms in member-facing text: no “version 2”, “PT”, “ledger”, “idempotent”, “gateway event”. Say “Updated plan”, “Personal training”, “Sessions left”.
+11. **Thumb first.** Member and trainer screens are designed at 360 to 412 px first, with primary buttons in the bottom half.
+12. **Fast.** Real content or a skeleton within 1 s on a mid-range Android. No full-screen spinners.
+
+**Visual direction.** Keep Ember colours and soft-3D buttons, but vary card weight (one dark hero card, normal cards, flat list rows) so the hierarchy shows. Use the accent for one thing per screen: the main action. Category colours (strength, cardio, mobility, class) are the same chips everywhere. Never use photos of real public figures. Demo-only controls (failing payments, replaying events) show only in presenter mode.
+
+**Member names (M7).** Tabs are Home, Plan, Book, Progress, Me. Say “Personal training”, not “PT”; “Previous plans”, not “Earlier plans”; “Exercises” for the library.
+
 ## Responsive rules (every area, every screen)
 
 **Three layouts, the same in every area** (member, trainer, desk, finance, owner, admin). Tailwind’s `sm` and `lg` are the breakpoints; `useBreakpoint()` and `useMediaQuery(MEDIA.…)` in `src/design/useMediaQuery.ts` agree with them.
