@@ -41,7 +41,7 @@ export function HomeRows({ t }: { t: TodayData }) {
             to="/m/progress"
             icon={<Target className="h-4 w-4" aria-hidden="true" />}
             label={goal.title}
-            detail={pct === undefined || left === undefined ? `Target ${numberText(goal.target)} ${goal.unit}` : `${pct}%, ${numberText(left)} ${goal.unit} to go`}
+            detail={pct !== undefined && pct >= 100 ? "Target reached" : pct === undefined || left === undefined ? `Target ${numberText(goal.target)} ${goal.unit}` : `${pct}%, ${numberText(left)} ${goal.unit} to go`}
           />
         )}
         <Row
