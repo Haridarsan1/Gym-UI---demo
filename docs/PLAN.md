@@ -430,9 +430,35 @@ The audit, decisions, schema and server layout are in [docs/BACKEND.md](BACKEND.
 - [ ] MFA for owners and platform admins (S04)
 - [ ] Switch from the demo API to HTTP (the same signatures in `src/api/`)
 
-### M7 · Release 2
+### M7 · Product polish and retention
 
-- [ ] Classes and waitlists · [ ] Leads and trials · [ ] Reports that need them: leads and conversions, class utilisation (attended seats over offered seats) and class no-shows (O06, O07) · [ ] Equipment and incidents · [ ] Notification settings · [ ] Advanced analytics · [ ] Automated reconciliation
+Product plan: [docs/PRODUCT_PLAN.md](PRODUCT_PLAN.md) (wins over older docs on product and UX; the architecture rules in `CLAUDE.md` still apply). Build notes: [docs/milestones/M7.md](milestones/M7.md). Work is on one branch per phase (`m7-phase1-polish`, …); nothing is pushed to `main` without approval.
+
+**Phase 1: polish and foundations** (branch `m7-phase1-polish`)
+- [ ] Step 1: UX rules in `CLAUDE.md`
+- [ ] Step 2: naming and member navigation (Home · Plan · Book · Progress · Me); Book holds personal training
+- [ ] Step 3: presenter mode (demo controls hidden by default)
+- [ ] Step 4: shared `Stat` with trends, on the owner dashboard and member Progress
+- [ ] Step 5: copy pass on member and trainer screens
+- [ ] Step 6: member Home hero and compact rows, goal on Home
+- [ ] Step 7: Progress restructure (summary, Body · Training · Reviews, top 5 records)
+- [ ] Step 8: Exercises as a category grid with search
+- [ ] Step 9: owner “Needs attention” as action cards
+- **Done when:** member Home fits in about 1.5 phone screens, no internal terms on member screens, no demo controls with presenter mode off, Progress is at most 2 screens before the tabs.
+
+- [ ] Phase 2: notifications inbox, WhatsApp links, member photos, richer seed
+- [ ] Phase 3: retention engine (at-risk score, nudges, freeze instead of quit, owner Retention screen)
+- [ ] Phase 4: floor slot booking, check-out, crowd meter
+- [ ] Phase 5: classes and waitlists (was in Release 2)
+- [ ] Phase 6: leads, trials, referrals (was in Release 2)
+- [ ] Phase 7: engagement (challenges, streak milestones, share card, first day, client wins)
+- [ ] Phase 8: multi-branch comparison, set-up checklist, final demo scenarios
+
+### M8 · Release 2
+
+Classes and waitlists and leads and trials are built in M7 phases 5 and 6, with their reports (leads and conversions, class utilisation as attended seats over offered seats, class no-shows: O06, O07).
+
+- [ ] Equipment and incidents · [ ] Notification settings · [ ] Advanced analytics · [ ] Automated reconciliation
 
 ---
 
