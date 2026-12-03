@@ -46,9 +46,9 @@ export function HomeRows({ t }: { t: TodayData }) {
         )}
         <Row
           to="/m/program"
-          icon={<Flame className="h-4 w-4" aria-hidden="true" />}
+          icon={<Flame className="h-4 w-4 text-w-accent-fg" aria-hidden="true" />}
           label={t.streakPaused ? "Streak paused" : planned ? `${done} of ${planned} workouts this week` : "No workouts this week"}
-          detail={t.streakWeeks > 0 ? `${t.streakWeeks} ${t.streakWeeks === 1 ? "week" : "weeks"} in a row` : undefined}
+          detail={t.streakWeeks > 0 ? `${t.streakWeeks}-week streak` : undefined}
         />
         {(b || t.credits.available > 0) && (
           <Row

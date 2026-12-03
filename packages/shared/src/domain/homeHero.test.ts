@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookingIsSoon, homeHero, type HeroFacts } from "@/domain/homeHero";
+import { bookingIsSoon, endingSoonBanner, homeHero, type HeroFacts } from "@/domain/homeHero";
 
 const NOW = "2026-11-17T06:30:00.000Z";
 const at = (hours: number, length = 1) => ({ startsAt: new Date(Date.parse(NOW) + hours * 3_600_000).toISOString(), endsAt: new Date(Date.parse(NOW) + (hours + length) * 3_600_000).toISOString() });
@@ -38,5 +38,20 @@ describe("homeHero priority", () => {
   it("falls back to no plan, then a rest day", () => {
     expect(homeHero(facts({ plan: { state: "no_plan" } }))).toBe("no_plan");
     expect(homeHero(facts({ plan: { state: "rest" } }))).toBe("rest");
+  });
+  it("takes the hero for an overdue invoice and for a membership ending in 3 days or less", () => {
+    expect(homeHero(facts({ plan: { state: "workout" }, overdue: true }))).toBe("membership");
+    expect(homeHero(facts({ plan: { state: "workout" }, daysLeft: 3 }))).toBe("membership");
+    expect(homeHero(facts({ plan: { state: "workout" }, daysLeft: 0 }))).toBe("membership");
+  });
+  it("leaves the workout as the hero when the membership ends in 4 to 14 days, and shows a banner", () => {
+    for (const daysLeft of [4, 14]) {
+      expect(homeHero(facts({ plan: { state: "workout" }, daysLeft }))).toBe("workout");
+      expect(endingSoonBanner({ membershipStatus: "active", daysLeft })).toBe(true);
+    }
+    expect(endingSoonBanner({ membershipStatus: "active", daysLeft: 3 })).toBe(false);
+    expect(endingSoonBanner({ membershipStatus: "active", daysLeft: 15 })).toBe(false);
+    expect(endingSoonBanner({ membershipStatus: "frozen", daysLeft: 8 })).toBe(false);
+    expect(endingSoonBanner({ membershipStatus: "active" })).toBe(false);
   });
 });

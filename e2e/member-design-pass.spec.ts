@@ -80,8 +80,16 @@ test.describe("Today: Arjun, design pass", () => {
     await page.reload();
     const card = page.getByRole("complementary", { name: "Membership ending soon" });
     await expect(card).toContainText("ends in 3 days");
+    await expect(page.getByRole("region", { name: "Upper body and core" })).toHaveCount(0); // 3 days or less takes the hero
     await expect(card.getByRole("link", { name: "Renew" })).toHaveAttribute("href", "/m/membership?renew=1");
     await expect(card).toHaveCSS("background-color", "rgb(245, 239, 225)");
+    await endMembershipIn(page, 8);
+    await page.reload();
+    // 4 to 14 days: a compact banner with Renew, and the workout stays the hero.
+    const banner = page.getByRole("complementary", { name: "Membership ending soon" });
+    await expect(banner).toContainText("Ends in 8 days");
+    await expect(banner.getByRole("link", { name: "Renew" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Upper body and core" })).toBeVisible();
     await endMembershipIn(page, 15);
     await page.reload();
     await expect(page.getByRole("complementary", { name: "Membership ending soon" })).toHaveCount(0);

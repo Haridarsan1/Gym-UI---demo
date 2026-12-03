@@ -1,16 +1,18 @@
 import { CalendarClock, Receipt, Snowflake } from "lucide-react";
 import type { TodayData } from "@/api/member";
 import { Button3DLink } from "@/design/Button3D";
+import { endingSoonBanner } from "@/domain/homeHero";
 import { formatDate, formatDayMonth, formatRupees } from "@/lib/when";
 
 /** Things that need attention before anything else, each with the action to take. Calm: money and access are never shown in red. */
 export function Notices({ t }: { t: TodayData }) {
   const m = t.membership;
-  const endsSoon = m?.status === "active" && m.daysLeft !== undefined && m.daysLeft >= 0 && m.daysLeft <= 14 && !m.renewedFrom;
-  const ending = endsSoon && !t.dues;
+  const banner = endingSoonBanner({ membershipStatus: m?.status ?? null, daysLeft: m?.renewedFrom ? undefined : m?.daysLeft });
+  const ending = banner && !t.dues;
+  const dueInHero = !!t.dues?.overdue && m?.status === "active";
   return (
     <div className="space-y-3 empty:hidden">
-      {t.dues && (
+      {t.dues && !dueInHero && (
         <aside aria-label="Payment due" className="rounded-2xl border border-w-champagne/40 bg-w-champagne-soft px-4 py-4 text-w-champagne-fg">
           <div className="flex items-start gap-3">
             <Receipt className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
@@ -25,18 +27,14 @@ export function Notices({ t }: { t: TodayData }) {
           </Button3DLink>
         </aside>
       )}
-      {endsSoon && t.dues && m && (
+      {banner && t.dues && m && !dueInHero && (
         <p className="px-1 text-[0.95rem] text-w-muted">Your membership ends on {formatDayMonth(m.endsOn!)}. You can renew once this is paid.</p>
       )}
       {ending && m && (
-        <aside aria-label="Membership ending soon" className="rounded-2xl border border-w-champagne/40 bg-w-champagne-soft px-4 py-4 text-w-champagne-fg">
-          <div className="flex items-start gap-3">
-            <CalendarClock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-            <p className="text-[0.95rem]">
-              Your membership {m.daysLeft === 0 ? "ends today" : `ends ${m.daysLeft === 1 ? "tomorrow" : `in ${m.daysLeft} days`}`}, on {formatDate(m.endsOn!)}.
-            </p>
-          </div>
-          <Button3DLink to="/m/membership?renew=1" className="mt-3 w-full">
+        <aside aria-label="Membership ending soon" className="flex items-center gap-3 rounded-2xl border border-w-champagne/40 bg-w-champagne-soft px-4 py-2.5 text-w-champagne-fg">
+          <CalendarClock className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <p className="min-w-0 flex-1 text-[0.95rem]">Ends in {m.daysLeft} days, on {formatDate(m.endsOn!)}.</p>
+          <Button3DLink to="/m/membership?renew=1">
             Renew
           </Button3DLink>
         </aside>

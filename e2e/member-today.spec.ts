@@ -36,7 +36,7 @@ test.describe("Today: Arjun (a workout today)", () => {
   test("shows the week and the streak in one row, and the days of the week", async ({ page }) => {
     const rows = glance(page);
     await expect(rows.getByText("0 of 4 workouts this week")).toBeVisible();
-    await expect(rows.getByText(/^\d+ weeks in a row$/)).toBeVisible();
+    await expect(rows.getByText(/^\d+-week streak$/)).toBeVisible();
     await expect(rows.getByRole("list", { name: "Days this week" })).toBeVisible();
   });
 
@@ -65,32 +65,25 @@ test.describe("Today: Arjun (a workout today)", () => {
 });
 
 test.describe("Today: other states", () => {
-  test("Priya: a rest day, the raised button is the check-in pass, and an overdue invoice is shown calmly", async ({ page, isMobile }) => {
+  test("Priya: an overdue invoice takes the hero, shown calmly, with one Pay button", async ({ page, isMobile }) => {
     await signInAs(page, "u_member_priya", "/m");
-    const hero = card(page, "Rest day");
-    await expect(hero.getByText(/^Your next workout is Wed 18 Nov: Full body B\. Rest is part of the plan\.$/)).toBeVisible();
+    const due = page.getByRole("complementary", { name: "Payment due" });
+    await expect(due.getByRole("heading", { name: "An invoice is overdue" })).toBeVisible();
+    await expect(due).toContainText("₹2,950 on invoice");
+    await expect(due).toContainText("due 4 days ago.");
+    await expect(due.getByRole("link")).toHaveText(["Pay ₹2,950"]);
+    await expect(due.getByRole("link", { name: "Pay ₹2,950" })).toHaveAttribute("href", /^\/m\/membership\?pay=inv_/);
+    await expect(page.getByLabel("Payment due")).toHaveCount(1); // not shown twice
+    await expect(card(page, "Rest day")).toHaveCount(0);
     if (!isMobile) {
       await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Check-in pass" })).toBeVisible();
     } else {
       await expect(page.getByRole("main").getByRole("link", { name: "Check-in pass", exact: true })).toBeVisible();
     }
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Start today’s workout/ })).toHaveCount(0);
-    const due = page.getByLabel("Payment due");
-    await expect(due).toContainText("of ₹2,950 was due 4 days ago.");
-    await expect(due.getByRole("link", { name: "Pay ₹2,950" })).toHaveAttribute("href", /^\/m\/membership\?pay=inv_/);
-    // Pay is the only button; the renewal waits until it is paid.
+    // The renewal waits until it is paid.
     await expect(page.getByRole("complementary", { name: "Membership ending soon" })).toHaveCount(0);
-    await expect(page.getByText(/^Your membership ends on \d{1,2} \w{3}\. You can renew once this is paid\.$/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Renew" })).toHaveCount(0);
-    // The rest day has one action, full width on a phone.
-    const actions = hero.getByRole("link");
-    await expect(actions).toHaveText(["Book a session"]);
-    const box = (await hero.boundingBox())!;
-    const phone = (page.viewportSize()?.width ?? 1440) < 640;
-    const b = (await actions.first().boundingBox())!;
-    if (phone) expect(b.width).toBeGreaterThan(box.width - 60);
-    expect(b.height).toBeGreaterThanOrEqual(44);
-    await expect(actions.first()).toHaveAttribute("href", "/m/book");
     // Money is never shown in red.
     expect(await due.evaluate((el) => getComputedStyle(el).color)).not.toMatch(/rgb\((1[6-9]\d|2\d\d), ([0-5]?\d), ([0-5]?\d)\)/);
   });
@@ -109,7 +102,7 @@ test.describe("Today: other states", () => {
     const hero = card(page, "Your plan is on its way");
     await expect(hero).toContainText("Coach Meera is putting your plan together.");
     await expect(page.getByRole("region", { name: "At a glance" }).getByText("No workouts this week")).toBeVisible();
-    await expect(page.getByText(/weeks? in a row/)).toHaveCount(0);
+    await expect(page.getByText(/-week streak/)).toHaveCount(0);
   });
 });
 
