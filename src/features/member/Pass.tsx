@@ -109,7 +109,7 @@ function PassContent({ d }: { d: PassData }) {
               <Sun className="mt-0.5 h-5 w-5 shrink-0 text-w-accent-fg" aria-hidden="true" />
               <div>
                 <h2 id="bright-title" className="font-bold text-w-ink">Turn your brightness up</h2>
-                <p className="mt-0.5 text-[0.95rem] text-w-muted">A bright screen is read faster at the door. Raise your phone’s brightness before you scan. A browser can’t do that for you.</p>
+                <p className="mt-0.5 text-[0.95rem] text-w-muted">A bright screen scans faster. Raise your brightness first.</p>
               </div>
             </div>
             <Switch id="stay-awake" checked={awake} onChange={setAwake} label="Keep my screen on" description="While this pass is open, your screen stays awake so it doesn’t go dark at the door." />

@@ -439,7 +439,7 @@ Product plan: [docs/PRODUCT_PLAN.md](PRODUCT_PLAN.md) (wins over older docs on p
 - [x] Step 2: naming and member navigation (Home · Plan · Book · Progress · Me); Book holds personal training
 - [x] Step 3: presenter mode (demo controls hidden by default)
 - [x] Step 4: shared `Stat` with trends, on the owner dashboard and member Progress
-- [ ] Step 5: copy pass on member and trainer screens
+- [x] Step 5: copy pass on member and trainer screens
 - [ ] Step 6: member Home hero and compact rows, goal on Home
 - [ ] Step 7: Progress restructure (summary, Body · Training · Reviews, top 5 records)
 - [ ] Step 8: Exercises as a category grid with search

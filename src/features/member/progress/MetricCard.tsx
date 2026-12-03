@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { formatValue } from "@/design/charts/scale";
+import { InfoTip } from "@/design/InfoTip";
 import type { Point } from "@/domain/progress";
 import { formatDayMonth } from "@/lib/when";
 
@@ -29,9 +30,9 @@ export function MetricCard({ id, title, hint, stats, children }: { id: string; t
   return (
     <section aria-labelledby={id} className="w-card p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
-        <div>
+        <div className="flex items-center gap-2">
           <h2 id={id} className="text-lg font-bold tracking-tight text-w-ink">{title}</h2>
-          {hint && <p className="mt-0.5 text-sm text-w-muted">{hint}</p>}
+          {hint && <InfoTip label={`About ${title.toLowerCase()}`}>{hint}</InfoTip>}
         </div>
       </div>
       <div className="mt-4">{stats}</div>

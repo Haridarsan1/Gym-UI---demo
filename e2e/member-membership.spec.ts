@@ -24,7 +24,7 @@ test.describe("Membership: Arjun", () => {
     await expect(plan).toContainText("Active");
     await expect(plan).toContainText("Valid until 8 Dec 2026 (21 days left)");
     await expect(plan.getByRole("list", { name: "What your plan includes" }).getByRole("listitem")).toHaveText(["Unlimited visits for 30 days", "Every branch", "2 personal-training sessions", "8 classes"]);
-    await expect(plan).toContainText("Agreed when you joined: ₹3,500 plus 18% GST");
+    await expect(plan).toContainText("Price agreed at joining: ₹3,500 plus 18% GST");
     expect(await hasHorizontalScroll(page)).toBe(false);
   });
 

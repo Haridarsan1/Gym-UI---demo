@@ -40,7 +40,7 @@ export function PreferencesCard({ p }: { p: ProfileData }) {
             </li>
           ))}
         </ul>
-        <p className="rounded-xl bg-w-surface-alt px-3.5 py-2.5 text-sm text-w-muted">Receipts and payment confirmations always come to you, because they are your records. Offers and news are under Consent.</p>
+        <p className="rounded-xl bg-w-surface-alt px-3.5 py-2.5 text-sm text-w-muted">Receipts and payment confirmations always reach you. Offers are under Consent.</p>
       </section>
 
       <section aria-labelledby="theme-title" className="w-card space-y-3 p-5 sm:p-6">

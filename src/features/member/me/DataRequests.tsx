@@ -55,7 +55,7 @@ export function DataRequests({ p }: { p: ProfileData }) {
     <section aria-labelledby="data-title" className="w-card space-y-4 p-5 sm:p-6">
       <div>
         <h2 id="data-title" className="text-lg font-bold text-w-ink">Your data</h2>
-        <p className="mt-0.5 text-[0.95rem] text-w-muted">You can ask the gym for a copy of what it holds about you, or ask for it to be deleted. The gym answers under its retention policy.</p>
+        <p className="mt-0.5 text-[0.95rem] text-w-muted">Ask for a copy of your data, or for it to be deleted.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Button3D variant="white" onClick={() => open("export")}>
