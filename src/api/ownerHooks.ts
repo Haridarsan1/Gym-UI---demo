@@ -8,6 +8,12 @@ export function useDashboard(q: import("@/api/dashboard").DashboardQuery) {
   return useQuery({ queryKey: ["owner", session?.userId, "dashboard", q], queryFn: async () => (await import("@/api/dashboard")).getDashboard(session, q), enabled: !!session, retry, staleTime: 0, placeholderData: keepPreviousData });
 }
 
+export function useRemindOverdue() {
+  const { session } = useSession();
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: async (i: { branchId?: string }) => (await import("@/api/dues")).remindOverdue(session, i), onSuccess: () => qc.invalidateQueries({ queryKey: ["owner", session?.userId] }) });
+}
+
 export function useReport(q: import("@/api/reports").ReportQuery | null) {
   const { session } = useSession();
   return useQuery({ queryKey: ["owner", session?.userId, "report", q], queryFn: async () => (await import("@/api/reports")).getReport(session, q!), enabled: !!session && !!q, retry, staleTime: 0, placeholderData: keepPreviousData });

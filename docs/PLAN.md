@@ -443,7 +443,7 @@ Product plan: [docs/PRODUCT_PLAN.md](PRODUCT_PLAN.md) (wins over older docs on p
 - [x] Step 6: member Home hero and compact rows, goal on Home
 - [x] Step 7: Progress restructure (summary, Body · Training · Reviews, top 5 records)
 - [x] Step 8: Exercises as a category grid with search
-- [ ] Step 9: owner “Needs attention” as action cards
+- [x] Step 9: owner “Needs attention” as action cards
 - **Done when:** member Home fits in about 1.5 phone screens, no internal terms on member screens, no demo controls with presenter mode off, Progress is at most 2 screens before the tabs.
 
 - [ ] Phase 2: notifications inbox, WhatsApp links, member photos, richer seed
