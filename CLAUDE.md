@@ -5,9 +5,10 @@ Ember is gym management software for Indian gyms: one role-based web app for pla
 **Confirmed decisions:** demo mode first (no real backend yet), members log in with phone + OTP or email + password, no mascot, email-only messages.
 
 **Read these first, every session:**
-1. `docs/REQUIREMENTS.md`: the product requirements. Requirement IDs (T01, W03, M05, A01…) are the source of truth.
-2. `docs/PLAN.md`: what to build, in which order, and the current checklist. Read it every session; it is kept short.
-3. `docs/milestones/M<n>.md`: the detailed build notes for the milestone and area you are working on (M0 to M5 so far). Read the one you need, not all of them. When a milestone is finished, move its step notes there and leave one line per item in `docs/PLAN.md`.
+1. `docs/PRODUCT_PLAN.md`: the source of truth for product and UX. `docs/EMBER_MASTER_PRODUCT_UX_IMPLEMENTATION_SPEC.md` is reference only (its light/dark tokens stay); where they conflict, `docs/PRODUCT_PLAN.md` wins. Keep soft-3D Ember buttons as `docs/PRODUCT_PLAN.md` §3 says.
+2. `docs/REQUIREMENTS.md`: the product requirements. Requirement IDs (T01, W03, M05, A01…) are the source of truth.
+3. `docs/PLAN.md`: what to build, in which order, and the current checklist. Read it every session; it is kept short.
+4. `docs/milestones/M<n>.md`: the detailed build notes for the milestone and area you are working on (M0 to M5 so far). Read the one you need, not all of them. When a milestone is finished, move its step notes there and leave one line per item in `docs/PLAN.md`.
 
 ## How to work
 
