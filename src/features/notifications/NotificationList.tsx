@@ -105,7 +105,7 @@ export function NotificationList({ onNavigate }: { onNavigate?: () => void }) {
                       <span className="mt-0.5 block text-xs text-w-muted">{n.body}</span>
                     ) : null}
                     <span className="mt-1 block text-[11px] text-w-muted">
-                      {istDateOf(n.createdAt) === today ? formatTime(n.createdAt) : formatDate(n.createdAt)}
+                      {istDateOf(n.createdAt) === today ? formatTime(n.createdAt) : formatDate(istDateOf(n.createdAt))}
                     </span>
                   </span>
                 </button>
