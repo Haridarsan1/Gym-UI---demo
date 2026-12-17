@@ -18,6 +18,7 @@ const implemented = {
   review: lazy(() => import("@/features/trainer/Review")),
   log: lazy(() => import("@/features/trainer/Log")),
   templates: lazy(() => import("@/features/trainer/Templates")),
+  me: lazy(() => import("@/features/trainer/Me")),
 };
 
 export default function TrainerArea() {

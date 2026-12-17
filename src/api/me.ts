@@ -10,6 +10,8 @@ import type { Branch, Tenant } from "@/domain/types";
 export interface Me {
   userId: string;
   name: string;
+  email?: string;
+  phone?: string;
   role: Session["role"];
   tenant: Pick<Tenant, "id" | "name" | "logoUrl"> | null;
   /** Branches this person can work in. Owners see all of them. */
@@ -29,6 +31,8 @@ export async function getMe(session: Session | null): Promise<Me> {
   return {
     userId: principal.userId,
     name: user?.name ?? "",
+    email: user?.email,
+    phone: user?.phone,
     role: principal.role,
     tenant: tenant ? { id: tenant.id, name: tenant.name, logoUrl: tenant.logoUrl } : null,
     branches: branches.map(({ id, name }) => ({ id, name })),
