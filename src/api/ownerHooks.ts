@@ -98,6 +98,7 @@ export function useCommsActions() {
     retry: useMutation({ mutationFn: async (i: { id: string }) => (await api()).retryEmail(session, i), onSuccess: done }),
     retryAll: useMutation({ mutationFn: async (i: { branchId?: string }) => (await api()).retryAllFailed(session, i), onSuccess: done }),
     template: useMutation({ mutationFn: async (i: import("@/api/communications").SaveTemplateInput) => (await api()).saveTemplate(session, i), onSuccess: done }),
+    whatsappTemplate: useMutation({ mutationFn: async (i: import("@/api/communications").SaveWhatsAppTemplateInput) => (await api()).saveWhatsAppTemplate(session, i), onSuccess: done }),
     failure: useMutation({ mutationFn: async (on: boolean) => (await api()).setEmailFailure(session, on), onSuccess: done }),
   };
 }

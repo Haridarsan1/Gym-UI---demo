@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Mail, Send } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { useCommsActions, useCommunications } from "@/api/ownerHooks";
-import type { AudienceView, CommunicationsView, LogRow, TemplateView } from "@/api/communications";
+import type { AudienceView, CommunicationsView, LogRow, TemplateView, WhatsAppTemplateView } from "@/api/communications";
 import { isApiError } from "@/api/errors";
 import { Button3D } from "@/design/Button3D";
 import { QueryBoundary } from "@/design/QueryBoundary";
@@ -18,6 +18,7 @@ import { cn } from "@/lib/format";
 import { formatDate, formatTime } from "@/lib/when";
 import { usePresenter } from "@/app/presenter";
 import { TemplateEditor } from "@/features/owner/comms/TemplateEditor";
+import { WhatsAppTemplateEditor } from "@/features/owner/comms/WhatsAppTemplateEditor";
 
 const STATUSES = [{ id: "all", label: "All" }, { id: "failed", label: "Failed" }, { id: "skipped", label: "Not sent" }, { id: "sent", label: "Sent" }] as const;
 const PAGE = 25;
@@ -55,6 +56,7 @@ function Loaded({ v, q, more }: { v: CommunicationsView; q: { branchId?: string;
   const toast = useToast();
   const [group, setGroup] = useState<AudienceView | null>(null);
   const [template, setTemplate] = useState<TemplateView | null>(null);
+  const [waTemplate, setWaTemplate] = useState<WhatsAppTemplateView | null>(null);
   const [row, setRow] = useState<LogRow | null>(null);
   const [error, setError] = useState<string>();
   const set = (patch: Record<string, string | null>) => { const n = new URLSearchParams(params); for (const [k, val] of Object.entries(patch)) (val ? n.set(k, val) : n.delete(k)); setParams(n, { replace: true }); };
@@ -120,6 +122,31 @@ function Loaded({ v, q, more }: { v: CommunicationsView; q: { branchId?: string;
         </ul>
       </section>
 
+      <section aria-labelledby="wa-tpl-title" className="space-y-3">
+        <h2 id="wa-tpl-title" className="text-lg font-bold">WhatsApp templates</h2>
+        <ul aria-label="WhatsApp wording" className="grid gap-3 md:grid-cols-2">
+          {v.whatsappTemplates.map((t) => (
+            <li key={t.id} className="clay flex min-w-0 items-start justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <h3 className="font-bold">
+                  {t.title}
+                  {t.custom && <span className="ml-2 text-sm font-semibold text-ember-800">Edited</span>}
+                </h3>
+                <p className="line-clamp-2 break-words text-[0.95rem] text-clay-muted">{t.preview}</p>
+              </div>
+              <Button3D
+                variant="white"
+                size="md"
+                onClick={() => setWaTemplate(t)}
+                aria-label={`${v.canEditTemplates ? "Edit" : "Preview"} the ${t.title} WhatsApp template`}
+              >
+                {v.canEditTemplates ? "Edit" : "Preview"}
+              </Button3D>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section aria-labelledby="log-title" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 id="log-title" className="text-lg font-bold">Delivery log</h2>
@@ -148,6 +175,7 @@ function Loaded({ v, q, more }: { v: CommunicationsView; q: { branchId?: string;
         )}
       </Sheet>
       <Sheet open={!!template} onClose={() => setTemplate(null)} label={template ? `Email: ${template.title}` : "Email"}>{template && <TemplateEditor key={template.id} t={template} canEdit={v.canEditTemplates} onClose={() => setTemplate(null)} />}</Sheet>
+      <Sheet open={!!waTemplate} onClose={() => setWaTemplate(null)} label={waTemplate ? `WhatsApp: ${waTemplate.title}` : "WhatsApp"}>{waTemplate && <WhatsAppTemplateEditor key={waTemplate.id} t={waTemplate} canEdit={v.canEditTemplates} onClose={() => setWaTemplate(null)} />}</Sheet>
       <Sheet open={!!row} onClose={() => setRow(null)} label="Email">
         {row && (
           <div className="space-y-3 p-5">

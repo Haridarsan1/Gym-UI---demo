@@ -8,6 +8,7 @@ import { repos, type GymRepos } from "@/api/repo";
 import { buildAuditEvent } from "@/domain/audit";
 import { addDays, daysBetween, istDateOf, istDayRange } from "@/domain/dates";
 import { SAMPLE, TEMPLATES, templateDef, validateTemplate, type GymTemplateId, type Placeholder } from "@/domain/emailTemplates";
+import { fillTemplate, validateWhatsAppTemplate, WHATSAPP_SAMPLE, WHATSAPP_TEMPLATES, WHATSAPP_VAR_ABOUT, whatsappTemplateDef, whatsappWordingFor, type WhatsAppTemplateId, type WhatsAppVarKey } from "@/domain/whatsapp";
 import { can } from "@/domain/permissions";
 import { enteredOk } from "@/domain/checkin";
 import type { EmailLogEntry, Member, Membership } from "@/domain/types";
@@ -24,6 +25,7 @@ const REMINDER_DAYS = 14;
 const QUIET_DAYS = 14;
 
 export interface TemplateView { sample: Record<Placeholder, string>; id: GymTemplateId; title: string; about: string; rule: string; placeholders: Array<{ key: Placeholder; about: string }>; subject: string; body: string; custom: boolean; defaultSubject: string; defaultBody: string; preview: { subject: string; body: string } }
+export interface WhatsAppTemplateView { id: WhatsAppTemplateId; title: string; about: string; placeholders: Array<{ key: WhatsAppVarKey; about: string }>; body: string; custom: boolean; defaultBody: string; preview: string; sample: Record<WhatsAppVarKey, string> }
 export interface AudienceView { id: "renewal" | "inactive" | "offers"; title: string; template: GymTemplateId; total: number; willSend: number; noEmail: number; optedOut: number; noConsent: number }
 export interface LogRow { id: string; at: string; to?: string; name: string; kind: "member" | "staff"; channel: "email" | "whatsapp"; template: string; subject: string; body: string; status: EmailLogEntry["status"]; detail?: string; attempts: number; canRetry: boolean }
 export interface CommunicationsView {
@@ -32,6 +34,7 @@ export interface CommunicationsView {
   /** The demo’s mail server is set to refuse mail. */
   emailFails: boolean;
   templates: TemplateView[];
+  whatsappTemplates: WhatsAppTemplateView[];
   audiences: AudienceView[];
   counts: { all: number; sent: number; skipped: number; failed: number };
   rows: LogRow[];
@@ -126,6 +129,12 @@ export async function getCommunications(session: Session | null, q: CommsQuery =
       const w = wordingFor(d.tenant, t.id);
       return { id: t.id, title: t.title, about: t.about, rule: t.rule, placeholders: t.placeholders.map((key) => ({ key, about: ({ first_name: "The member’s first name", gym: "The gym’s name", plan: "Their plan", ends_on: "The date it ends", days: "Days left, or days since their last visit", invite_link: "The link that opens their login set-up", amount_due: "The amount due, with GST", invoice: "The invoice number", due_on: "The date it was due", last_visit: "The date of their last visit" } as Record<Placeholder, string>)[key] })), subject: w.subject, body: w.body, custom: w.custom, defaultSubject: t.subject, defaultBody: t.body, preview: render(w, { ...SAMPLE, gym: d.tenant?.name ?? SAMPLE.gym }), sample: { ...SAMPLE, gym: d.tenant?.name ?? SAMPLE.gym } };
     }),
+    whatsappTemplates: WHATSAPP_TEMPLATES.map((t): WhatsAppTemplateView => {
+      const w = whatsappWordingFor(d.tenant, t.id);
+      const sample = { ...WHATSAPP_SAMPLE, gym: d.tenant?.name ?? WHATSAPP_SAMPLE.gym };
+      const filled = fillTemplate(w.body, sample);
+      return { id: t.id, title: t.title, about: t.about, placeholders: t.placeholders.map((key) => ({ key, about: WHATSAPP_VAR_ABOUT[key] })), body: w.body, custom: w.custom, defaultBody: t.body, preview: filled.ok ? filled.text : w.body, sample };
+    }),
     audiences: AUDIENCES.map((a) => audienceView(a, c.today, d)),
     counts, matching: filtered.length, failedRetryable: mine.filter((e) => e.status === "failed" && (e.attempts ?? 1) < MAX_ATTEMPTS).length,
     rows: filtered.slice(0, limit).map((e): LogRow => ({
@@ -165,6 +174,37 @@ export async function saveTemplate(session: Session | null, raw: SaveTemplateInp
     else delete updated.emailTemplates;
     await tx.gym.save(updated);
     await tx.audit.append(buildAuditEvent(c.principal, { action: "communication.template", entityType: "email_template", entityId: input.id, details: { template: def.title, change: reset ? "back to Ember’s wording" : "edited", from: { subject: before.subject, body: before.body }, to: { subject: input.subject, body: input.body } } }, auditId, now()));
+    return { custom: !reset, repeated: false };
+  });
+}
+
+const WhatsAppTemplateInput = z.object({ id: z.enum(["payment_reminder", "renewal_reminder", "booking_confirmed"]), body: z.string(), key: z.string().min(8) });
+export type SaveWhatsAppTemplateInput = z.input<typeof WhatsAppTemplateInput>;
+
+/** Changes the gym’s wording for one WhatsApp template. */
+export async function saveWhatsAppTemplate(session: Session | null, raw: SaveWhatsAppTemplateInput): Promise<{ custom: boolean; repeated: boolean }> {
+  const parsed = WhatsAppTemplateInput.safeParse(raw);
+  if (!parsed.success) throw new ApiError("invalid", "Check the wording and try again.");
+  const input = parsed.data;
+  const c = await openOwner(session, "communication.template");
+  const def = whatsappTemplateDef(input.id)!;
+  const err = validateWhatsAppTemplate(input.body);
+  if (err) throw new ApiError("invalid", err);
+  return repos.transaction(c.tenantId, async (tx) => {
+    const auditId = `ae_wtpl_${input.key}`;
+    if (await tx.audit.get(auditId)) return { custom: !!(await tx.gym.get())?.whatsappTemplates?.[input.id], repeated: true };
+    const tenant = (await tx.gym.get())!;
+    const before = whatsappWordingFor(tenant, input.id);
+    const reset = input.body.trim() === def.body;
+    if (before.body === input.body.trim()) return { custom: before.custom, repeated: false };
+    const next = { ...(tenant.whatsappTemplates ?? {}) };
+    if (reset) delete next[input.id];
+    else next[input.id] = { body: input.body.trim() };
+    const updated = { ...tenant };
+    if (Object.keys(next).length) updated.whatsappTemplates = next;
+    else delete updated.whatsappTemplates;
+    await tx.gym.save(updated);
+    await tx.audit.append(buildAuditEvent(c.principal, { action: "communication.template", entityType: "whatsapp_template", entityId: input.id, details: { template: def.title, change: reset ? "back to Ember’s wording" : "edited", from: before.body, to: input.body.trim() } }, auditId, now()));
     return { custom: !reset, repeated: false };
   });
 }
