@@ -12,6 +12,7 @@ const implemented = {
   tenant: lazy(() => import("@/features/admin/TenantDetail")),
   support: lazy(() => import("@/features/admin/Support")),
   "saas-plans": lazy(() => import("@/features/admin/SaasPlans")),
+  notifications: lazy(() => import("@/features/notifications/NotificationsPage")),
 };
 
 export default function AdminArea() {

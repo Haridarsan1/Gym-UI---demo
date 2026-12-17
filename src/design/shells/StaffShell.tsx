@@ -11,6 +11,7 @@ import { useCan, useSession } from "@/app/SessionContext";
 import { useSignOut } from "@/app/useSessionActions";
 import { Dialog } from "@/design/Dialog";
 import { AvatarMenu } from "@/design/shells/AvatarMenu";
+import { NotificationBell } from "@/design/shells/NotificationBell";
 import { ThemeToggleButton } from "@/design/ThemeToggle";
 import { NAV_PAD, NavRail, NavSidebar, type NavGroup } from "@/design/shells/AppNav";
 import { BranchProvider } from "@/design/shells/BranchContext";
@@ -117,6 +118,7 @@ export function StaffShell({ area }: { area: StaffArea }) {
                 <span className="sr-only sm:not-sr-only">Search</span>
                 <kbd className="ml-1 hidden rounded-md border border-w-border bg-w-surface-alt px-1.5 py-0.5 text-[11px] font-sans text-w-muted sm:inline">⌘K</kbd>
               </button>
+              <NotificationBell area={area} />
               <ThemeToggleButton className="lg:hidden" tooltipAlign="end" />
               <div className="shrink-0 sm:hidden">
                 <AvatarMenu />

@@ -20,6 +20,7 @@ const implemented = {
   subscription: lazy(() => import("@/features/owner/Subscription")),
   audit: lazy(() => import("@/features/owner/AuditLog")),
   settings: lazy(() => import("@/features/owner/Settings")),
+  notifications: lazy(() => import("@/features/notifications/NotificationsPage")),
 };
 
 export default function OwnerArea() {

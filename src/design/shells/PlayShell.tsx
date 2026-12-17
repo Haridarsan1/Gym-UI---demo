@@ -9,6 +9,7 @@ import { railLabel } from "@/app/screens";
 import { useCan, useSession } from "@/app/SessionContext";
 import { QrCode, ListChecks, Dumbbell } from "lucide-react";
 import { AvatarMenu } from "@/design/shells/AvatarMenu";
+import { NotificationBell } from "@/design/shells/NotificationBell";
 import { ThemeToggleButton } from "@/design/ThemeToggle";
 import { NAV_PAD, NavRail, NavSidebar, type NavEntry, type NavGroup, type RaisedNav } from "@/design/shells/AppNav";
 import { useMe } from "@/api/hooks";
@@ -94,12 +95,16 @@ export function PlayShell({ area, todaysWorkout }: { area: "member" | "trainer";
         </>
       )}
       {!immersive && (
-        <header className="print-hide sticky top-0 z-30 border-b border-w-border bg-w-canvas/95 backdrop-blur sm:hidden">
-          <div className="mx-auto flex h-16 max-w-2xl items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top,0px)]">
-            {brand(false)}
+        <header className="print-hide sticky top-0 z-30 border-b border-w-border bg-w-canvas/95 backdrop-blur">
+          <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top,0px)] sm:px-8 lg:px-10">
+            <div className="sm:hidden">{brand(false)}</div>
+            <div className="hidden sm:block" />
             <div className="flex items-center gap-2">
-              {area === "trainer" && <ThemeToggleButton />}
-              <AvatarMenu />
+              <NotificationBell area={area} />
+              {area === "trainer" && <ThemeToggleButton className="sm:hidden" />}
+              <div className="sm:hidden">
+                <AvatarMenu />
+              </div>
             </div>
           </div>
         </header>

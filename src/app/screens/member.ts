@@ -1,5 +1,5 @@
 /** The member area’s screens (docs/PLAN.md section 4). Loaded with the member area only. */
-import { Activity, CalendarDays, Dumbbell, LibraryBig, Home, Map as MapIcon, QrCode, ReceiptText, Star, Trophy, UserCog, Wallet } from "lucide-react";
+import { Activity, Bell, CalendarDays, Dumbbell, LibraryBig, Home, Map as MapIcon, QrCode, ReceiptText, Star, Trophy, UserCog, Wallet } from "lucide-react";
 import type { ScreenDef } from "@/app/screens";
 
 export const memberScreens: ScreenDef[] = [
@@ -19,4 +19,5 @@ export const memberScreens: ScreenDef[] = [
   { id: "pass", title: "Check-in pass", label: "Check-in pass", path: "pass", req: ["M05"], summary: "Your personal QR code for the front desk, and your last check-ins.", action: "checkin.read", icon: QrCode, place: "menu" },
   { id: "reviews", title: "Reviews and check-ins", label: "Reviews", path: "progress/reviews", req: ["P04", "T06"], summary: "Reviews your trainer shared with you, and a short form to tell them about effort, recovery and anything in the way. Reached from Progress.", action: "review.read", icon: Star, place: "sub", parent: "progress" },
   { id: "me", title: "Me", label: "Me", side: "Me", short: "Me", path: "me", req: ["S04", "O04"], summary: "Your profile, what you have agreed to (photos, assessments, marketing), how we contact you, and a request for your data.", action: "member.read", icon: UserCog, place: "tab" },
+  { id: "notifications", title: "Notifications", path: "notifications", req: ["O04"], summary: "Your inbox of booking, plan, review, and billing updates.", icon: Bell, place: "sub", parent: "today" },
 ];

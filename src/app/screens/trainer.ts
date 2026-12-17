@@ -1,5 +1,5 @@
 /** The trainer area’s screens (docs/PLAN.md section 4). Loaded with the trainer area only. */
-import { BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FileText, Home, ListChecks, Sparkles, UserCog, Users } from "lucide-react";
+import { Bell, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FileText, Home, ListChecks, Sparkles, UserCog, Users } from "lucide-react";
 import type { ScreenDef } from "@/app/screens";
 
 export const trainerScreens: ScreenDef[] = [
@@ -14,4 +14,5 @@ export const trainerScreens: ScreenDef[] = [
   { id: "templates", title: "Templates", path: "library/templates", req: ["W02"], summary: "Your own program templates and the ones shared across the gym.", action: "template.manage", icon: FileText, place: "sub", parent: "exercises" },
   { id: "builder", title: "Program builder", label: "Programs", path: "library/programs", req: ["W02", "T03", "T06"], summary: "Build a program by week and day, set sets, reps, load and rest, preview it as the member sees it, and publish a new version.", action: "workoutplan.write", icon: Sparkles, place: "sub", parent: "exercises" },
   { id: "me", title: "Me", label: "Profile and preferences", path: "me", req: ["S04"], summary: "Your profile and notification preferences.", icon: UserCog, place: "menu" },
+  { id: "notifications", title: "Notifications", path: "notifications", req: ["O04"], summary: "Client workouts, PRs, missed sessions, and expiring credits.", icon: Bell, place: "sub", parent: "today" },
 ];

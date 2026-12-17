@@ -21,6 +21,7 @@ const implemented = {
   "day-close": lazy(() => import("@/features/desk/DayClose")),
   "desk-bookings": lazy(() => import("@/features/desk/Bookings")),
   "new-member": lazy(() => import("@/features/desk/NewMember")),
+  notifications: lazy(() => import("@/features/notifications/NotificationsPage")),
 };
 
 export default function DeskArea() {

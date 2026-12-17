@@ -1,5 +1,5 @@
 /** The owner area’s screens (docs/PLAN.md section 4). Loaded with the owner area only. */
-import { BarChart3, Building2, FileSpreadsheet, Gauge, History, LayoutDashboard, MessageSquare, Settings, ShieldCheck, Tags, UserCog, Users } from "lucide-react";
+import { BarChart3, Bell, Building2, FileSpreadsheet, Gauge, History, LayoutDashboard, MessageSquare, Settings, ShieldCheck, Tags, UserCog, Users } from "lucide-react";
 import type { ScreenDef } from "@/app/screens";
 
 export const ownerScreens: ScreenDef[] = [
@@ -15,4 +15,5 @@ export const ownerScreens: ScreenDef[] = [
   { id: "subscription", title: "Subscription", path: "subscription", req: ["S02"], summary: "Your Ember plan, how much of each limit you use, your features, billing dates and software invoices. Separate from member billing.", action: "subscription.view", icon: Gauge, place: "side", group: "Account" },
   { id: "audit", title: "Audit log", path: "audit", req: ["S05"], summary: "Who changed memberships, refunds, credits, permissions and sensitive records, and when.", action: "audit.read", icon: History, place: "side", group: "Account" },
   { id: "settings", title: "Settings", path: "settings", req: ["R02"], summary: "Gym profile, logo, GSTIN, currency and time zone.", action: "settings.manage", icon: Settings, place: "side", group: "Account" },
+  { id: "notifications", title: "Notifications", path: "notifications", req: ["O04"], summary: "Daily branch summaries and large refund requests.", icon: Bell, place: "sub", parent: "dashboard" },
 ];

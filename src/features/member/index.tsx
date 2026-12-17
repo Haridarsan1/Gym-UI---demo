@@ -24,6 +24,7 @@ const implemented = {
   progress: lazy(() => import("@/features/member/Progress")),
   reviews: lazy(() => import("@/features/member/Reviews")),
   "workout-complete": lazy(() => import("@/features/member/WorkoutComplete")),
+  notifications: lazy(() => import("@/features/notifications/NotificationsPage")),
 };
 
 export default function MemberArea() {
