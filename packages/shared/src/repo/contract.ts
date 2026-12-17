@@ -294,10 +294,13 @@ export function describeRepoContract(name: string, make: () => RepoHarness): voi
         expect(page1.map((x) => x.id)).toEqual([n3.id, n2.id]);
         expect(page2.map((x) => x.id)).toEqual([n1.id]);
 
-        await a.notifications.markRead(n3.id);
+        await a.notifications.markRead("u_mem_a", n3.id);
+        expect(await a.notifications.unreadCount("u_mem_a")).toBe(2);
+        // User B in the same gym cannot mark user A's notification read.
+        await a.notifications.markRead("u_mem_other", n2.id);
         expect(await a.notifications.unreadCount("u_mem_a")).toBe(2);
         // Marking a gym A notification from gym B does nothing.
-        await b.notifications.markRead(n2.id);
+        await b.notifications.markRead("u_mem_a", n2.id);
         expect(await a.notifications.unreadCount("u_mem_a")).toBe(2);
 
         await a.notifications.markAllRead("u_mem_a");

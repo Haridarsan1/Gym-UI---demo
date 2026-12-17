@@ -44,9 +44,9 @@ export const notifications = (t: string): NotificationRepo => ({
     return all.slice(offset, offset + limit);
   },
   unreadCount: (userId) => db.notifications.where("[tenantId+recipientUserId]").equals([t, userId]).filter((r) => r.readAt === null).count(),
-  markRead: async (id) => {
+  markRead: async (recipientUserId, id) => {
     const row = own(t, await db.notifications.get(id));
-    if (!row || row.readAt !== null) return;
+    if (!row || row.recipientUserId !== recipientUserId || row.readAt !== null) return;
     await db.notifications.update(id, { readAt: new Date().toISOString() });
   },
   markAllRead: async (userId) => {

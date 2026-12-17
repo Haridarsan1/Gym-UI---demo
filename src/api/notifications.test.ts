@@ -49,7 +49,7 @@ describe("notifications events and scoping", () => {
     const opts = await getTrainerOptions(arjun);
     const coach = opts.trainers[0]!;
     const sched = await getTrainerSchedule(arjun, coach.trainerId);
-    const free = sched.days.flatMap((d) => d.slots).find((s) => !s.taken)!;
+    const free = (sched.days[2] ?? sched.days[sched.days.length - 1]!).slots.find((s) => !s.taken)!;
 
     const booked = await bookSession(arjun, {
       trainerId: coach.trainerId,
@@ -178,11 +178,13 @@ describe("notifications events and scoping", () => {
     expect(bmNotifs.filter((n) => n.kind === "daily_summary")).toHaveLength(1);
   });
 
-  it("marks one or all notifications read", async () => {
+  it("marks one or all notifications read and blocks cross-user markRead", async () => {
     const before = await getUnreadNotificationCount(arjun);
     expect(before).toBeGreaterThan(0);
     const list = await listMyNotifications(arjun);
     const unread = list.find((n) => n.readAt === null)!;
+    await markNotificationRead(priya, unread.id);
+    expect(await getUnreadNotificationCount(arjun)).toBe(before);
     await markNotificationRead(arjun, unread.id);
     expect(await getUnreadNotificationCount(arjun)).toBe(before - 1);
     await markAllNotificationsRead(arjun);

@@ -308,7 +308,7 @@ export async function getUnreadNotificationCount(session: Session | null): Promi
 export async function markNotificationRead(session: Session | null, id: string): Promise<void> {
   const { principal } = await open(session);
   if (!principal.tenantId) return;
-  await repos.forGym(principal.tenantId).notifications.markRead(id);
+  await repos.forGym(principal.tenantId).notifications.markRead(principal.userId, id);
 }
 
 export async function markAllNotificationsRead(session: Session | null): Promise<void> {

@@ -101,6 +101,7 @@ export interface CheckInRepo {
 
 export interface TrainerAssignmentRepo {
   listForMember(memberId: string): Promise<TrainerAssignment[]>;
+  listForTrainer(trainerId: string): Promise<TrainerAssignment[]>;
 }
 
 export interface PlanVersionRepo {
@@ -139,7 +140,7 @@ export interface NotificationRepo {
   /** Newest first, paged. */
   listForUser(userId: string, opts?: { limit?: number; offset?: number }): Promise<Notification[]>;
   unreadCount(userId: string): Promise<number>;
-  markRead(id: string): Promise<void>;
+  markRead(recipientUserId: string, id: string): Promise<void>;
   markAllRead(userId: string): Promise<void>;
   /** Idempotent on `sourceKey` per gym: returns the existing row if already present. */
   add(notification: Notification): Promise<Notification>;

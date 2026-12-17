@@ -85,12 +85,12 @@ export const notifications = (t: string, run: Run): NotificationRepo => ({
     );
     return r?.n ?? 0;
   },
-  markRead: async (id) => {
+  markRead: async (recipientUserId, id) => {
     await run((tx) =>
       tx
         .update(s.notifications)
         .set({ readAt: new Date() })
-        .where(and(eq(s.notifications.gymId, t), eq(s.notifications.id, id), isNull(s.notifications.readAt))),
+        .where(and(eq(s.notifications.gymId, t), eq(s.notifications.recipientUserId, recipientUserId), eq(s.notifications.id, id), isNull(s.notifications.readAt))),
     );
   },
   markAllRead: async (userId) => {
