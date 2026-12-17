@@ -494,6 +494,7 @@ Classes and waitlists and leads and trials are built in M7 phases 5 and 6, with 
 | Button colours | Coloured faces stay. Ember is `#D14000` (white text 4.7:1). Mint and lilac keep dark text. The marketing site’s orange (`.clay-ember`) uses the same shade family. |
 | Unknown email or phone at login | No error. “This demo uses sample accounts. Pick one below to explore.” and the “Try the demo as” picker is highlighted. |
 | Vite 6 and Vitest 4 | Done in M6. Six moderate advisories remain, none in code that ships: `glob` and `minimatch` inside `workbox-build` (the service worker is built at build time) and React Router 6.x (see above). |
+| `npm audit` (Dec 2026) | 8 advisories (1 critical, 1 high, 6 moderate); no packages upgraded. **Critical:** `cross-spawn` (7.0.0–7.1.0, Windows command/argument injection) — build/dev only via `workbox-build` → `glob` → `foreground-child`; smallest safe fix is `npm audit fix`. **High:** `react-router` / `react-router-dom` (6.30.6, open redirect via backslash/tab, SSR `deserializeErrors()` injection, `matchPath` ReDoS) — ships to the browser, though SSR/hydration and `redirect()` are unused and navigation is restricted to internal paths; smallest safe fix is upgrading to `react-router-dom@^7.18.8` (major jump). |
 
 **Still to confirm (defaults in use)**
 
