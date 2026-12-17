@@ -429,6 +429,7 @@ The audit, decisions, schema and server layout are in [docs/BACKEND.md](BACKEND.
 - [ ] Backup-restore check (A05): a restore in a test environment
 - [ ] MFA for owners and platform admins (S04)
 - [ ] Switch from the demo API to HTTP (the same signatures in `src/api/`)
+- [ ] Upgrade `react-router-dom` from 6.30.6 to `^7.18.8` (separate major-version task: resolves the remaining high advisory in `react-router`; deferred because 6.x → 7.x is a breaking change and the SSR hydration / `redirect()` / open-redirect vectors are unused or guarded to internal paths in the current SPA)
 
 ### M7 · Product polish and retention
 
@@ -494,7 +495,7 @@ Classes and waitlists and leads and trials are built in M7 phases 5 and 6, with 
 | Button colours | Coloured faces stay. Ember is `#D14000` (white text 4.7:1). Mint and lilac keep dark text. The marketing site’s orange (`.clay-ember`) uses the same shade family. |
 | Unknown email or phone at login | No error. “This demo uses sample accounts. Pick one below to explore.” and the “Try the demo as” picker is highlighted. |
 | Vite 6 and Vitest 4 | Done in M6. Six moderate advisories remain, none in code that ships: `glob` and `minimatch` inside `workbox-build` (the service worker is built at build time) and React Router 6.x (see above). |
-| `npm audit` (Dec 2026) | 8 advisories (1 critical, 1 high, 6 moderate); no packages upgraded. **Critical:** `cross-spawn` (7.0.0–7.1.0, Windows command/argument injection) — build/dev only via `workbox-build` → `glob` → `foreground-child`; smallest safe fix is `npm audit fix`. **High:** `react-router` / `react-router-dom` (6.30.6, open redirect via backslash/tab, SSR `deserializeErrors()` injection, `matchPath` ReDoS) — ships to the browser, though SSR/hydration and `redirect()` are unused and navigation is restricted to internal paths; smallest safe fix is upgrading to `react-router-dom@^7.18.8` (major jump). |
+| `npm audit` (Dec 2026) | `cross-spawn` critical advisory fixed via `npm audit fix` (only `package-lock.json` updated). 7 advisories remain (1 high, 6 moderate). **High:** `react-router` / `react-router-dom` (6.30.6, open redirect via backslash/tab, SSR `deserializeErrors()` injection, `matchPath` ReDoS) — ships to the browser, though SSR/hydration and `redirect()` are unused and navigation is restricted to internal paths; tracked as a separate later upgrade task to `react-router-dom@^7.18.8` (major jump). |
 
 **Still to confirm (defaults in use)**
 
