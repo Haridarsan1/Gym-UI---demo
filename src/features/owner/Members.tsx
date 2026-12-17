@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Filter, Mail, Search, Send, UserPlus, Users } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Filter, Mail, Search, Send, UserPlus, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useBranches, useCommsActions, useRemindOverdue } from "@/api/ownerHooks";
 import { useMembers } from "@/api/hooks";
@@ -20,6 +20,44 @@ import type { Membership } from "@/domain/types";
 import { formatDate } from "@/lib/when";
 
 type StatusFilter = "all" | Membership["status"] | "none";
+
+function SelectionCheckbox({
+  checked,
+  onChange,
+  ariaLabel,
+  labelText,
+  className = "",
+}: {
+  checked: boolean;
+  onChange: () => void;
+  ariaLabel: string;
+  labelText?: string;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={ariaLabel}
+      onClick={(e) => {
+        e.stopPropagation();
+        onChange();
+      }}
+      className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-accent/40 lg:min-h-0 lg:min-w-0 lg:h-6 lg:w-6 ${className}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
+          checked ? "border-w-accent bg-w-accent text-white" : "border-w-border bg-w-surface"
+        }`}
+      >
+        {checked && <Check className="h-3 w-3 stroke-[3]" />}
+      </span>
+      {labelText ? <span className="text-xs font-semibold text-w-muted">{labelText}</span> : null}
+    </button>
+  );
+}
 
 const STATUS_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
   { value: "all", label: "All statuses" },
@@ -147,23 +185,18 @@ export default function Members() {
     {
       key: "select",
       header: (
-        <input
-          type="checkbox"
-          aria-label="Select all members on this page"
+        <SelectionCheckbox
+          ariaLabel="Select all members on this page"
           checked={allOnPageSelected}
           onChange={toggleAllOnPage}
-          className="h-4 w-4 rounded border-w-border text-w-accent"
         />
       ) as unknown as string,
       hideOnPhone: true,
       cell: (m) => (
-        <input
-          type="checkbox"
-          aria-label={`Select ${m.name}`}
+        <SelectionCheckbox
+          ariaLabel={`Select ${m.name}`}
           checked={selected.has(m.id)}
           onChange={() => toggleOne(m.id)}
-          onClick={(e) => e.stopPropagation()}
-          className="h-4 w-4 rounded border-w-border text-w-accent"
         />
       ),
     },
@@ -175,8 +208,11 @@ export default function Members() {
         <div className="flex items-center gap-3">
           <Avatar name={m.name} className="h-9 w-9 shrink-0 text-xs" />
           <div className="min-w-0">
-            <Link to={`/desk/members/${m.id}`} className="block truncate font-semibold text-w-ink hover:text-w-accent-fg hover:underline">
-              {m.name}
+            <Link
+              to={`/desk/members/${m.id}`}
+              className="inline-flex min-h-11 min-w-11 max-w-full items-center px-1 -mx-1 py-2 font-semibold text-w-ink hover:text-w-accent-fg hover:underline lg:min-h-0 lg:min-w-0 lg:px-0 lg:mx-0 lg:py-0"
+            >
+              <span className="truncate">{m.name}</span>
             </Link>
             <p className="text-xs text-w-muted">{m.phone}</p>
           </div>
@@ -223,16 +259,13 @@ export default function Members() {
       action: true,
       cell: (m) => (
         <div className="flex items-center justify-end gap-2">
-          <label className="inline-flex min-h-[2.75rem] items-center gap-1.5 text-xs font-semibold text-w-muted sm:hidden">
-            <input
-              type="checkbox"
-              aria-label={`Select ${m.name}`}
-              checked={selected.has(m.id)}
-              onChange={() => toggleOne(m.id)}
-              className="h-4 w-4 rounded border-w-border text-w-accent"
-            />
-            Select
-          </label>
+          <SelectionCheckbox
+            ariaLabel={`Select ${m.name}`}
+            checked={selected.has(m.id)}
+            onChange={() => toggleOne(m.id)}
+            labelText="Select"
+            className="px-2 sm:hidden"
+          />
           <Link
             to={`/desk/members/${m.id}`}
             className="inline-flex min-h-[2.75rem] items-center rounded-xl border border-w-border bg-w-surface px-3 text-xs font-semibold text-w-ink hover:bg-w-surface-alt"
