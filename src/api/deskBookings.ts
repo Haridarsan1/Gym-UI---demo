@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db } from "@/demo/db";
 import { now } from "@/api/clock";
 import { ApiError } from "@/api/errors";
+import { notifyBranchStaff, notifyMemberUser } from "@/api/notifications";
 import { assertInBranch, memberInScope, openDesk, type DeskContext } from "@/api/desk";
 import { conflictOptions, Move, moveBooking, policyOf, slotsOf, SLOT_TAKEN, type ConflictOptions } from "@/api/schedule";
 import { buildAuditEvent } from "@/domain/audit";
@@ -191,6 +192,22 @@ export async function bookForMember(session: Session | null, raw: DeskBookInput)
     const first = facts.firstName;
     await db.emailLog.add({ id: rid("em"), tenantId: c.tenantId, memberId: member.id, bookingId, template: "booking_confirmed", to: member.email, subject: `Session booked: ${whenText(slot.startsAt, c.nowIso)}`, body: [`Hi ${first},`, "", `Your training session with Coach ${user.name.split(" ")[0]} is booked for ${whenText(slot.startsAt, c.nowIso)}. The front desk booked it for you.`, `One session credit is held for it. ${exactWhen(slot.startsAt)}`, "", tenant?.name ?? "Your gym"].join("\n"), status: member.email ? "sent" : "skipped", detail: member.email ? undefined : "No email address on file for this member.", sentAt: c.nowIso });
     await db.auditEvents.add(buildAuditEvent(c.principal, { action: "booking.move", reason: "Booked at the front desk", entityType: "booking", entityId: bookingId, memberId: member.id, details: { booked: true, trainerId: input.trainerId, startsAt: slot.startsAt, roomId: input.roomId ?? null } }, rid("ae"), now()));
+    await notifyMemberUser(c.tenantId, member.id, {
+      kind: "booking_confirmed",
+      title: `Session booked with Coach ${user.name.split(" ")[0]}`,
+      body: `${whenText(slot.startsAt, c.nowIso)}.`,
+      link: "/m/bookings",
+      sourceKey: `booking_confirmed:${bookingId}`,
+      createdAt: c.nowIso,
+    });
+    await notifyBranchStaff(c.tenantId, booking.branchId, ["front_desk"], {
+      kind: "booking_made",
+      title: `${member.name} booked a session`,
+      body: `${whenText(slot.startsAt, c.nowIso)} with Coach ${user.name.split(" ")[0]}.`,
+      link: "/desk/bookings",
+      sourceKey: `booking_made:${bookingId}`,
+      createdAt: c.nowIso,
+    });
     const after = creditBalance([...ledger, entry]);
     return { bookingId, credits: { available: after.available, reserved: after.reserved }, repeated: false };
   });

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db } from "@/demo/db";
 import { now } from "@/api/clock";
 import { ApiError } from "@/api/errors";
+import { notifyBranchStaff } from "@/api/notifications";
 import { assertInBranch, openDesk, type DeskContext } from "@/api/desk";
 import { assertDayOpen } from "@/api/dayClose";
 import { buildAuditEvent } from "@/domain/audit";
@@ -133,6 +134,14 @@ export async function decideRefund(session: Session | null, raw: DecideInput): P
       if (note.length < 3) throw new ApiError("invalid", "Say why it is rejected. The desk sees the reason.");
       await db.refundRequests.update(req.id, { status: "rejected", decidedBy: c.principal.userId, decidedAt: c.nowIso, decisionNote: note });
       await db.auditEvents.add(buildAuditEvent(c.principal, { action: "refund.reject", reason: note, entityType: "refund_request", entityId: req.id, memberId: req.memberId, details: { amountPaise: req.amountPaise, invoiceId: req.invoiceId } }, rid("ae"), now()));
+      await notifyBranchStaff(c.tenantId, req.branchId, ["front_desk"], {
+        kind: "refund_decided",
+        title: `Refund rejected (${formatRupees(req.amountPaise)})`,
+        body: note,
+        link: "/desk/refunds",
+        sourceKey: `refund_decided:${req.id}`,
+        createdAt: c.nowIso,
+      });
       return { status: "rejected", amountPaise: req.amountPaise, creditsReversed: 0, repeated: false };
     }
     if (!canRefund(c.principal, { tenantId: c.tenantId, branchId: req.branchId }, req.amountPaise)) throw new ApiError("forbidden", c.principal.limits?.refundLimitPaise != null && req.amountPaise > c.principal.limits.refundLimitPaise ? `This is above your refund limit of ${formatRupees(c.principal.limits.refundLimitPaise)}. Ask the owner to approve it.` : "You can’t approve refunds.");
@@ -152,6 +161,14 @@ export async function decideRefund(session: Session | null, raw: DecideInput): P
     const member = await db.members.get(req.memberId);
     const tenant = await db.tenants.get(c.tenantId);
     await db.emailLog.add({ id: rid("em"), tenantId: c.tenantId, memberId: req.memberId, invoiceId: req.invoiceId, template: "refund_issued", to: member?.email, subject: `Refund of ${formatRupees(req.amountPaise)}`, body: [`Hi ${member?.name.split(" ")[0] ?? "there"},`, "", `We have refunded ${formatRupees(req.amountPaise)} against invoice ${p.invoice?.number ?? ""}. It goes back by the way you paid and can take a few days to show.`, p.reverse ? `${p.reverse} unused training ${p.reverse === 1 ? "session was" : "sessions were"} taken back with it.` : "", "", tenant?.name ?? "Your gym"].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n"), status: member?.email ? "sent" : "skipped", detail: member?.email ? undefined : "No email address on file for this member.", sentAt: c.nowIso });
+    await notifyBranchStaff(c.tenantId, req.branchId, ["front_desk"], {
+      kind: "refund_decided",
+      title: `Refund approved (${formatRupees(req.amountPaise)})`,
+      body: member ? `For ${member.name}.` : undefined,
+      link: "/desk/refunds",
+      sourceKey: `refund_decided:${req.id}`,
+      createdAt: c.nowIso,
+    });
     return { status: "approved", refundId: refund.id, amountPaise: req.amountPaise, creditsReversed: p.reverse, repeated: false };
   });
 }

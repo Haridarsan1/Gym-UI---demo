@@ -57,7 +57,7 @@ Dependencies for the server (Fastify, Drizzle, pg-boss) are approved but are not
 5. **No repository seam.** Nearly every file in `src/api/` imports `db` and takes a browser session. `open()` also seeds demo data inside every call. The functions in `src/domain/` are pure and move over unchanged.
 6. **QR tokens were guessable.** The import built them as `qr-${memberId}-${hash}` with a 31-multiplier string hash, and new members got only 32 random bits. Fixed in M6B step 2 (section 8). The deterministic tokens in the demo seed stay, because they are public sample data and `pass.test.ts` pins their format. The deterministic tokens in the demo seed stay, because they are public sample data and `pass.test.ts` pins their format.
 7. **Media is stored in rows** (progress photos in `Measurement.mediaRef`, logos in `Tenant.logoUrl`, as data URLs).
-8. **Time-driven state has no executor:** membership transitions, freeze end, credit expiry, support-session expiry (done lazily on read today), reminders, auto-renew.
+8. **Time-driven state has no executor:** membership transitions, freeze end, credit expiry, support-session expiry (done lazily on read today), reminders, auto-renew. Time-based notifications (`renewal_due`, `invoice_overdue`, `credits_expiring`, `client_missed_workouts`, `daily_summary`) are generated idempotently on read in demo mode using `sourceKey`; `pg-boss` scheduled jobs will own them in production.
 9. **Audit is not atomic or append-only.** Events are separate statements, not part of the action’s transaction, and nothing blocks an update or delete.
 10. **No authentication:** no passwords, OTP, sessions, rate limits or MFA, and support-access impersonation has no server-side token.
 

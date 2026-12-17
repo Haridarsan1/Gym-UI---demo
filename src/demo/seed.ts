@@ -4,7 +4,7 @@ import { ALL_BRANCHES, BRANCH, DEMO_ACCOUNTS as ALL_ACCOUNTS, TENANT_ID } from "
 const DEMO_ACCOUNTS = ALL_ACCOUNTS.filter((a) => a.tenantId === TENANT_ID || a.tenantId === null);
 import { addDays, istDateTime, todayIST, weekStart } from "@/domain/dates";
 import type {
-  AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, GatewayEvent, GatewaySettlement, GymClass, GymPolicies, Invoice, Member, Membership, MembershipPlan, NumberSeries, Payment, Refund, SaasPlan, StaffRole, Tenant, TrainerAssignment, RefundRequest, TrainerAvailability, TrainerLeave, TrainerShift, User,
+  AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, GatewayEvent, GatewaySettlement, GymClass, GymPolicies, Invoice, Member, Membership, MembershipPlan, Notification, NumberSeries, Payment, Refund, SaasPlan, StaffRole, Tenant, TrainerAssignment, RefundRequest, TrainerAvailability, TrainerLeave, TrainerShift, User,
 } from "@/domain/types";
 import { rng } from "@/demo/rng";
 import { financialYear, formatNumber, seriesKey } from "@/domain/numbering";
@@ -47,6 +47,7 @@ export interface SeedData {
   numberSeries: NumberSeries[];
   trainerLeave: TrainerLeave[];
   gymPolicies: GymPolicies[];
+  notifications: Notification[];
 }
 
 const FIRST = ["Aarav", "Aditi", "Aisha", "Akash", "Ananya", "Anil", "Anjali", "Arnav", "Bhavna", "Chirag", "Deepak", "Diya", "Farhan", "Gauri", "Harsh", "Ishaan", "Isha", "Jaya", "Karthik", "Kiran", "Lakshmi", "Manish", "Meghna", "Mohit", "Nikhil", "Nisha", "Omkar", "Pallavi", "Pranav", "Rachna", "Rajat", "Riya", "Rohan", "Sahil", "Sakshi", "Shreya", "Siddharth", "Tanvi", "Uday", "Varun", "Vidya", "Yash", "Zoya"];
@@ -406,12 +407,39 @@ export function generateSeed(now: Date = new Date(), seed = 20261117): SeedData 
     }
   }
 
+  const notifications: Notification[] = [
+    // Member: Arjun (mix of unread and read)
+    { id: "ntf_seed_arjun_1", tenantId: TENANT_ID, recipientUserId: "u_member_arjun", kind: "review_shared", title: "Coach Meera shared a new review", body: "Strong squat depth this week. Keep the tempo steady.", link: "/m/progress/reviews", createdAt: istDateTime(today, "08:30"), readAt: null, sourceKey: "seed:arjun:review" },
+    { id: "ntf_seed_arjun_2", tenantId: TENANT_ID, recipientUserId: "u_member_arjun", kind: "booking_confirmed", title: "Session booked with Coach Meera", body: "Tomorrow at 7:30 am · Andheri West.", link: "/m/bookings", createdAt: istDateTime(addDays(today, -1), "16:15"), readAt: istDateTime(addDays(today, -1), "18:00"), sourceKey: "seed:arjun:booking" },
+    { id: "ntf_seed_arjun_3", tenantId: TENANT_ID, recipientUserId: "u_member_arjun", kind: "plan_published", title: "New plan ready: Upper / Lower Split", body: "Updated by Coach Meera.", link: "/m/plan", createdAt: istDateTime(addDays(today, -3), "10:00"), readAt: istDateTime(addDays(today, -3), "11:20"), sourceKey: "seed:arjun:plan" },
+    // Member: Priya (overdue invoice)
+    { id: "ntf_seed_priya_1", tenantId: TENANT_ID, recipientUserId: "u_member_priya", kind: "invoice_overdue", title: "Invoice overdue — pay to keep check-in", body: "Settle your open invoice in Membership.", link: "/m/membership", createdAt: istDateTime(today, "07:45"), readAt: null, sourceKey: "seed:priya:overdue" },
+    { id: "ntf_seed_priya_2", tenantId: TENANT_ID, recipientUserId: "u_member_priya", kind: "booking_canceled", title: "Session canceled", body: "Free cancellation — session credit returned.", link: "/m/bookings", createdAt: istDateTime(addDays(today, -2), "14:00"), readAt: istDateTime(addDays(today, -2), "15:10"), sourceKey: "seed:priya:cancel" },
+    // Member: Rahul
+    { id: "ntf_seed_rahul_1", tenantId: TENANT_ID, recipientUserId: "u_member_rahul", kind: "plan_published", title: "New plan ready: Mobility & Core", body: "Starts after your freeze ends.", link: "/m/plan", createdAt: istDateTime(addDays(today, -1), "12:00"), readAt: null, sourceKey: "seed:rahul:plan" },
+    // Trainer: Meera
+    { id: "ntf_seed_meera_1", tenantId: TENANT_ID, recipientUserId: "u_trainer_meera", kind: "client_workout_logged", title: "Arjun Kumar logged Upper Body", body: "12/12 sets completed.", link: "/t/clients/mem_arjun", createdAt: istDateTime(today, "08:05"), readAt: null, sourceKey: "seed:meera:workout" },
+    { id: "ntf_seed_meera_2", tenantId: TENANT_ID, recipientUserId: "u_trainer_meera", kind: "client_pr_or_goal", title: "Arjun Kumar hit a new personal record", body: "Bench Press 80 kg × 5.", link: "/t/clients/mem_arjun", createdAt: istDateTime(addDays(today, -1), "19:30"), readAt: null, sourceKey: "seed:meera:pr" },
+    { id: "ntf_seed_meera_3", tenantId: TENANT_ID, recipientUserId: "u_trainer_meera", kind: "client_assigned", title: "New client assigned: Rohan Deshmukh", body: "Andheri West · 3×/week strength.", link: "/t/clients/mem_arjun", createdAt: istDateTime(addDays(today, -4), "09:15"), readAt: istDateTime(addDays(today, -4), "10:00"), sourceKey: "seed:meera:assigned" },
+    // Trainer: Farah
+    { id: "ntf_seed_farah_1", tenantId: TENANT_ID, recipientUserId: "u_trainer_farah", kind: "client_missed_workouts", title: "Rahul Mehta missed 2 workouts in a row", body: "Check in or adjust his schedule.", link: "/t/clients/mem_rahul", createdAt: istDateTime(today, "09:00"), readAt: null, sourceKey: "seed:farah:missed" },
+    // Front Desk: Andheri
+    { id: "ntf_seed_desk_1", tenantId: TENANT_ID, recipientUserId: "u_desk_andheri", kind: "booking_made", title: "New booking with Coach Meera", body: "Arjun Kumar · Tomorrow 7:30 am.", link: "/desk/bookings", createdAt: istDateTime(today, "08:20"), readAt: null, sourceKey: "seed:desk:booking" },
+    { id: "ntf_seed_desk_2", tenantId: TENANT_ID, recipientUserId: "u_desk_andheri", kind: "refund_decided", title: "Refund approved (₹1,500)", body: "Processed by finance.", link: "/desk/refunds", createdAt: istDateTime(addDays(today, -1), "17:00"), readAt: istDateTime(addDays(today, -1), "17:30"), sourceKey: "seed:desk:refund" },
+    // Finance
+    { id: "ntf_seed_fin_1", tenantId: TENANT_ID, recipientUserId: "u_finance", kind: "large_refund_requested", title: "Large refund requested: ₹4,500", body: "Pending approval in Refunds.", link: "/desk/refunds", createdAt: istDateTime(today, "09:10"), readAt: null, sourceKey: "seed:fin:refund" },
+    // Branch manager: Bandra
+    { id: "ntf_seed_bm_1", tenantId: TENANT_ID, recipientUserId: "u_bm_bandra", kind: "large_refund_requested", title: "Large refund requested: ₹3,200", body: "Bandra West · Annual plan adjustment.", link: "/desk/refunds", createdAt: istDateTime(today, "08:40"), readAt: null, sourceKey: "seed:bm:refund" },
+    // Owner
+    { id: "ntf_seed_owner_1", tenantId: TENANT_ID, recipientUserId: "u_owner", kind: "large_refund_requested", title: "Large refund requested: ₹4,500", body: "Andheri West · Waiting in Refunds.", link: "/desk/refunds", createdAt: istDateTime(today, "09:10"), readAt: null, sourceKey: "seed:owner:refund" },
+  ];
+
   return {
     gatewayEvents: finance.gatewayEvents, gatewaySettlements: finance.gatewaySettlements,
     tenants, saasPlans, branches, users, staffRoles, members, trainerAssignments, membershipPlans, memberships, consents,
     creditLedger: [...creditLedger, ...memberData.creditLedger, ...roster.creditLedger],
     invoices: numbered.invoices, numberSeries: numbered.series, payments: finance.payments, refunds: refundSeed.refunds, refundRequests: refundSeed.requests, classes: [], bookings: [...memberData.bookings, ...roster.bookings].map((b) => (b.kind === "pt_session" && b.status !== "canceled" ? { ...b, roomId: roomFor(b) } : b)), checkIns: [...memberData.checkIns, ...visits],
     auditEvents: [],
-    trainerAvailability: availability, trainerShifts: shifts, trainerLeave: leave, gymPolicies: [policies],
+    trainerAvailability: availability, trainerShifts: shifts, trainerLeave: leave, gymPolicies: [policies], notifications,
   };
 }

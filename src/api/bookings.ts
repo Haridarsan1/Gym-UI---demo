@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db } from "@/demo/db";
 import { assertCan } from "@/api/context";
 import { ApiError } from "@/api/errors";
+import { notifyBranchStaff, notifyMemberUser } from "@/api/notifications";
 import { openMember, type MemberContext } from "@/api/member";
 import { PT_CREDIT_COST, cancellationDeadline, cancellationOutcome, cancellationSettlement, canReschedule } from "@/domain/booking";
 import { canReserve, creditBalance, type CreditBalance } from "@/domain/credits";
@@ -279,6 +280,22 @@ export async function bookSession(session: Session | null, raw: BookInput): Prom
       subject: `Session booked: ${whenText(slot.startsAt, c.nowIso)}`,
       lines: [`Your training session with ${coach(user.name)} is booked for ${whenText(slot.startsAt, c.nowIso)} at ${branch?.name ?? "your branch"}.`, `One session credit is held for it. Free cancellation ends ${exactWhen(deadline)}.`, lateTermsText(deadline, c.nowIso, policy.lateCancelConsumesCredit, policy.noShowConsumesCredit)],
     });
+    await notifyMemberUser(c.tenantId, c.memberId, {
+      kind: "booking_confirmed",
+      title: `Session booked with ${coach(user.name)}`,
+      body: `${whenText(slot.startsAt, c.nowIso)} at ${branch?.name ?? "your branch"}.`,
+      link: "/m/bookings",
+      sourceKey: `booking_confirmed:${bookingId}`,
+      createdAt: c.nowIso,
+    });
+    await notifyBranchStaff(c.tenantId, booking.branchId, ["front_desk"], {
+      kind: "booking_made",
+      title: `New booking with ${coach(user.name)}`,
+      body: `${whenText(slot.startsAt, c.nowIso)}.`,
+      link: "/desk/bookings",
+      sourceKey: `booking_made:${bookingId}`,
+      createdAt: c.nowIso,
+    });
     return { bookingId, credits: creditBalance([...ledger, entry]), repeated: false };
   });
 }
@@ -315,6 +332,14 @@ export async function cancelBooking(session: Session | null, raw: CancelInput): 
     await logEmail(env, b, "booking_canceled", {
       subject: `Session canceled: ${whenText(b.startsAt, c.nowIso)}`,
       lines: [`Your training session with ${coach(user?.name ?? "your trainer")} on ${whenText(b.startsAt, c.nowIso)} is canceled.`, settle === "consume" ? "Because it was after the free-cancellation time, the session credit was used." : "Your session credit has gone back to your balance."],
+    });
+    await notifyMemberUser(c.tenantId, c.memberId, {
+      kind: "booking_canceled",
+      title: `Session canceled`,
+      body: `${whenText(b.startsAt, c.nowIso)} with ${coach(user?.name ?? "your trainer")}.`,
+      link: "/m/bookings",
+      sourceKey: `booking_canceled:${b.id}`,
+      createdAt: c.nowIso,
     });
     return { bookingId: b.id, credits: creditBalance([...ledger, entry]), repeated: false, outcome };
   });

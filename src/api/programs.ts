@@ -4,6 +4,7 @@ import { runOnce, writeAudit } from "@/demo";
 import { assertCan } from "@/api/context";
 import { ApiError } from "@/api/errors";
 import { loadBook } from "@/api/book";
+import { notifyMemberUser } from "@/api/notifications";
 import { openTrainer } from "@/api/trainer";
 import { addDays } from "@/domain/dates";
 import { compareDays, fromPlanDays, summarize, validateProgram, type ProgramSummary } from "@/domain/program";
@@ -143,6 +144,14 @@ export async function publishProgram(session: Session | null, raw: PublishInput)
     await db.workoutPlanVersions.add(row);
     await db.workoutPlanVersions.delete(draftId(input.memberId));
     await writeAudit(c.principal, { action: "record.edit", entityType: "plan_version", entityId: row.id, memberId: input.memberId, details: { versionNumber, startsOn: input.startsOn } });
+    await notifyMemberUser(c.tenantId, input.memberId, {
+      kind: "plan_published",
+      title: `New plan ready: ${row.name}`,
+      body: `Starts ${row.startsOn}.`,
+      link: "/m/plan",
+      sourceKey: `plan_published:${row.id}`,
+      createdAt: c.nowIso,
+    });
     const governing = published.filter((v) => v.startsOn < input.startsOn).at(-1);
     return {
       id: row.id, versionNumber, name: row.name, startsOn: row.startsOn, summary: summarize(row.days),

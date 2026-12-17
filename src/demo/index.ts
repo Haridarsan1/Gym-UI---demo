@@ -30,7 +30,7 @@ async function writeSeed(): Promise<void> {
       db.membershipPlans.bulkAdd(data.membershipPlans), db.memberships.bulkAdd(data.memberships), db.creditLedger.bulkAdd(data.creditLedger),
       db.consents.bulkAdd(data.consents), db.bookings.bulkAdd(data.bookings),
       db.checkIns.bulkAdd(data.checkIns), db.invoices.bulkAdd(data.invoices), db.payments.bulkAdd(data.payments), db.trainerAvailability.bulkAdd(data.trainerAvailability), db.trainerShifts.bulkAdd(data.trainerShifts), db.numberSeries.bulkAdd(data.numberSeries), db.refunds.bulkAdd(data.refunds), db.refundRequests.bulkAdd(data.refundRequests), db.trainerLeave.bulkAdd(data.trainerLeave), db.gatewayEvents.bulkAdd(data.gatewayEvents), db.gatewaySettlements.bulkAdd(data.gatewaySettlements),
-      db.gymPolicies.bulkAdd(data.gymPolicies),
+      db.gymPolicies.bulkAdd(data.gymPolicies), db.notifications.bulkAdd(data.notifications),
     ]);
     await db.meta.bulkPut([{ key: SEED_KEY, value: SEED_VERSION }, { key: "seededAt", value: new Date().toISOString() }, { key: SEED_TODAY_KEY, value: todayIST(now()) }, { key: SEED_MEMBERS_KEY, value: data.members.map((m) => m.id) }]);
   });

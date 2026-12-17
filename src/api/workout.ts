@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db } from "@/demo/db";
 import { assertCan } from "@/api/context";
 import { ApiError } from "@/api/errors";
+import { notifyAssignedTrainer } from "@/api/notifications";
 import { openMember, type MemberContext } from "@/api/member";
 import { awardBadges } from "@/api/workoutSummary";
 import { recordTargetsReached } from "@/api/goals";
@@ -208,7 +209,9 @@ export async function submitWorkout(session: Session | null, raw: SubmitInput): 
 }
 
 export async function submitFor(d: DayContext, input: z.output<typeof SubmitInputSchema>): Promise<SubmitResult> {
-  return db.transaction("rw", [db.workoutLogs, db.badgeAwards, db.workoutPlanVersions, db.memberships, db.goals, db.checkIns, db.gymPolicies, db.measurements], async () => {
+  let notifyPr = false;
+  let reachedGoals: Awaited<ReturnType<typeof recordTargetsReached>> = [];
+  const res = await db.transaction("rw", [db.workoutLogs, db.badgeAwards, db.workoutPlanVersions, db.memberships, db.goals, db.checkIns, db.gymPolicies, db.measurements], async () => {
     const byKey = await db.workoutLogs.where("idempotencyKey").equals(input.idempotencyKey).first();
     if (byKey && byKey.memberId !== d.c.memberId) throw new ApiError("conflict", "That workout could not be saved. Reload the page and try again.");
     if (byKey && byKey.status !== "draft") return { logId: byKey.id, date: byKey.scheduledOn, status: byKey.status, progress: progress(d.day, byKey.entries), repeated: true };
@@ -236,17 +239,49 @@ export async function submitFor(d: DayContext, input: z.output<typeof SubmitInpu
       logId = log.id;
     }
     const saved = (await db.workoutLogs.get(logId))!;
-    await awardBadges({ memberId: d.c.memberId, tenantId: d.c.tenantId, today: d.c.today, nowIso: d.c.nowIso, log: saved });
+    const awarded = await awardBadges({ memberId: d.c.memberId, tenantId: d.c.tenantId, today: d.c.today, nowIso: d.c.nowIso, log: saved });
+    notifyPr = awarded.includes("first_pr");
     // A workout can reach a strength or sessions goal. The goal stays Active; the note is what the celebration reads.
     if (status !== "skipped") {
       const [allLogs, rows] = await Promise.all([db.workoutLogs.where("memberId").equals(d.c.memberId).toArray(), db.measurements.where("memberId").equals(d.c.memberId).toArray()]);
-      await recordTargetsReached({
+      reachedGoals = await recordTargetsReached({
         memberId: d.c.memberId, userId: d.c.principal.userId, nowIso: d.c.nowIso, today: d.c.today, readings: effectiveMeasurements(rows.filter((m) => m.kind !== "progress_photo")), logs: allLogs,
         describe: (g, current) => `with ${current} ${g.unit} in a workout.`,
       });
     }
     return { logId, date: input.date, status, progress: p, repeated: false };
   });
+  if (!res.repeated && d.actor === "member" && res.status !== "skipped") {
+    const member = await db.members.get(d.c.memberId);
+    const who = member?.name ?? "Your client";
+    await notifyAssignedTrainer(d.c.tenantId, d.c.memberId, d.c.today, {
+      kind: "client_workout_logged",
+      title: `${who} logged ${d.day.title || "a workout"}`,
+      body: `${res.progress.done}/${res.progress.total} sets completed.`,
+      link: `/t/clients/${d.c.memberId}`,
+      sourceKey: `workout_logged:${res.logId}`,
+      createdAt: d.c.nowIso,
+    });
+    if (notifyPr) {
+      await notifyAssignedTrainer(d.c.tenantId, d.c.memberId, d.c.today, {
+        kind: "client_pr_or_goal",
+        title: `${who} hit a new personal record`,
+        link: `/t/clients/${d.c.memberId}`,
+        sourceKey: `pr:${res.logId}`,
+        createdAt: d.c.nowIso,
+      });
+    }
+    for (const g of reachedGoals) {
+      await notifyAssignedTrainer(d.c.tenantId, d.c.memberId, d.c.today, {
+        kind: "client_pr_or_goal",
+        title: `${who} reached ${g.title}`,
+        link: `/t/clients/${d.c.memberId}`,
+        sourceKey: `goal_reached:${g.id}`,
+        createdAt: d.c.nowIso,
+      });
+    }
+  }
+  return res;
 }
 
 // ── The program path (T03, T06) ───────────────────────────────────────────────────────────────────

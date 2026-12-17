@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db } from "@/demo/db";
 import { now } from "@/api/clock";
 import { ApiError } from "@/api/errors";
+import { notifyBranchStaff } from "@/api/notifications";
 import { memberInScope, openDesk, type DeskContext } from "@/api/desk";
 import { allocateNumber } from "@/api/numbering";
 import { buildAuditEvent } from "@/domain/audit";
@@ -288,6 +289,16 @@ export async function requestRefund(session: Session | null, raw: RefundRequestI
     const row: RefundRequest = { id, tenantId: c.tenantId, memberId: member.id, branchId: member.homeBranchId, invoiceId: invoice.id, amountPaise: input.amountPaise, reason: input.reason, source: input.source, status: "pending", requestedBy: c.principal.userId, requestedAt: c.nowIso, idempotencyKey: input.key };
     await db.refundRequests.add(row);
     await db.auditEvents.add(buildAuditEvent(c.principal, { action: "refund.request", reason: input.reason, entityType: "refund_request", entityId: id, memberId: member.id, details: { invoice: invoice.number, amountPaise: input.amountPaise, source: input.source } }, rid("ae"), now()));
+    if (input.amountPaise >= 200_000) {
+      await notifyBranchStaff(c.tenantId, member.homeBranchId, ["owner", "branch_manager"], {
+        kind: "large_refund_requested",
+        title: `Large refund requested: ${formatRupees(input.amountPaise)}`,
+        body: `${member.name} · ${input.reason}`,
+        link: "/desk/refunds",
+        sourceKey: `large_refund:${id}`,
+        createdAt: c.nowIso,
+      });
+    }
     return { requestId: id, repeated: false };
   });
 }

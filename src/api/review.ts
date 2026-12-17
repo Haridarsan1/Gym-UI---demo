@@ -4,6 +4,7 @@ import { assertCan } from "@/api/context";
 import { now } from "@/api/clock";
 import { ApiError } from "@/api/errors";
 import { getClient, type ClientProfile, type ProfileGoal, type ProfileNote } from "@/api/clients";
+import { notifyMemberUser } from "@/api/notifications";
 import { openTrainer } from "@/api/trainer";
 import { buildAuditEvent } from "@/domain/audit";
 import { addDays } from "@/domain/dates";
@@ -130,7 +131,7 @@ export async function saveReview(session: Session | null, raw: ReviewInput): Pro
   // Same check as every read of a client: only the one who has them today.
   const mine = await getClient(session, input.memberId);
   const id = `rv_${input.key}`;
-  return db.transaction("rw", [db.trainerReviews, db.auditEvents], async () => {
+  const res = await db.transaction("rw", [db.trainerReviews, db.auditEvents], async () => {
     const again = await db.trainerReviews.get(id);
     if (again) {
       if (again.memberId !== input.memberId || again.authorId !== c.trainerId) throw new ApiError("conflict", "That review could not be saved. Reload the page and try again.");
@@ -143,4 +144,15 @@ export async function saveReview(session: Session | null, raw: ReviewInput): Pro
     }
     return { id, kind: input.kind, repeated: false };
   });
+  if (!res.repeated && res.kind === "shared_review") {
+    await notifyMemberUser(c.tenantId, mine.memberId, {
+      kind: "review_shared",
+      title: "Your coach shared a new review",
+      body: body.slice(0, 120),
+      link: "/m/progress/reviews",
+      sourceKey: `review_shared:${id}`,
+      createdAt: c.nowIso,
+    });
+  }
+  return res;
 }

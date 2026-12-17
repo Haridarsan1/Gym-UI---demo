@@ -2,6 +2,7 @@ import { db } from "@/demo/db";
 import { writeAudit } from "@/demo";
 import { assertCan, open } from "@/api/context";
 import { now } from "@/api/clock";
+import { pushNotification } from "@/api/notifications";
 import { ApiError } from "@/api/errors";
 import { addDays, todayIST } from "@/domain/dates";
 import { assignmentOn } from "@/domain/membership";
@@ -37,17 +38,27 @@ export async function transferTrainer(session: Session | null, input: TransferIn
   const effectiveOn = input.effectiveOn ?? today;
   if (effectiveOn < today) throw new ApiError("invalid", "A trainer change can’t start in the past.");
 
-  return db.transaction("rw", [db.trainerAssignments, db.auditEvents], async () => {
+  const row = await db.transaction("rw", [db.trainerAssignments, db.auditEvents], async () => {
     const all = await db.trainerAssignments.where("memberId").equals(member.id).toArray();
     const current = assignmentOn(all, today);
     if (current?.trainerId === input.toTrainerId) throw new ApiError("conflict", "That trainer already has this client.");
     if (current) await db.trainerAssignments.update(current.id, { effectiveTo: addDays(effectiveOn, -1) });
-    const row: TrainerAssignment = {
+    const created: TrainerAssignment = {
       id: `ta_${member.id}_${all.length + 1}_${crypto.randomUUID().slice(0, 8)}`, tenantId: member.tenantId, memberId: member.id, trainerId: input.toTrainerId, effectiveFrom: effectiveOn,
       assignedBy: principal.userId, reason: input.reason?.trim() || undefined,
     };
-    await db.trainerAssignments.add(row);
-    await writeAudit(principal, { action: "record.edit", entityType: "trainer_assignment", entityId: row.id, memberId: member.id, reason: input.reason, details: { from: current?.trainerId ?? null, to: input.toTrainerId, effectiveOn } });
-    return row;
+    await db.trainerAssignments.add(created);
+    await writeAudit(principal, { action: "record.edit", entityType: "trainer_assignment", entityId: created.id, memberId: member.id, reason: input.reason, details: { from: current?.trainerId ?? null, to: input.toTrainerId, effectiveOn } });
+    return created;
   });
+  await pushNotification(member.tenantId, {
+    recipientUserId: input.toTrainerId,
+    kind: "client_assigned",
+    title: `New client assigned: ${member.name}`,
+    body: input.reason?.trim() || `Starts ${effectiveOn}.`,
+    link: `/t/clients/${member.id}`,
+    sourceKey: `client_assigned:${row.id}`,
+    createdAt: clock.toISOString(),
+  });
+  return row;
 }
