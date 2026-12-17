@@ -10,6 +10,7 @@ registerScreens("owner", ownerScreens);
 const implemented = {
   dashboard: lazy(() => import("@/features/owner/Dashboard")),
   reports: lazy(() => import("@/features/owner/Reports")),
+  members: lazy(() => import("@/features/owner/Members")),
   plans: lazy(() => import("@/features/owner/Plans")),
   policies: lazy(() => import("@/features/owner/Policies")),
   staff: lazy(() => import("@/features/owner/Staff")),
