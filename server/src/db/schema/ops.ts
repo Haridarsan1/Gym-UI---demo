@@ -169,3 +169,20 @@ export const leadEvents = pgTable("lead_events", {
   primaryKey({ columns: [t.gymId, t.id] }),
   foreignKey({ columns: [t.gymId, t.leadId], foreignColumns: [leads.gymId, leads.id] }),
 ]);
+
+export const notifications = pgTable("notifications", {
+  gymId: text("gym_id").notNull().references(() => gyms.id),
+  id: text("id").notNull(),
+  recipientUserId: text("recipient_user_id").notNull(),
+  kind: text("kind").notNull(),
+  title: text("title").notNull(),
+  body: text("body"),
+  link: text("link").notNull(),
+  createdAt: instant("created_at").notNull(),
+  readAt: instant("read_at"),
+  sourceKey: text("source_key").notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.gymId, t.id] }),
+  unique("notifications_source_key_uq").on(t.gymId, t.sourceKey),
+  index("notifications_recipient_idx").on(t.gymId, t.recipientUserId, t.createdAt),
+]);

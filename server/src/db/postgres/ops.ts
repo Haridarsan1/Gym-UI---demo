@@ -1,9 +1,9 @@
-import { and, count, eq, gte, lt } from "drizzle-orm";
-import type { AuditRepo, BranchRepo, CheckInRepo, EmailLogRepo, GymRepo, PolicyRepo } from "@/api/repo/ports";
+import { and, count, desc, eq, gte, isNull, lt } from "drizzle-orm";
+import type { AuditRepo, BranchRepo, CheckInRepo, EmailLogRepo, GymRepo, NotificationRepo, PolicyRepo } from "@/api/repo/ports";
 import * as s from "@server/db/schema";
 import type { Run } from "@server/db/postgres/client";
 import { assertOwn } from "@server/db/postgres/scope";
-import { auditToRow, branchFromRow, checkInFromRow, checkInToRow, emailFromRow, emailToRow, gymFromRow, policiesFromRow } from "@server/db/postgres/rows";
+import { auditToRow, branchFromRow, checkInFromRow, checkInToRow, emailFromRow, emailToRow, gymFromRow, notificationFromRow, notificationToRow, policiesFromRow } from "@server/db/postgres/rows";
 
 export const gym = (t: string, run: Run): GymRepo => ({
   get: async () => {
@@ -58,6 +58,65 @@ export const emailLog = (t: string, run: Run): EmailLogRepo => ({
     return r ? emailFromRow(r) : undefined;
   },
   listByCampaign: async (campaign) => (await run((tx) => tx.select().from(s.emailLog).where(and(eq(s.emailLog.gymId, t), eq(s.emailLog.campaign, campaign))))).map(emailFromRow),
+});
+
+export const notifications = (t: string, run: Run): NotificationRepo => ({
+  listForUser: async (userId, opts) => {
+    const limit = opts?.limit ?? 50;
+    const offset = opts?.offset ?? 0;
+    return (
+      await run((tx) =>
+        tx
+          .select()
+          .from(s.notifications)
+          .where(and(eq(s.notifications.gymId, t), eq(s.notifications.recipientUserId, userId)))
+          .orderBy(desc(s.notifications.createdAt), desc(s.notifications.id))
+          .limit(limit)
+          .offset(offset),
+      )
+    ).map(notificationFromRow);
+  },
+  unreadCount: async (userId) => {
+    const [r] = await run((tx) =>
+      tx
+        .select({ n: count() })
+        .from(s.notifications)
+        .where(and(eq(s.notifications.gymId, t), eq(s.notifications.recipientUserId, userId), isNull(s.notifications.readAt))),
+    );
+    return r?.n ?? 0;
+  },
+  markRead: async (id) => {
+    await run((tx) =>
+      tx
+        .update(s.notifications)
+        .set({ readAt: new Date() })
+        .where(and(eq(s.notifications.gymId, t), eq(s.notifications.id, id), isNull(s.notifications.readAt))),
+    );
+  },
+  markAllRead: async (userId) => {
+    await run((tx) =>
+      tx
+        .update(s.notifications)
+        .set({ readAt: new Date() })
+        .where(and(eq(s.notifications.gymId, t), eq(s.notifications.recipientUserId, userId), isNull(s.notifications.readAt))),
+    );
+  },
+  add: async (row) => {
+    assertOwn(t, row, "Notification");
+    return run(async (tx) => {
+      const [inserted] = await tx
+        .insert(s.notifications)
+        .values(notificationToRow(row))
+        .onConflictDoNothing({ target: [s.notifications.gymId, s.notifications.sourceKey] })
+        .returning();
+      if (inserted) return notificationFromRow(inserted);
+      const [existing] = await tx
+        .select()
+        .from(s.notifications)
+        .where(and(eq(s.notifications.gymId, t), eq(s.notifications.sourceKey, row.sourceKey)));
+      return notificationFromRow(existing);
+    });
+  },
 });
 
 export const audit = (t: string, run: Run): AuditRepo => ({

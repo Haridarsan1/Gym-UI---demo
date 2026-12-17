@@ -338,3 +338,36 @@ export const PlanRequest = z.object({
   decisionNote: z.string().optional(),
 });
 export type PlanRequest = z.infer<typeof PlanRequest>;
+
+export const NotificationKind = z.enum([
+  "booking_confirmed",
+  "booking_canceled",
+  "plan_published",
+  "review_shared",
+  "renewal_due",
+  "invoice_overdue",
+  "client_workout_logged",
+  "client_missed_workouts",
+  "client_assigned",
+  "credits_expiring",
+  "client_pr_or_goal",
+  "refund_decided",
+  "booking_made",
+  "large_refund_requested",
+  "daily_summary",
+]);
+export type NotificationKind = z.infer<typeof NotificationKind>;
+
+export const Notification = z.object({
+  id,
+  tenantId: id,
+  recipientUserId: id,
+  kind: NotificationKind,
+  title: z.string().min(1).max(60),
+  body: z.string().optional(),
+  link: z.string().min(1),
+  createdAt: isoDateTime,
+  readAt: isoDateTime.nullable(),
+  sourceKey: z.string().min(1),
+});
+export type Notification = z.infer<typeof Notification>;

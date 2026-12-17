@@ -1,4 +1,4 @@
-import type { AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, Payment, StaffRole, Tenant, TrainerAssignment, TrainerReview, User, WorkoutLog, WorkoutPlanVersion } from "@/domain/types";
+import type { AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, Notification, Payment, StaffRole, Tenant, TrainerAssignment, TrainerReview, User, WorkoutLog, WorkoutPlanVersion } from "@/domain/types";
 
 /**
  * The data the API needs, as interfaces. This file is portable: no Dexie, no browser types, nothing but the domain records, so the same service code can
@@ -135,6 +135,16 @@ export interface EmailLogRepo {
   listByCampaign(campaign: string): Promise<EmailLogEntry[]>;
 }
 
+export interface NotificationRepo {
+  /** Newest first, paged. */
+  listForUser(userId: string, opts?: { limit?: number; offset?: number }): Promise<Notification[]>;
+  unreadCount(userId: string): Promise<number>;
+  markRead(id: string): Promise<void>;
+  markAllRead(userId: string): Promise<void>;
+  /** Idempotent on `sourceKey` per gym: returns the existing row if already present. */
+  add(notification: Notification): Promise<Notification>;
+}
+
 export interface AuditRepo {
   /** Inside a transaction, the event commits or rolls back with the action it describes. */
   append(event: AuditEvent): Promise<void>;
@@ -162,6 +172,7 @@ export interface GymRepos {
   exercises: ExerciseRepo;
   checkIns: CheckInRepo;
   emailLog: EmailLogRepo;
+  notifications: NotificationRepo;
   audit: AuditRepo;
 }
 

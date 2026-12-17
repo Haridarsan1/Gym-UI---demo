@@ -4,7 +4,7 @@ import type { PgClient, Run } from "@server/db/postgres/client";
 import { withGym } from "@server/db/postgres/client";
 import { consents, members, staff, users } from "@server/db/postgres/people";
 import { invoices, memberships, payments } from "@server/db/postgres/money";
-import { audit, branches, checkIns, emailLog, gym, policies } from "@server/db/postgres/ops";
+import { audit, branches, checkIns, emailLog, gym, notifications, policies } from "@server/db/postgres/ops";
 import { bookings, creditLedger, exercises, planVersions, reviews, trainerAssignments, workoutLogs } from "@server/db/postgres/training";
 import { memberFromRow, userFromRow } from "@server/db/postgres/rows";
 import * as s from "@server/db/schema";
@@ -16,7 +16,7 @@ function gymRepos(t: string, run: Run): GymRepos {
     gym: gym(t, run), policies: policies(t, run), users: users(t, run), staff: staff(t, run), members: members(t, run), consents: consents(t, run), branches: branches(t, run),
     memberships: memberships(t, run), invoices: invoices(t, run), payments: payments(t, run), trainerAssignments: trainerAssignments(t, run), planVersions: planVersions(t, run),
     workoutLogs: workoutLogs(t, run), creditLedger: creditLedger(t, run), bookings: bookings(t, run), reviews: reviews(t, run), exercises: exercises(t, run),
-    checkIns: checkIns(t, run), emailLog: emailLog(t, run), audit: audit(t, run),
+    checkIns: checkIns(t, run), emailLog: emailLog(t, run), notifications: notifications(t, run), audit: audit(t, run),
   };
 }
 

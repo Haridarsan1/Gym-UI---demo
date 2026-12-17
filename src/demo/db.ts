@@ -2,7 +2,7 @@ import Dexie, { type EntityTable } from "dexie";
 import { getSimulation } from "@/demo/simulate";
 import type {
   Assessment, AuditEvent, BadgeAward, Booking, EmailLogEntry, Branch, CheckIn, Consent, CreditLedgerEntry, Exercise, Goal, GymClass, Invoice, Measurement, Member, Membership,
-  MembershipPlan, MemberSettings, NumberSeries, CreditNote, RefundRequest, ProgramTemplate, GatewayEvent, GatewaySettlement, DayClose, DataRequest, ImportBatch, PlanRequest, SaasInvoice, SupportSession, Payment, Refund, SaasPlan, StaffRole, Tenant, TrainerAssignment, TrainerAvailability, TrainerLeave, TrainerReview, TrainerShift, User, WorkoutLog, WorkoutPlanVersion, GymPolicies,
+  MembershipPlan, MemberSettings, Notification, NumberSeries, CreditNote, RefundRequest, ProgramTemplate, GatewayEvent, GatewaySettlement, DayClose, DataRequest, ImportBatch, PlanRequest, SaasInvoice, SupportSession, Payment, Refund, SaasPlan, StaffRole, Tenant, TrainerAssignment, TrainerAvailability, TrainerLeave, TrainerReview, TrainerShift, User, WorkoutLog, WorkoutPlanVersion, GymPolicies,
 } from "@/domain/types";
 
 export interface MetaRow {
@@ -66,6 +66,7 @@ export class EmberDB extends Dexie {
   supportSessions!: EntityTable<SupportSession, "id">;
   saasInvoices!: EntityTable<SaasInvoice, "id">;
   planRequests!: EntityTable<PlanRequest, "id">;
+  notifications!: EntityTable<Notification, "id">;
 
   constructor(name = "ember-demo") {
     super(name);
@@ -150,6 +151,10 @@ export class EmberDB extends Dexie {
       supportSessions: "id, tenantId, adminId, expiresAt",
       saasInvoices: "id, tenantId, status",
       planRequests: "id, tenantId, status",
+    });
+    // Version 12 (M7, phase 2): in-app notifications inbox, idempotent per gym via [tenantId+sourceKey].
+    this.version(12).stores({
+      notifications: "id, tenantId, recipientUserId, &[tenantId+sourceKey], [tenantId+recipientUserId]",
     });
     // With the demo’s mail server switched to refuse mail, every message written as sent is written as failed instead, whoever sends it.
     this.emailLog.hook("creating", (_key, row) => {

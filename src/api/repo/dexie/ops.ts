@@ -1,5 +1,5 @@
 import { db } from "@/demo/db";
-import type { AuditRepo, BranchRepo, CheckInRepo, EmailLogRepo, GymRepo, PolicyRepo } from "@/api/repo/ports";
+import type { AuditRepo, BranchRepo, CheckInRepo, EmailLogRepo, GymRepo, NotificationRepo, PolicyRepo } from "@/api/repo/ports";
 import { assertOwn, inRange, own, ownAll } from "@/api/repo/dexie/scope";
 
 export const gym = (t: string): GymRepo => ({
@@ -33,6 +33,33 @@ export const emailLog = (t: string): EmailLogRepo => ({
   },
   get: async (id) => own(t, await db.emailLog.get(id)),
   listByCampaign: (campaign) => db.emailLog.where("tenantId").equals(t).filter((e) => e.campaign === campaign).toArray(),
+});
+
+export const notifications = (t: string): NotificationRepo => ({
+  listForUser: async (userId, opts) => {
+    const all = await db.notifications.where("[tenantId+recipientUserId]").equals([t, userId]).toArray();
+    all.sort((a, b) => (a.createdAt === b.createdAt ? (a.id < b.id ? 1 : -1) : a.createdAt < b.createdAt ? 1 : -1));
+    const offset = opts?.offset ?? 0;
+    const limit = opts?.limit ?? 50;
+    return all.slice(offset, offset + limit);
+  },
+  unreadCount: (userId) => db.notifications.where("[tenantId+recipientUserId]").equals([t, userId]).filter((r) => r.readAt === null).count(),
+  markRead: async (id) => {
+    const row = own(t, await db.notifications.get(id));
+    if (!row || row.readAt !== null) return;
+    await db.notifications.update(id, { readAt: new Date().toISOString() });
+  },
+  markAllRead: async (userId) => {
+    const now = new Date().toISOString();
+    await db.notifications.where("[tenantId+recipientUserId]").equals([t, userId]).filter((r) => r.readAt === null).modify({ readAt: now });
+  },
+  add: async (row) => {
+    assertOwn(t, row, "Notification");
+    const existing = await db.notifications.where("[tenantId+sourceKey]").equals([t, row.sourceKey]).first();
+    if (existing) return existing;
+    await db.notifications.add(row);
+    return row;
+  },
 });
 
 export const audit = (t: string): AuditRepo => ({

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { TenantMismatchError, type Repos } from "@/api/repo/ports";
-import type { AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, Payment, StaffRole, Tenant, TrainerAssignment, TrainerReview, User, WorkoutLog, WorkoutPlanVersion } from "@/domain/types";
+import type { AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, Notification, Payment, StaffRole, Tenant, TrainerAssignment, TrainerReview, User, WorkoutLog, WorkoutPlanVersion } from "@/domain/types";
 
 /**
  * The behaviour every repository implementation must have. It is written once, against the `Repos` interface, and run against Dexie now
@@ -98,6 +98,10 @@ export function fixtures(): Fixtures {
     exercises: [exercise("ex_a", A), exercise("ex_shared", null), exercise("ex_b", B)],
   };
 }
+
+const notif = (id: string, tenantId: string, recipientUserId: string, sourceKey: string, createdAt = at, readAt: string | null = null): Notification => ({
+  id, tenantId, recipientUserId, kind: "booking_confirmed", title: `Session confirmed (${id})`, link: "/m/bookings", createdAt, readAt, sourceKey,
+});
 
 export function describeRepoContract(name: string, make: () => RepoHarness): void {
   describe(`repository contract: ${name}`, () => {
@@ -269,6 +273,39 @@ export function describeRepoContract(name: string, make: () => RepoHarness): voi
         expect((await h.repos.global.members.findByInviteToken("inv_b1_secret"))?.id).toBe("mem_b1");
         expect(await h.repos.global.members.findByInviteToken("inv_b1")).toBeUndefined();
         expect(await h.repos.global.members.findByInviteToken("")).toBeUndefined();
+      });
+    });
+
+    describe("notifications", () => {
+      it("lists newest first with paging, counts unread, marks one or all read, and is idempotent on sourceKey per gym", async () => {
+        const b = h.repos.forGym(B);
+        const n1 = await a.notifications.add(notif("n_1", A, "u_mem_a", "k1", "2026-11-17T06:00:00.000Z"));
+        const n2 = await a.notifications.add(notif("n_2", A, "u_mem_a", "k2", "2026-11-17T07:00:00.000Z"));
+        const n3 = await a.notifications.add(notif("n_3", A, "u_mem_a", "k3", "2026-11-17T08:00:00.000Z"));
+        // Duplicate sourceKey in the same gym returns the existing row without creating a second one.
+        const dup = await a.notifications.add(notif("n_dup", A, "u_mem_a", "k2", "2026-11-17T09:00:00.000Z"));
+        expect(dup.id).toBe(n2.id);
+        // Same sourceKey in another gym is allowed and stays isolated.
+        await b.notifications.add(notif("n_b1", B, "u_mem_a", "k2", "2026-11-17T09:30:00.000Z"));
+
+        expect(await a.notifications.unreadCount("u_mem_a")).toBe(3);
+        const page1 = await a.notifications.listForUser("u_mem_a", { limit: 2, offset: 0 });
+        const page2 = await a.notifications.listForUser("u_mem_a", { limit: 2, offset: 2 });
+        expect(page1.map((x) => x.id)).toEqual([n3.id, n2.id]);
+        expect(page2.map((x) => x.id)).toEqual([n1.id]);
+
+        await a.notifications.markRead(n3.id);
+        expect(await a.notifications.unreadCount("u_mem_a")).toBe(2);
+        // Marking a gym A notification from gym B does nothing.
+        await b.notifications.markRead(n2.id);
+        expect(await a.notifications.unreadCount("u_mem_a")).toBe(2);
+
+        await a.notifications.markAllRead("u_mem_a");
+        expect(await a.notifications.unreadCount("u_mem_a")).toBe(0);
+        // Gym B's notification is still unread.
+        expect(await b.notifications.unreadCount("u_mem_a")).toBe(1);
+
+        await expect(a.notifications.add(notif("n_cross", B, "u_mem_a", "k_cross"))).rejects.toBeInstanceOf(TenantMismatchError);
       });
     });
 

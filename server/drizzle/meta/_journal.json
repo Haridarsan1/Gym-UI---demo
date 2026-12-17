@@ -15,6 +15,13 @@
       "when": 1796199258881,
       "tag": "0001_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797507648994,
+      "tag": "0002_cheerful_secret_warriors",
+      "breakpoints": true
     }
   ]
 }

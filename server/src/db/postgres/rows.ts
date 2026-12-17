@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type {
-  AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, Payment, StaffRole, Tenant,
+  AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, Notification, Payment, StaffRole, Tenant,
   TrainerAssignment, TrainerReview, User, WorkoutLog, WorkoutPlanVersion,
 } from "@/domain/types";
 import * as s from "@server/db/schema";
@@ -203,4 +203,16 @@ export const reviewFromRow = (r: Row<typeof s.trainerReviews>): TrainerReview =>
 export const reviewToRow = (v: TrainerReview): Ins<typeof s.trainerReviews> => ({
   id: v.id, gymId: v.tenantId, memberId: v.memberId, kind: v.kind, authorId: v.authorId, body: v.body, effort: v.effort ?? null, recovery: v.recovery ?? null, obstacles: v.obstacles ?? null,
   followUpOn: v.followUpOn ?? null, createdAt: when(v.createdAt), readByMemberAt: whenOpt(v.readByMemberAt),
+});
+
+export const notificationFromRow = (r: Row<typeof s.notifications>): Notification => ({
+  ...clean({
+    id: r.id, tenantId: r.gymId, recipientUserId: r.recipientUserId, kind: r.kind as Notification["kind"], title: r.title, body: nn(r.body), link: r.link,
+    createdAt: r.createdAt.toISOString(), sourceKey: r.sourceKey,
+  }),
+  readAt: r.readAt ? r.readAt.toISOString() : null,
+});
+export const notificationToRow = (n: Notification): Ins<typeof s.notifications> => ({
+  id: n.id, gymId: n.tenantId, recipientUserId: n.recipientUserId, kind: n.kind, title: n.title, body: n.body ?? null, link: n.link,
+  createdAt: when(n.createdAt), readAt: whenOpt(n.readAt ?? undefined), sourceKey: n.sourceKey,
 });
