@@ -6,10 +6,18 @@ import { Button3D, Button3DLink } from "@/design/Button3D";
 import { SkeletonRows } from "@/design/Skeleton";
 import { EmptyState, ErrorState } from "@/design/States";
 import { AREA_PATH, areaFor, type Area } from "@/domain/roles";
-import { istDateOf, todayIST } from "@/domain/dates";
+import { addDays, istDateOf, todayIST } from "@/domain/dates";
 import { formatDate, formatTime } from "@/lib/when";
 import type { Notification } from "@/domain/types";
 import { Link } from "react-router-dom";
+
+function formatNotificationWhen(createdAt: string, today: string): string {
+  const day = istDateOf(createdAt);
+  const time = formatTime(createdAt);
+  if (day === today) return `Today ${time}`;
+  if (day === addDays(today, -1)) return `Yesterday ${time}`;
+  return `${formatDate(day)}, ${time}`;
+}
 
 const NEXT_STEP: Record<Area, { label: string; to: string }> = {
   member: { label: "Go to Home", to: AREA_PATH.member },
@@ -82,7 +90,7 @@ export function NotificationList({ onNavigate }: { onNavigate?: () => void }) {
     if (list.length === 0) return null;
     return (
       <section className="space-y-2" aria-label={heading}>
-        <h2 className="text-xs font-bold uppercase tracking-wider text-w-muted">{heading}</h2>
+        <h2 className="text-xs font-bold tracking-wide text-w-muted">{heading}</h2>
         <ul className="divide-y divide-w-border overflow-hidden rounded-2xl border border-w-border bg-w-surface">
           {list.map((n) => {
             const unread = n.readAt === null;
@@ -105,7 +113,7 @@ export function NotificationList({ onNavigate }: { onNavigate?: () => void }) {
                       <span className="mt-0.5 block text-xs text-w-muted">{n.body}</span>
                     ) : null}
                     <span className="mt-1 block text-[11px] text-w-muted">
-                      {istDateOf(n.createdAt) === today ? formatTime(n.createdAt) : formatDate(istDateOf(n.createdAt))}
+                      {formatNotificationWhen(n.createdAt, today)}
                     </span>
                   </span>
                 </button>

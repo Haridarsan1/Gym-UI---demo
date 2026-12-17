@@ -5,6 +5,7 @@ import { now } from "@/api/clock";
 import { pushNotification } from "@/api/notifications";
 import { ApiError } from "@/api/errors";
 import { addDays, todayIST } from "@/domain/dates";
+import { formatDate } from "@/lib/when";
 import { assignmentOn } from "@/domain/membership";
 import type { Resource } from "@/domain/permissions";
 import type { TrainerAssignment } from "@/domain/types";
@@ -55,7 +56,7 @@ export async function transferTrainer(session: Session | null, input: TransferIn
     recipientUserId: input.toTrainerId,
     kind: "client_assigned",
     title: `New client assigned: ${member.name}`,
-    body: input.reason?.trim() || `Starts ${effectiveOn}.`,
+    body: input.reason?.trim() || `Starts ${formatDate(effectiveOn)}.`,
     link: `/t/clients/${member.id}`,
     sourceKey: `client_assigned:${row.id}`,
     createdAt: clock.toISOString(),

@@ -195,7 +195,7 @@ export async function bookForMember(session: Session | null, raw: DeskBookInput)
     await notifyMemberUser(c.tenantId, member.id, {
       kind: "booking_confirmed",
       title: `Session booked with Coach ${user.name.split(" ")[0]}`,
-      body: `${whenText(slot.startsAt, c.nowIso)}.`,
+      body: `${exactWhen(slot.startsAt)}.`,
       link: "/m/bookings",
       sourceKey: `booking_confirmed:${bookingId}`,
       createdAt: c.nowIso,
@@ -203,7 +203,7 @@ export async function bookForMember(session: Session | null, raw: DeskBookInput)
     await notifyBranchStaff(c.tenantId, booking.branchId, ["front_desk"], {
       kind: "booking_made",
       title: `${member.name} booked a session`,
-      body: `${whenText(slot.startsAt, c.nowIso)} with Coach ${user.name.split(" ")[0]}.`,
+      body: `${exactWhen(slot.startsAt)} with Coach ${user.name.split(" ")[0]}.`,
       link: "/desk/bookings",
       sourceKey: `booking_made:${bookingId}`,
       createdAt: c.nowIso,

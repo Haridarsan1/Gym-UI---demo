@@ -283,4 +283,11 @@ test.describe("no uppercase labels and no dot separators on Membership, the rece
     await page.getByRole("button", { name: "Ask for deletion" }).click();
     await check(page, "Deletion request");
   });
+
+  test("Notifications inbox", async ({ page }) => {
+    await signInAs(page, "u_member_arjun", "/m/notifications");
+    await expect(page.getByRole("heading", { name: "Notifications", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+    await check(page, "Notifications");
+  });
 });

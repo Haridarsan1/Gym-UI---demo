@@ -6,6 +6,7 @@ import { addDays, istDateOf, istDayRange, todayIST } from "@/domain/dates";
 import { assignmentOn, currentMembership } from "@/domain/membership";
 import type { Role } from "@/domain/roles";
 import type { Notification, NotificationKind } from "@/domain/types";
+import { formatDate, formatRupees } from "@/lib/when";
 import type { Session } from "@/app/session";
 
 export interface PushNotificationInput {
@@ -150,15 +151,14 @@ export async function ensureTimedNotifications(
     if (current?.endsOn) {
       const days = diffDays(current.endsOn, today);
       if (days === 10 || days === 3 || days === 0) {
-        const title =
-          days === 0 ? "Membership renews today" : `Membership ends in ${days} days`;
+        const title = `Membership ends on ${formatDate(current.endsOn)}`;
         await pushNotification(
           principal.tenantId,
           {
             recipientUserId: principal.userId,
             kind: "renewal_due",
             title,
-            body: `Review your plan options before ${current.endsOn}.`,
+            body: `Review your plan options before ${formatDate(current.endsOn)}.`,
             link: "/m/membership",
             sourceKey: `renewal_due:${current.id}:${days}:${today}`,
             createdAt: nowIso,
@@ -175,7 +175,7 @@ export async function ensureTimedNotifications(
           recipientUserId: principal.userId,
           kind: "invoice_overdue",
           title: `Invoice ${inv.number} is overdue`,
-          body: `Due on ${inv.dueOn}. Pay online or at the desk.`,
+          body: `Due on ${formatDate(inv.dueOn)}. Pay online or at the desk.`,
           link: "/m/membership",
           sourceKey: `invoice_overdue:${inv.id}:${today}`,
           createdAt: nowIso,
@@ -270,15 +270,13 @@ export async function ensureTimedNotifications(
       .flat()
       .filter((p) => p.status === "succeeded" && istDateOf(p.receivedAt) === yesterday)
       .reduce((sum, p) => sum + p.amountPaise, 0);
-    const rupees = Math.round(collectedPaise / 100);
-
     await pushNotification(
       principal.tenantId,
       {
         recipientUserId: principal.userId,
         kind: "daily_summary",
-        title: `Yesterday: ${totalCheckIns} check-ins, ₹${rupees} collected`,
-        body: `Daily summary for ${yesterday}.`,
+        title: `${formatDate(yesterday)}: ${totalCheckIns} check-ins, ${formatRupees(collectedPaise)} collected`,
+        body: `Daily branch summary for ${formatDate(yesterday)}.`,
         link: "/owner",
         sourceKey: `daily_summary:${principal.userId}:${yesterday}`,
         createdAt: nowIso,

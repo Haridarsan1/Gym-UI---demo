@@ -158,24 +158,121 @@ describe("notifications events and scoping", () => {
     expect(deskList.some((n) => n.sourceKey.startsWith(`refund_decided:${req.requestId}`))).toBe(true);
   });
 
-  it("generates time-based notifications idempotently (renewal_due, invoice_overdue, daily_summary)", async () => {
+  it("generates time-based notifications idempotently (renewal_due at 10/3/0 days, invoice_overdue, credits_expiring, client_missed_workouts, daily_summary)", async () => {
     const today = todayIST(now());
     const ms = await db.memberships.where("memberId").equals("mem_arjun").first();
     expect(ms).toBeTruthy();
-    await db.memberships.update(ms!.id, { endsOn: addDays(today, 3), status: "active" });
-
-    await ensureTimedNotifications({ userId: "u_member_arjun", tenantId: TENANT_ID, role: "member", branchIds: [], memberId: "mem_arjun" }, now());
-    await ensureTimedNotifications({ userId: "u_member_arjun", tenantId: TENANT_ID, role: "member", branchIds: [], memberId: "mem_arjun" }, now());
+    for (const days of [10, 3, 0]) {
+      await db.memberships.update(ms!.id, { endsOn: addDays(today, days), status: "active" });
+      await ensureTimedNotifications({ userId: "u_member_arjun", tenantId: TENANT_ID, role: "member", branchIds: [], memberId: "mem_arjun" }, now());
+      await ensureTimedNotifications({ userId: "u_member_arjun", tenantId: TENANT_ID, role: "member", branchIds: [], memberId: "mem_arjun" }, now());
+    }
     const arjunNotifs = await listMyNotifications(arjun);
-    expect(arjunNotifs.filter((n) => n.kind === "renewal_due")).toHaveLength(1);
+    expect(arjunNotifs.filter((n) => n.kind === "renewal_due")).toHaveLength(3);
 
     const priyaNotifs = await listMyNotifications(priya);
-    expect(priyaNotifs.some((n) => n.kind === "invoice_overdue")).toBe(true);
+    const overdue = priyaNotifs.find((n) => n.kind === "invoice_overdue");
+    expect(overdue).toBeTruthy();
+    expect(overdue!.body).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+
+    // Credits expiring within 7 days -> trainer Meera notified
+    await db.creditLedger.add({
+      id: "cl_exp_test",
+      tenantId: TENANT_ID,
+      memberId: "mem_arjun",
+      kind: "purchase",
+      credits: 4,
+      expiresOn: addDays(today, 3),
+      createdBy: "u_owner",
+      createdAt: now().toISOString(),
+      idempotencyKey: "cl_exp_test",
+    });
+    // 2 consecutive skipped workouts -> trainer Meera notified
+    await db.workoutLogs.bulkPut([
+      {
+        id: "wl_skip_1",
+        tenantId: TENANT_ID,
+        memberId: "mem_arjun",
+        planVersionId: "wpv_mem_arjun_1",
+        weekIndex: 1,
+        dayIndex: 1,
+        scheduledOn: addDays(today, 50),
+        status: "skipped",
+        entries: [],
+        enteredBy: "u_member_arjun",
+        enteredByRole: "member",
+        corrections: [],
+        idempotencyKey: "wl_skip_1",
+      },
+      {
+        id: "wl_skip_2",
+        tenantId: TENANT_ID,
+        memberId: "mem_arjun",
+        planVersionId: "wpv_mem_arjun_1",
+        weekIndex: 1,
+        dayIndex: 2,
+        scheduledOn: addDays(today, 51),
+        status: "skipped",
+        entries: [],
+        enteredBy: "u_member_arjun",
+        enteredByRole: "member",
+        corrections: [],
+        idempotencyKey: "wl_skip_2",
+      },
+    ]);
+    const meeraNotifs = await listMyNotifications(meera);
+    expect(meeraNotifs.some((n) => n.kind === "credits_expiring" && n.link === "/t/clients/mem_arjun")).toBe(true);
+    expect(meeraNotifs.some((n) => n.kind === "client_missed_workouts" && n.link === "/t/clients/mem_arjun")).toBe(true);
 
     const ownerNotifs = await listMyNotifications(owner);
-    expect(ownerNotifs.filter((n) => n.kind === "daily_summary")).toHaveLength(1);
+    const summary = ownerNotifs.find((n) => n.kind === "daily_summary");
+    expect(summary).toBeTruthy();
+    expect(summary!.title).not.toMatch(/^Yesterday:/);
+    expect(summary!.body).not.toMatch(/\d{4}-\d{2}-\d{2}/);
     const bmNotifs = await listMyNotifications(bmBandra);
     expect(bmNotifs.filter((n) => n.kind === "daily_summary")).toHaveLength(1);
+  });
+
+  it("emits client_pr_or_goal when a client hits a PR or reaches a goal, and isolates members", async () => {
+    const today = todayIST(now());
+    await db.badgeAwards.where("memberId").equals("mem_arjun").delete();
+    const w = await getWorkout(arjun, today);
+    let entries = emptyEntries({ prescriptions: w.exercises.map((x) => x.prescription) });
+    for (const x of w.exercises) {
+      for (let n = 1; n <= x.prescription.sets; n++) {
+        const s = asPrescribed(x.prescription, n);
+        entries = logSet(entries, x.prescription, { ...s, loadKg: (s.loadKg ?? 20) + 100 });
+      }
+    }
+    await db.goals.add({
+      id: "goal_test_pr",
+      tenantId: TENANT_ID,
+      memberId: "mem_arjun",
+      title: "100 kg bench press",
+      metric: "bench_1rm",
+      baseline: 60,
+      target: 80,
+      unit: "kg",
+      targetDate: addDays(today, 30),
+      reviewEveryDays: 14,
+      status: "active",
+      createdBy: "u_trainer_meera",
+      createdAt: now().toISOString(),
+      history: [{ at: now().toISOString(), by: "u_trainer_meera", note: "Created" }],
+    });
+    const res = await submitWorkout(arjun, {
+      date: today,
+      idempotencyKey: w.idempotencyKey,
+      entries,
+      effort: 9,
+    });
+    const meeraList = await listMyNotifications(meera);
+    expect(meeraList.some((n) => n.kind === "client_pr_or_goal" && n.sourceKey.startsWith(`pr:${res.logId}`))).toBe(true);
+
+    // Member isolation: Priya never sees Arjun's notifications, and Arjun never sees Priya's
+    const arjunIds = new Set((await listMyNotifications(arjun)).map((n) => n.id));
+    const priyaList = await listMyNotifications(priya);
+    expect(priyaList.some((n) => arjunIds.has(n.id))).toBe(false);
   });
 
   it("marks one or all notifications read and blocks cross-user markRead", async () => {

@@ -283,7 +283,7 @@ export async function bookSession(session: Session | null, raw: BookInput): Prom
     await notifyMemberUser(c.tenantId, c.memberId, {
       kind: "booking_confirmed",
       title: `Session booked with ${coach(user.name)}`,
-      body: `${whenText(slot.startsAt, c.nowIso)} at ${branch?.name ?? "your branch"}.`,
+      body: `${exactWhen(slot.startsAt)} at ${branch?.name ?? "your branch"}.`,
       link: "/m/bookings",
       sourceKey: `booking_confirmed:${bookingId}`,
       createdAt: c.nowIso,
@@ -291,7 +291,7 @@ export async function bookSession(session: Session | null, raw: BookInput): Prom
     await notifyBranchStaff(c.tenantId, booking.branchId, ["front_desk"], {
       kind: "booking_made",
       title: `New booking with ${coach(user.name)}`,
-      body: `${whenText(slot.startsAt, c.nowIso)}.`,
+      body: `${exactWhen(slot.startsAt)} at ${branch?.name ?? "your branch"}.`,
       link: "/desk/bookings",
       sourceKey: `booking_made:${bookingId}`,
       createdAt: c.nowIso,
@@ -336,7 +336,7 @@ export async function cancelBooking(session: Session | null, raw: CancelInput): 
     await notifyMemberUser(c.tenantId, c.memberId, {
       kind: "booking_canceled",
       title: `Session canceled`,
-      body: `${whenText(b.startsAt, c.nowIso)} with ${coach(user?.name ?? "your trainer")}.`,
+      body: `${exactWhen(b.startsAt)} with ${coach(user?.name ?? "your trainer")}.`,
       link: "/m/bookings",
       sourceKey: `booking_canceled:${b.id}`,
       createdAt: c.nowIso,

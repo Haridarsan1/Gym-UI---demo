@@ -7,6 +7,7 @@ import { loadBook } from "@/api/book";
 import { notifyMemberUser } from "@/api/notifications";
 import { openTrainer } from "@/api/trainer";
 import { addDays } from "@/domain/dates";
+import { formatDate } from "@/lib/when";
 import { compareDays, fromPlanDays, summarize, validateProgram, type ProgramSummary } from "@/domain/program";
 import type { PlanDay, WorkoutPlanVersion } from "@/domain/types";
 import { PlanDay as PlanDaySchema } from "@/domain/types";
@@ -147,8 +148,8 @@ export async function publishProgram(session: Session | null, raw: PublishInput)
     await notifyMemberUser(c.tenantId, input.memberId, {
       kind: "plan_published",
       title: `New plan ready: ${row.name}`,
-      body: `Starts ${row.startsOn}.`,
-      link: "/m/plan",
+      body: `Starts ${formatDate(row.startsOn)}.`,
+      link: "/m/program",
       sourceKey: `plan_published:${row.id}`,
       createdAt: c.nowIso,
     });
