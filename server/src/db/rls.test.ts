@@ -42,6 +42,7 @@ async function seed(): Promise<void> {
     await owner.query("insert into audit_events (id, gym_id, actor_id, actor_role, at, action, entity_type, entity_id) values ($1, $2, 'u', 'owner', $3, 'record.edit', 'x', 'y')", [`ae_${g}`, g, NOW]);
     await owner.query("insert into credit_ledger (gym_id, id, member_id, kind, credits, created_by, created_at, idempotency_key) values ($1, $2, $3, 'purchase', 5, 'u', $4, $5)", [g, `cl_${g}`, `mem_${g}`, NOW, `idem-${g}`]);
     await owner.query("insert into exercises (id, gym_id, name, category, muscle_groups, equipment, instructions, substitution_ids, archived) values ($1, $2, 'e', 'strength', '[]', '[]', '', '[]', false)", [`ex_${g}`, g]);
+    await owner.query("insert into notifications (gym_id, id, recipient_user_id, kind, title, link, created_at, read_at, source_key) values ($1, $2, $3, 'booking_confirmed', 'Session booked', '/m/book', $4, null, $5)", [g, `ntf_${g}`, `u_${g}`, NOW, `k_${g}`]);
   }
   await owner.query("insert into exercises (id, gym_id, name, category, muscle_groups, equipment, instructions, substitution_ids, archived) values ('ex_shared', null, 'e', 'strength', '[]', '[]', '', '[]', false)");
   await owner.query("insert into users (id, gym_id, name, role, status, mfa_enabled, created_at) values ('u_admin', null, 'admin', 'platform_admin', 'active', false, $1)", [NOW]);
@@ -73,7 +74,7 @@ describe("migrations", () => {
       await c.connect();
       const r = await c.query("select count(*)::int n from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'");
       await c.end();
-      expect(r.rows[0].n).toBe(25);
+      expect(r.rows[0].n).toBe(26);
     } finally {
       await su.query(`drop database if exists ${name} with (force)`);
       await su.end();
@@ -84,7 +85,7 @@ describe("migrations", () => {
 describe("the wall is built the way it is meant to be", () => {
   it("every table has row-level security enabled and forced, and ember_app owns none", async () => {
     const r = await owner.query("select relname, relrowsecurity, relforcerowsecurity, pg_get_userbyid(relowner) as owner from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'");
-    expect(r.rows.length).toBe(25);
+    expect(r.rows.length).toBe(26);
     for (const t of r.rows) {
       expect(t, t.relname).toMatchObject({ relrowsecurity: true, relforcerowsecurity: true, owner: "ember_owner" });
     }
@@ -114,6 +115,7 @@ describe("one gym at a time", () => {
       expect((await c.query("select id from users order by id")).rows).toEqual([{ id: `u_${A}` }]);
       expect((await c.query("select id from audit_events")).rows).toEqual([{ id: `ae_${A}` }]);
       expect((await c.query("select id from credit_ledger")).rows).toEqual([{ id: `cl_${A}` }]);
+      expect((await c.query("select id from notifications")).rows).toEqual([{ id: `ntf_${A}` }]);
       expect((await c.query("select id from members where id = $1", [`mem_${B}`])).rows).toEqual([]);
     });
   });
@@ -140,6 +142,14 @@ describe("one gym at a time", () => {
       expect(await refused(c.query("update members set gym_id = $1 where id = $2", [B, `mem_${A}`]))).toMatch(/row-level security/);
     });
     expect((await owner.query("select name from members where id = $1", [`mem_${B}`])).rows[0].name).toBe("m");
+  });
+
+  it("gym A cannot read or update gym B’s notifications", async () => {
+    await asApp(A, async (c) => {
+      expect((await c.query("select id from notifications where id = $1", [`ntf_${B}`])).rows).toEqual([]);
+      expect((await c.query("update notifications set read_at = $1 where id = $2", [NOW, `ntf_${B}`])).rowCount).toBe(0);
+    });
+    expect((await owner.query("select read_at from notifications where id = $1", [`ntf_${B}`])).rows[0].read_at).toBeNull();
   });
 
   it("a gym cannot add or change Ember’s shared exercises", async () => {
