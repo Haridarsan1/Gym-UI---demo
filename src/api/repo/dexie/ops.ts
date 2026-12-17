@@ -1,9 +1,13 @@
 import { db } from "@/demo/db";
-import type { AuditRepo, BranchRepo, CheckInRepo, EmailLogRepo, GymRepo, NotificationRepo, PolicyRepo } from "@/api/repo/ports";
+import { TenantMismatchError, type AuditRepo, type BranchRepo, type CheckInRepo, type EmailLogRepo, type GymRepo, type NotificationRepo, type PolicyRepo } from "@/api/repo/ports";
 import { assertOwn, inRange, own, ownAll } from "@/api/repo/dexie/scope";
 
 export const gym = (t: string): GymRepo => ({
   get: () => db.tenants.get(t),
+  save: async (tenant) => {
+    if (tenant.id !== t) throw new TenantMismatchError("Gym");
+    await db.tenants.put(tenant);
+  },
 });
 
 export const policies = (t: string): PolicyRepo => ({
@@ -31,7 +35,12 @@ export const emailLog = (t: string): EmailLogRepo => ({
     assertOwn(t, row, "Email");
     await db.emailLog.add(row);
   },
+  put: async (row) => {
+    assertOwn(t, row, "Email");
+    await db.emailLog.put(row);
+  },
   get: async (id) => own(t, await db.emailLog.get(id)),
+  listByGym: () => db.emailLog.where("tenantId").equals(t).toArray(),
   listByCampaign: (campaign) => db.emailLog.where("tenantId").equals(t).filter((e) => e.campaign === campaign).toArray(),
 });
 
@@ -63,6 +72,7 @@ export const notifications = (t: string): NotificationRepo => ({
 });
 
 export const audit = (t: string): AuditRepo => ({
+  get: async (id) => own(t, await db.auditEvents.get(id)),
   append: async (event) => {
     assertOwn(t, event, "Audit event");
     await db.auditEvents.add(event);

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type {
-  AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, Notification, Payment, StaffRole, Tenant,
+  AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, MemberSettings, Notification, Payment, StaffRole, Tenant,
   TrainerAssignment, TrainerReview, User, WorkoutLog, WorkoutPlanVersion,
 } from "@/domain/types";
 import * as s from "@server/db/schema";
@@ -28,11 +28,11 @@ const whenOpt = (iso: string | undefined): Date | null => (iso === undefined ? n
 export const inviteTokenHash = (token: string): string => createHash("sha256").update(token, "utf8").digest("hex");
 
 export const gymFromRow = (r: Row<typeof s.gyms>): Tenant => clean({
-  id: r.id, name: r.name, slug: r.slug, gstin: nn(r.gstin), legalName: nn(r.legalName), logoUrl: nn(r.logoUrl), address: nn(r.address), emailTemplates: nn(r.emailTemplates),
+  id: r.id, name: r.name, slug: r.slug, gstin: nn(r.gstin), legalName: nn(r.legalName), logoUrl: nn(r.logoUrl), address: nn(r.address), emailTemplates: nn(r.emailTemplates), whatsappTemplates: nn(r.whatsappTemplates),
   ptPricing: nn(r.ptPricing), currency: r.currency as "INR", timeZone: r.timeZone, subscription: r.subscription, createdAt: r.createdAt.toISOString(),
 });
 export const gymToRow = (t: Tenant): Ins<typeof s.gyms> => ({
-  id: t.id, slug: t.slug, name: t.name, legalName: t.legalName ?? null, gstin: t.gstin ?? null, logoUrl: t.logoUrl ?? null, address: t.address ?? null, emailTemplates: t.emailTemplates ?? null,
+  id: t.id, slug: t.slug, name: t.name, legalName: t.legalName ?? null, gstin: t.gstin ?? null, logoUrl: t.logoUrl ?? null, address: t.address ?? null, emailTemplates: t.emailTemplates ?? null, whatsappTemplates: t.whatsappTemplates ?? null,
   ptPricing: t.ptPricing ?? null, currency: t.currency, timeZone: t.timeZone, subscription: t.subscription, createdAt: when(t.createdAt),
 });
 
@@ -134,14 +134,22 @@ export const checkInToRow = (c: CheckIn): Ins<typeof s.checkIns> => ({
 
 export const emailFromRow = (r: Row<typeof s.emailLog>): EmailLogEntry => clean({
   id: r.id, tenantId: r.gymId, memberId: nn(r.memberId), userId: nn(r.userId), bookingId: nn(r.bookingId), invoiceId: nn(r.invoiceId), template: r.template as EmailLogEntry["template"], to: nn(r.toAddress),
-  subject: r.subject, body: r.body, status: r.status as EmailLogEntry["status"], detail: nn(r.detail), attempts: nn(r.attempts), lastAttemptAt: at(r.lastAttemptAt), campaign: nn(r.campaign),
+  subject: r.subject, body: r.body, status: r.status as EmailLogEntry["status"], channel: r.channel as EmailLogEntry["channel"], detail: nn(r.detail), attempts: nn(r.attempts), lastAttemptAt: at(r.lastAttemptAt), campaign: nn(r.campaign),
   sentAt: r.sentAt.toISOString(),
 });
 export const emailToRow = (e: EmailLogEntry): Ins<typeof s.emailLog> => ({
   id: e.id, gymId: e.tenantId, memberId: e.memberId ?? null, userId: e.userId ?? null, bookingId: e.bookingId ?? null, invoiceId: e.invoiceId ?? null, template: e.template, toAddress: e.to ?? null,
-  subject: e.subject, body: e.body, status: e.status, detail: e.detail ?? null, attempts: e.attempts ?? null, lastAttemptAt: whenOpt(e.lastAttemptAt), campaign: e.campaign ?? null, sentAt: when(e.sentAt),
+  subject: e.subject, body: e.body, status: e.status, channel: e.channel ?? "email", detail: e.detail ?? null, attempts: e.attempts ?? null, lastAttemptAt: whenOpt(e.lastAttemptAt), campaign: e.campaign ?? null, sentAt: when(e.sentAt),
 });
 
+export const memberSettingsFromRow = (r: Row<typeof s.memberSettings>): MemberSettings => ({
+  id: r.id, tenantId: r.gymId, memberId: r.memberId, email: r.email, soundOn: r.soundOn, hapticsOn: r.hapticsOn, updatedAt: r.updatedAt.toISOString(),
+});
+
+export const auditFromRow = (r: Row<typeof s.auditEvents>): AuditEvent => clean({
+  id: r.id, tenantId: r.gymId, actorId: r.actorId, actorRole: r.actorRole as AuditEvent["actorRole"], at: r.at.toISOString(), action: r.action as AuditEvent["action"],
+  reason: nn(r.reason), entityType: r.entityType, entityId: r.entityId, memberId: nn(r.memberId), details: nn(r.details),
+});
 export const auditToRow = (a: AuditEvent): Ins<typeof s.auditEvents> => ({
   id: a.id, gymId: a.tenantId, actorId: a.actorId, actorRole: a.actorRole, at: when(a.at), action: a.action, reason: a.reason ?? null, entityType: a.entityType, entityId: a.entityId,
   memberId: a.memberId ?? null, details: a.details ?? null,

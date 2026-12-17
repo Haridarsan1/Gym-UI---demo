@@ -1,4 +1,4 @@
-import { foreignKey, index, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, foreignKey, index, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
 import { day, instant, json } from "./common";
 import { branches, gyms } from "./tenancy";
 import type { Member } from "@/domain/types";
@@ -55,6 +55,19 @@ export const trainerAssignments = pgTable("trainer_assignments", {
   effectiveTo: day("effective_to"),
   assignedBy: text("assigned_by").notNull(),
   reason: text("reason"),
+}, (t) => [
+  primaryKey({ columns: [t.gymId, t.id] }),
+  foreignKey({ columns: [t.gymId, t.memberId], foreignColumns: [members.gymId, members.id] }),
+]);
+
+export const memberSettings = pgTable("member_settings", {
+  gymId: text("gym_id").notNull().references(() => gyms.id),
+  id: text("id").notNull(),
+  memberId: text("member_id").notNull(),
+  email: json<{ bookingReminders: boolean; workoutUpdates: boolean; renewalReminders: boolean; inactivityPrompts: boolean }>("email").notNull(),
+  soundOn: boolean("sound_on").notNull(),
+  hapticsOn: boolean("haptics_on").notNull(),
+  updatedAt: instant("updated_at").notNull(),
 }, (t) => [
   primaryKey({ columns: [t.gymId, t.id] }),
   foreignKey({ columns: [t.gymId, t.memberId], foreignColumns: [members.gymId, members.id] }),

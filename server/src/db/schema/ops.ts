@@ -67,6 +67,7 @@ export const emailLog = pgTable("email_log", {
   subject: text("subject").notNull(),
   body: text("body").notNull(),
   status: text("status").notNull(),
+  channel: text("channel").notNull().default("email"),
   detail: text("detail"),
   attempts: integer("attempts"),
   lastAttemptAt: instant("last_attempt_at"),

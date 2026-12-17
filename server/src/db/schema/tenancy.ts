@@ -12,6 +12,7 @@ export const gyms = pgTable("gyms", {
   logoUrl: text("logo_url"),
   address: text("address"),
   emailTemplates: json<NonNullable<Tenant["emailTemplates"]>>("email_templates"),
+  whatsappTemplates: json<NonNullable<Tenant["whatsappTemplates"]>>("whatsapp_templates"),
   ptPricing: json<NonNullable<Tenant["ptPricing"]>>("pt_pricing"),
   currency: text("currency").notNull(),
   timeZone: text("time_zone").notNull(),

@@ -16,7 +16,6 @@ const STILL_ON_DEXIE = [
   "branches.ts",
   "clients.ts",
   "coachLog.ts",
-  "communications.ts",
   "creditsAdjust.ts",
   "dashboard.ts",
   "dayClose.ts",

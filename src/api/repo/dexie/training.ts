@@ -4,6 +4,7 @@ import { ownAll } from "@/api/repo/dexie/scope";
 
 export const trainerAssignments = (t: string): TrainerAssignmentRepo => ({
   listForMember: async (memberId) => ownAll(t, await db.trainerAssignments.where("memberId").equals(memberId).toArray()),
+  listForTrainer: async (trainerId) => ownAll(t, await db.trainerAssignments.where("trainerId").equals(trainerId).toArray()),
 });
 
 export const planVersions = (t: string): PlanVersionRepo => ({

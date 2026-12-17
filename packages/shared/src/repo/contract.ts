@@ -46,7 +46,7 @@ const checkIn = (id: string, tenantId: string, memberId: string, over: Partial<C
 });
 const consent = (id: string, tenantId: string, memberId: string): Consent => ({ id, tenantId, memberId, scope: "photos", grantedAt: at, noticeVersion: "1", recordedBy: "u" });
 const staffRole = (id: string, tenantId: string, userId: string): StaffRole => ({ id, tenantId, userId, role: "front_desk", branchIds: [tenantId === A ? "br_a" : "br_b"], limits: { refundLimitPaise: 0, canOverrideCheckIn: false, maxDiscountBp: 0, canViewClientHealth: false } });
-const email = (id: string, tenantId: string, campaign: string): EmailLogEntry => ({ id, tenantId, template: "member_invite", subject: "s", body: "b", status: "sent", campaign, sentAt: at });
+const email = (id: string, tenantId: string, campaign: string): EmailLogEntry => ({ id, tenantId, template: "member_invite", subject: "s", body: "b", status: "sent", channel: "email", campaign, sentAt: at });
 const policies = (id: string, tenantId: string, graceDays: number): GymPolicies => ({
   id, tenantId, cancellationCutoffHours: 12, lateCancelConsumesCredit: true, noShowConsumesCredit: true, streakThresholdPercent: 75, bookingHorizonDays: 14, sessionMinutes: 60,
   membersMayChooseTrainer: false, reviewCadenceDays: 28, missedWorkoutsThreshold: 2, missedWorkoutsWindowDays: 7, creditExpiryWarningDays: 14, noShowAfterMinutes: 10, markWindowHours: 48,
@@ -309,6 +309,35 @@ export function describeRepoContract(name: string, make: () => RepoHarness): voi
         expect(await b.notifications.unreadCount("u_mem_a")).toBe(1);
 
         await expect(a.notifications.add(notif("n_cross", B, "u_mem_a", "k_cross"))).rejects.toBeInstanceOf(TenantMismatchError);
+      });
+    });
+
+    describe("communications", () => {
+      it("lists and updates email/whatsapp logs, saves gym templates, and reads audit events per gym", async () => {
+        const b = h.repos.forGym(B);
+        await a.emailLog.add({
+          id: "em_wa_1", tenantId: A, memberId: "mem_a1", template: "payment_reminder", to: "9820012345",
+          subject: "WhatsApp", body: "Hi Asha", status: "opened", channel: "whatsapp", detail: "WhatsApp opened by Staff", sentAt: at,
+        });
+        const listA = await a.emailLog.listByGym();
+        expect(listA.some((e) => e.id === "em_wa_1" && e.channel === "whatsapp" && e.status === "opened")).toBe(true);
+        expect((await b.emailLog.listByGym()).some((e) => e.id === "em_wa_1")).toBe(false);
+
+        await a.emailLog.put({
+          id: "em_wa_1", tenantId: A, memberId: "mem_a1", template: "payment_reminder", to: "9820012345",
+          subject: "WhatsApp", body: "Updated", status: "sent", channel: "email", sentAt: at,
+        });
+        expect((await a.emailLog.get("em_wa_1"))?.body).toBe("Updated");
+
+        const gymA = (await a.gym.get())!;
+        await a.gym.save({ ...gymA, emailTemplates: { payment_reminder: { subject: "Custom", body: "Body" } } });
+        expect((await a.gym.get())?.emailTemplates?.payment_reminder?.subject).toBe("Custom");
+        const gymB = (await b.gym.get())!;
+        await expect(a.gym.save(gymB)).rejects.toBeInstanceOf(TenantMismatchError);
+
+        await a.audit.append(audit("ae_comm_1", A));
+        expect((await a.audit.get("ae_comm_1"))?.id).toBe("ae_comm_1");
+        expect(await b.audit.get("ae_comm_1")).toBeUndefined();
       });
     });
 

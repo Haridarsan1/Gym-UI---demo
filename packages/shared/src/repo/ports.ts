@@ -1,4 +1,4 @@
-import type { AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, Notification, Payment, StaffRole, Tenant, TrainerAssignment, TrainerReview, User, WorkoutLog, WorkoutPlanVersion } from "@/domain/types";
+import type { AuditEvent, Booking, Branch, CheckIn, Consent, CreditLedgerEntry, EmailLogEntry, Exercise, GymPolicies, Invoice, Member, Membership, MemberSettings, Notification, Payment, StaffRole, Tenant, TrainerAssignment, TrainerReview, User, WorkoutLog, WorkoutPlanVersion } from "@/domain/types";
 
 /**
  * The data the API needs, as interfaces. This file is portable: no Dexie, no browser types, nothing but the domain records, so the same service code can
@@ -63,6 +63,7 @@ export interface ConsentRepo {
 export interface GymRepo {
   /** This gym’s own record. */
   get(): Promise<Tenant | undefined>;
+  save(tenant: Tenant): Promise<void>;
 }
 
 export interface PolicyRepo {
@@ -132,8 +133,14 @@ export interface ExerciseRepo {
 
 export interface EmailLogRepo {
   add(row: EmailLogEntry): Promise<void>;
+  put(row: EmailLogEntry): Promise<void>;
   get(id: string): Promise<EmailLogEntry | undefined>;
+  listByGym(): Promise<EmailLogEntry[]>;
   listByCampaign(campaign: string): Promise<EmailLogEntry[]>;
+}
+
+export interface MemberSettingsRepo {
+  listByGym(): Promise<MemberSettings[]>;
 }
 
 export interface NotificationRepo {
@@ -147,6 +154,7 @@ export interface NotificationRepo {
 }
 
 export interface AuditRepo {
+  get(id: string): Promise<AuditEvent | undefined>;
   /** Inside a transaction, the event commits or rolls back with the action it describes. */
   append(event: AuditEvent): Promise<void>;
 }
@@ -173,6 +181,7 @@ export interface GymRepos {
   exercises: ExerciseRepo;
   checkIns: CheckInRepo;
   emailLog: EmailLogRepo;
+  memberSettings: MemberSettingsRepo;
   notifications: NotificationRepo;
   audit: AuditRepo;
 }

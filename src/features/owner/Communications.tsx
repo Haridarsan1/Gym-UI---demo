@@ -24,7 +24,7 @@ const PAGE = 25;
 
 /** Email status as a pill: sent is green, not sent is grey (it was never going to go), failed is the one that needs someone. */
 function MailPill({ s }: { s: LogRow["status"] }) {
-  const p = { sent: ["Sent", "bg-status-active-bg text-status-active-fg"], skipped: ["Not sent", "bg-status-expired-bg text-status-expired-fg"], failed: ["Failed", "bg-status-danger-bg text-status-danger-fg"] }[s];
+  const p = { sent: ["Sent", "bg-status-active-bg text-status-active-fg"], skipped: ["Not sent", "bg-status-expired-bg text-status-expired-fg"], failed: ["Failed", "bg-status-danger-bg text-status-danger-fg"], opened: ["Opened", "bg-status-active-bg text-status-active-fg"] }[s];
   return <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", p[1])}>{p[0]}</span>;
 }
 

@@ -1,14 +1,19 @@
 import { and, count, desc, eq, gte, isNull, lt } from "drizzle-orm";
-import type { AuditRepo, BranchRepo, CheckInRepo, EmailLogRepo, GymRepo, NotificationRepo, PolicyRepo } from "@/api/repo/ports";
+import { TenantMismatchError, type AuditRepo, type BranchRepo, type CheckInRepo, type EmailLogRepo, type GymRepo, type NotificationRepo, type PolicyRepo } from "@/api/repo/ports";
 import * as s from "@server/db/schema";
 import type { Run } from "@server/db/postgres/client";
 import { assertOwn } from "@server/db/postgres/scope";
-import { auditToRow, branchFromRow, checkInFromRow, checkInToRow, emailFromRow, emailToRow, gymFromRow, notificationFromRow, notificationToRow, policiesFromRow } from "@server/db/postgres/rows";
+import { auditFromRow, auditToRow, branchFromRow, checkInFromRow, checkInToRow, emailFromRow, emailToRow, gymFromRow, gymToRow, notificationFromRow, notificationToRow, policiesFromRow } from "@server/db/postgres/rows";
 
 export const gym = (t: string, run: Run): GymRepo => ({
   get: async () => {
     const [r] = await run((tx) => tx.select().from(s.gyms).where(eq(s.gyms.id, t)));
     return r ? gymFromRow(r) : undefined;
+  },
+  save: async (tenant) => {
+    if (tenant.id !== t) throw new TenantMismatchError("Gym");
+    const { id: _id, ...next } = gymToRow(tenant);
+    await run((tx) => tx.update(s.gyms).set(next).where(eq(s.gyms.id, t)));
   },
 });
 
@@ -53,10 +58,16 @@ export const emailLog = (t: string, run: Run): EmailLogRepo => ({
     assertOwn(t, row, "Email");
     await run((tx) => tx.insert(s.emailLog).values(emailToRow(row)));
   },
+  put: async (row) => {
+    assertOwn(t, row, "Email");
+    const v = emailToRow(row);
+    await run((tx) => tx.insert(s.emailLog).values(v).onConflictDoUpdate({ target: [s.emailLog.gymId, s.emailLog.id], set: v }));
+  },
   get: async (id) => {
     const [r] = await run((tx) => tx.select().from(s.emailLog).where(and(eq(s.emailLog.gymId, t), eq(s.emailLog.id, id))));
     return r ? emailFromRow(r) : undefined;
   },
+  listByGym: async () => (await run((tx) => tx.select().from(s.emailLog).where(eq(s.emailLog.gymId, t)))).map(emailFromRow),
   listByCampaign: async (campaign) => (await run((tx) => tx.select().from(s.emailLog).where(and(eq(s.emailLog.gymId, t), eq(s.emailLog.campaign, campaign))))).map(emailFromRow),
 });
 
@@ -120,6 +131,10 @@ export const notifications = (t: string, run: Run): NotificationRepo => ({
 });
 
 export const audit = (t: string, run: Run): AuditRepo => ({
+  get: async (id) => {
+    const [r] = await run((tx) => tx.select().from(s.auditEvents).where(and(eq(s.auditEvents.gymId, t), eq(s.auditEvents.id, id))));
+    return r ? auditFromRow(r) : undefined;
+  },
   append: async (event) => {
     assertOwn(t, event, "Audit event");
     await run((tx) => tx.insert(s.auditEvents).values(auditToRow(event)));

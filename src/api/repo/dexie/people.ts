@@ -1,5 +1,5 @@
 import { db } from "@/demo/db";
-import type { ConsentRepo, MemberRepo, StaffRepo, UserRepo } from "@/api/repo/ports";
+import type { ConsentRepo, MemberRepo, MemberSettingsRepo, StaffRepo, UserRepo } from "@/api/repo/ports";
 import { TenantMismatchError } from "@/api/repo/ports";
 import { assertOwn, own, ownAll } from "@/api/repo/dexie/scope";
 
@@ -45,4 +45,8 @@ export const consents = (t: string): ConsentRepo => ({
     const ids = new Set(memberIds);
     return db.consents.where("tenantId").equals(t).filter((c) => ids.has(c.memberId)).toArray();
   },
+});
+
+export const memberSettings = (t: string): MemberSettingsRepo => ({
+  listByGym: () => db.memberSettings.where("tenantId").equals(t).toArray(),
 });

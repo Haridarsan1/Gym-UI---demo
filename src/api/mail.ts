@@ -28,4 +28,4 @@ export function whyNotSent(template: GymTemplateId, m: { email?: string }, conse
   return undefined;
 }
 
-export const STATUS_WORDS: Record<EmailLogEntry["status"], string> = { sent: "Sent", skipped: "Not sent", failed: "Failed" };
+export const STATUS_WORDS: Record<EmailLogEntry["status"], string> = { sent: "Sent", skipped: "Not sent", failed: "Failed", opened: "Opened" };

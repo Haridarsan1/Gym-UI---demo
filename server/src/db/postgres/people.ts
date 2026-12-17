@@ -1,10 +1,10 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import type { ConsentRepo, MemberRepo, StaffRepo, UserRepo } from "@/api/repo/ports";
+import type { ConsentRepo, MemberRepo, MemberSettingsRepo, StaffRepo, UserRepo } from "@/api/repo/ports";
 import { TenantMismatchError } from "@/api/repo/ports";
 import * as s from "@server/db/schema";
 import type { Run } from "@server/db/postgres/client";
 import { applyPatch, assertOwn, likeEscape } from "@server/db/postgres/scope";
-import { consentFromRow, memberFromRow, memberToRow, staffFromRow, userFromRow, userToRow } from "@server/db/postgres/rows";
+import { consentFromRow, memberFromRow, memberSettingsFromRow, memberToRow, staffFromRow, userFromRow, userToRow } from "@server/db/postgres/rows";
 
 const digits = (v: string) => v.replace(/\D/g, "");
 
@@ -76,4 +76,8 @@ export const members = (t: string, run: Run): MemberRepo => ({
 
 export const consents = (t: string, run: Run): ConsentRepo => ({
   listForMembers: async (memberIds) => (memberIds.length ? (await run((tx) => tx.select().from(s.consents).where(and(eq(s.consents.gymId, t), inArray(s.consents.memberId, memberIds))))).map(consentFromRow) : []),
+});
+
+export const memberSettings = (t: string, run: Run): MemberSettingsRepo => ({
+  listByGym: async () => (await run((tx) => tx.select().from(s.memberSettings).where(eq(s.memberSettings.gymId, t)))).map(memberSettingsFromRow),
 });

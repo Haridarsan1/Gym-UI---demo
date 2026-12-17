@@ -6,6 +6,7 @@ import { assignmentFromRow, bookingFromRow, creditFromRow, exerciseFromRow, plan
 
 export const trainerAssignments = (t: string, run: Run): TrainerAssignmentRepo => ({
   listForMember: async (memberId) => (await run((tx) => tx.select().from(s.trainerAssignments).where(and(eq(s.trainerAssignments.gymId, t), eq(s.trainerAssignments.memberId, memberId))))).map(assignmentFromRow),
+  listForTrainer: async (trainerId) => (await run((tx) => tx.select().from(s.trainerAssignments).where(and(eq(s.trainerAssignments.gymId, t), eq(s.trainerAssignments.trainerId, trainerId))))).map(assignmentFromRow),
 });
 
 export const planVersions = (t: string, run: Run): PlanVersionRepo => ({

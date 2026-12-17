@@ -74,7 +74,7 @@ describe("migrations", () => {
       await c.connect();
       const r = await c.query("select count(*)::int n from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'");
       await c.end();
-      expect(r.rows[0].n).toBe(26);
+      expect(r.rows[0].n).toBe(27);
     } finally {
       await su.query(`drop database if exists ${name} with (force)`);
       await su.end();
@@ -85,7 +85,7 @@ describe("migrations", () => {
 describe("the wall is built the way it is meant to be", () => {
   it("every table has row-level security enabled and forced, and ember_app owns none", async () => {
     const r = await owner.query("select relname, relrowsecurity, relforcerowsecurity, pg_get_userbyid(relowner) as owner from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'");
-    expect(r.rows.length).toBe(26);
+    expect(r.rows.length).toBe(27);
     for (const t of r.rows) {
       expect(t, t.relname).toMatchObject({ relrowsecurity: true, relforcerowsecurity: true, owner: "ember_owner" });
     }

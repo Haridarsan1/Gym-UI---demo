@@ -68,8 +68,9 @@ export const EmailLogEntry = z.object({
   to: z.string().optional(),
   subject: z.string(),
   body: z.string(),
-  /** “failed”: the mail server didn’t accept it and it can be tried again (O04). “skipped”: it was never going to be sent, and `detail` says why. */
-  status: z.enum(["sent", "skipped", "failed"]),
+  /** “failed”: the mail server didn’t accept it and it can be tried again (O04). “skipped”: it was never going to be sent, and `detail` says why. “opened”: WhatsApp link opened by staff. */
+  status: z.enum(["sent", "skipped", "failed", "opened"]),
+  channel: z.enum(["email", "whatsapp"]).optional(),
   detail: z.string().optional(),
   /** How many times it has been tried. Absent on messages written before retries. */
   attempts: z.number().int().min(1).optional(),
