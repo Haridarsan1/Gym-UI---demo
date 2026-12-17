@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DEMO_NOW, hasHorizontalScroll, logRemainingSets, readStore } from "./helpers";
+import { enablePresenter, DEMO_NOW, hasHorizontalScroll, logRemainingSets, readStore } from "./helpers";
 
 /**
  * M1 acceptance: one member, one visit, every part of the member app. It follows Arjun from the login screen through a workout
@@ -68,12 +68,11 @@ test("M1 acceptance: a member signs in, trains, sees progress, books, renews, ch
   expect(await completedCount()).toBe(before + 1);
   await expect(page.getByRole("heading", { name: "Progress", level: 1 })).toBeVisible();
   await noSideways("Progress");
-  const more = page.locator("summary", { hasText: /^More charts/ });
-  if (!(await more.evaluate((el) => (el.parentElement as HTMLDetailsElement).open))) await more.click();
+  await page.getByRole("navigation", { name: "Section" }).getByRole("link", { name: "Training" }).click();
   await expect(page.getByRole("region", { name: "Workout completion" })).toBeVisible();
 
   // 4. Book a session with the member’s own trainer, and see the credit move.
-  await page.goto("/m/bookings");
+  await page.goto("/m/book");
   await expect(page.getByRole("region", { name: "Training sessions" })).toContainText("5 sessions left");
   await page.getByRole("button", { name: "Book a session" }).first().click();
   const sheet = page.getByRole("dialog", { name: "Book a session" });
@@ -102,6 +101,7 @@ test("M1 acceptance: a member signs in, trains, sees progress, books, renews, ch
   await page.goto("/m/pass");
   await expect(page.getByText("Ready to scan")).toBeVisible();
   await noSideways("Pass");
+  await enablePresenter(page);
   await page.getByRole("button", { name: "Scan my pass at the door" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Checked in at Andheri" })).toBeVisible();
 

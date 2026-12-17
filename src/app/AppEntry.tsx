@@ -10,6 +10,7 @@ import { ToastProvider } from "@/design/Toast";
 import { DemoGate } from "@/design/DemoGate";
 import { ThemeProvider } from "@/design/ThemeContext";
 import { UpdateWatcher } from "@/app/UpdateWatcher";
+import { PresenterShortcut } from "@/app/PresenterShortcut";
 
 /**
  * The only door into the app from the marketing site. App.tsx loads this file lazily, so React Query,
@@ -46,6 +47,7 @@ export default function AppEntry({ area }: { area: Area | "index" }) {
         <SessionProvider>
           <ToastProvider>
             <UpdateWatcher />
+            <PresenterShortcut />
             <div data-ember-app="" className="min-h-dvh bg-w-canvas text-w-ink">
               <Suspense fallback={<div className="min-h-screen bg-w-canvas" />}>
                 {area === "index" || !Area ? (

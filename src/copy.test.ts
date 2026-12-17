@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { RULES } from "@/copyRules";
+import { MEMBER_RULES, RULES } from "@/copyRules";
 
 /**
  * The writing rules (CLAUDE.md) as a test, over every sentence in the app’s source: no exclamation marks, the curly apostrophe, and nothing internal on the screen (milestone names,
@@ -70,5 +70,19 @@ describe("the writing rules hold in every sentence of the app", () => {
     expect(hit("The seed was built")).toEqual(["internal word"]);
     expect(hit("Enter a 10-digit mobile number.")).toEqual([]);
     expect(hit("px-4 !py-2 flex")).toEqual([]);
+  });
+
+  it("keeps internal terms out of what a member reads", () => {
+    const problems: string[] = [];
+    for (const file of sourceFiles(join(ROOT, "features", "member"))) {
+      for (const { line, text } of sentences(file)) for (const [rule, bad] of MEMBER_RULES) if (bad(text)) problems.push(`${file}:${line} ${rule}: ${text.slice(0, 120)}`);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("the member rules catch what they are for", () => {
+    const hit = (t: string) => MEMBER_RULES.some(([, bad]) => bad(t));
+    for (const t of ["Current plan, version 2", "PT Bookings", "Earlier plans (1)", "Workout Studio", "3D Overview", "Open the ledger", "Discover"]) expect(hit(t), t).toBe(true);
+    for (const t of ["Updated 4 Nov by Coach Meera", "Personal training", "Previous plans", "Exercises", "Sessions left"]) expect(hit(t), t).toBe(false);
   });
 });

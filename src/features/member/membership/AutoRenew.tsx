@@ -55,7 +55,7 @@ export function AutoRenewCard({ d }: { d: MembershipData }) {
         <>
           <p className="mt-1 text-[0.95rem] text-w-muted">
             {a.available && t
-              ? `Off. Your membership ends on ${formatDate(t.chargeOn)} and then stops. Turn this on and we renew it for you, so you never lose a day.`
+              ? `Off. Your membership ends on ${formatDate(t.chargeOn)} and then stops.`
               : (a.unavailableReason ?? "Auto-renew isn’t available right now.")}
           </p>
           {a.available && t && (

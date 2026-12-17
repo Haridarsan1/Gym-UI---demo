@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { signInAs } from "./helpers";
+import { enablePresenter, signInAs } from "./helpers";
 
 /**
  * Screenshots for M4 Checkpoint 3: communications with a failed and a retried email, the import preview with errors and a shared-number row, the subscription page, the audit log filtered by actor,
@@ -65,6 +65,7 @@ test("Checkpoint 3: communications, import, subscription, audit log, settings an
   await shot(page, "comms-wording", tpl.getByRole("region", { name: "Preview" }), true);
   await tpl.getByRole("button", { name: "Save wording" }).click();
   await expect(page.getByText("Wording saved")).toBeVisible();
+  await enablePresenter(page);
   await page.getByRole("switch", { name: "Demo: make the mail server refuse mail" }).click();
   const offers = page.getByRole("list", { name: "Groups" }).getByRole("listitem").filter({ hasText: "Offers and news" });
   await offers.getByRole("button", { name: /^Send to/ }).click();

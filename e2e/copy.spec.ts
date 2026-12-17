@@ -1,6 +1,6 @@
 import { appendFileSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { RULES } from "../src/copyRules";
+import { MEMBER_RULES, MEMBER_TEXT_BUDGET, RULES } from "../src/copyRules";
 import { ADMIN_SCREENS, DESK_SCREENS, FINANCE_SCREENS, MEMBER_SCREENS, OWNER_SCREENS, TRAINER_SCREENS } from "./screens";
 import { signInAs } from "./helpers";
 
@@ -52,6 +52,39 @@ test("no screen shows an exclamation mark, a straight apostrophe or an internal 
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     await check(path);
+  }
+  expect([...new Set(problems)]).toEqual([]);
+});
+
+const BUDGET_SCREENS: Array<[string, string[]]> = [
+  ["u_member_arjun", MEMBER_SCREENS.map(([path]) => path)],
+  // The trainer’s lists and overviews. Pages made of what people wrote (reviews, assessments, notes, exercise instructions) are reading text and are left out.
+  ["u_trainer_meera", ["/t", "/t/clients", "/t/schedule", "/t/log", "/t/library", "/t/library/templates"]],
+];
+
+test("member and trainer screens use plain words and keep each line of explanation short", async ({ page }) => {
+  test.skip(test.info().project.name !== "desktop", "Read at 1440 px");
+  const problems: string[] = [];
+  for (const [user, paths] of BUDGET_SCREENS) {
+    for (const path of paths) {
+      await signInAs(page, user, path);
+      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      if (user === "u_member_arjun") for (const line of await textOf(page)) for (const [rule, bad] of MEMBER_RULES) if (bad(line)) problems.push(`${path} ${rule}: ${line.slice(0, 140)}`);
+      // Reviews are written by the trainer: reading text, not card copy.
+      if (path === "/m/progress/reviews") continue;
+      const long = await page.evaluate(({ characters, sentences }) => {
+        const out: string[] = [];
+        for (const el of document.querySelectorAll<HTMLElement>("main p, main dd, main li, main summary")) {
+          if (el.querySelector("p, li, div, ul, dl, table") || el.closest("[role=note], details, table, select, [data-reading], [aria-hidden=true]")) continue;
+          const t = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+          const count = t.split(/(?<=[.?!])\s+/).length;
+          if (t.length > characters || count > sentences) out.push(`${t.length} characters, ${count} sentences: ${t.slice(0, 120)}`);
+        }
+        return out;
+      }, MEMBER_TEXT_BUDGET);
+      for (const l of long) problems.push(`${path} over the copy budget: ${l}`);
+    }
   }
   expect([...new Set(problems)]).toEqual([]);
 });

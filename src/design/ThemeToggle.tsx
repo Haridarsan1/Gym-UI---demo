@@ -33,7 +33,7 @@ const OPTIONS: Array<{ mode: ThemeMode; label: string; icon: typeof Sun }> = [
 ];
 
 /** Three-way theme selector for the account menu panel. */
-export function ThemeSegmentedControl({ className }: { className?: string }) {
+export function ThemeSegmentedControl({ className, large }: { className?: string; large?: boolean }) {
   const { mode, setMode } = useTheme();
   return (
     <div role="group" aria-label="Theme" className={cn("grid grid-cols-3 gap-1 rounded-xl border border-w-border bg-w-surface-alt p-1", className)}>
@@ -46,7 +46,8 @@ export function ThemeSegmentedControl({ className }: { className?: string }) {
             onClick={() => setMode(opt.mode)}
             aria-pressed={active}
             className={cn(
-              "flex min-h-[2.25rem] items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-colors",
+              "flex items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-colors",
+              large ? "min-h-[2.75rem]" : "min-h-[2.25rem]",
               active ? "bg-w-surface text-w-ink shadow-sm" : "text-w-muted hover:text-w-ink",
             )}
           >

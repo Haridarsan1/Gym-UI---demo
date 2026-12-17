@@ -1,11 +1,12 @@
-import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { useDashboard } from "@/api/ownerHooks";
 import type { DashboardData } from "@/api/dashboard";
 import { QueryBoundary } from "@/design/QueryBoundary";
 import { SkeletonRows } from "@/design/Skeleton";
+import { Stat } from "@/design/Stat";
 import { useBranch } from "@/design/shells/BranchContext";
 import { addDays, todayIST } from "@/domain/dates";
+import { AlertCards } from "@/features/owner/dashboard/AlertCards";
 import { HeatMapView, MoneyBars } from "@/features/owner/dashboard/Charts";
 import { cn } from "@/lib/format";
 import { formatDate, formatRupees } from "@/lib/when";
@@ -42,43 +43,32 @@ export default function Dashboard() {
         <label className="text-sm font-semibold">To<input type="date" value={to} min={from} max={today} onChange={(e) => e.target.value && set({ to: e.target.value, from, range: "" })} className={cn(field, "mt-1 block")} /></label>
       </div>
       <QueryBoundary query={query} errorTitle="We couldn’t load the dashboard" skeleton={<SkeletonRows rows={8} />}>
-        {(d) => <Body d={d} />}
+        {(d) => <Body d={d} branchId={branchId === "all" ? undefined : branchId} />}
       </QueryBoundary>
     </div>
   );
 }
 
-function Body({ d }: { d: DashboardData }) {
+function Body({ d, branchId }: { d: DashboardData; branchId?: string }) {
   const scope = d.scope.length === d.branches.length ? (d.branches.length === 1 ? d.branches[0]!.name : "all branches") : d.branches.filter((b) => d.scope.includes(b.id)).map((b) => b.name).join(", ");
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <div className="space-y-5">
         <dl aria-label="Key figures" className="grid grid-cols-2 gap-3 md:grid-cols-3">
-          <Kpi label="Billed" value={formatRupees(d.money.billedPaise)} note="Invoiced in this range" />
-          <Kpi label="Collected" value={formatRupees(d.money.collectedPaise)} note={d.money.refundedPaise > 0 ? `${formatRupees(d.money.refundedPaise)} refunded` : "Money received"} />
-          <Kpi label="Dues" value={formatRupees(d.dues.duePaise)} note={`${formatRupees(d.dues.overduePaise)} overdue, ${d.dues.overdueInvoices} ${d.dues.overdueInvoices === 1 ? "invoice" : "invoices"}`} />
-          <Kpi label="Active memberships" value={String(d.memberships.active)} note={`${d.memberships.frozen} frozen`} />
-          <Kpi label="Ending soon" value={String(d.memberships.expiring)} note={`Within ${d.expiryWindowDays} days`} />
-          <Kpi label="Renewals" value={d.renewals.ratePercent === null ? "None due" : `${d.renewals.ratePercent}%`} note={d.renewals.due === 0 ? "No membership ended in this range" : `${d.renewals.renewed} of ${d.renewals.due} that ended`} />
+          <Stat label="Billed" value={formatRupees(d.money.billedPaise)} note="Invoiced in this range" trend={d.trends.billed} days={d.trends.period.days} />
+          <Stat label="Collected" value={formatRupees(d.money.collectedPaise)} note={d.money.refundedPaise > 0 ? `${formatRupees(d.money.refundedPaise)} refunded` : "Money received"} trend={d.trends.collected} days={d.trends.period.days} />
+          <Stat label="Dues" value={formatRupees(d.dues.duePaise)} note={`${formatRupees(d.dues.overduePaise)} overdue, ${d.dues.overdueInvoices} ${d.dues.overdueInvoices === 1 ? "invoice" : "invoices"}`} />
+          <Stat label="Active memberships" value={String(d.memberships.active)} note={`${d.memberships.frozen} frozen`} />
+          <Stat label="Ending soon" value={String(d.memberships.expiring)} note={`Within ${d.expiryWindowDays} days`} />
+          <Stat label="Renewals" value={d.renewals.ratePercent === null ? "None due" : `${d.renewals.ratePercent}%`} note={d.renewals.due === 0 ? "No membership ended in this range" : `${d.renewals.renewed} of ${d.renewals.due} that ended`} trend={d.trends.renewalRate} days={d.trends.period.days} />
         </dl>
+        {(d.trends.billed || d.trends.collected || d.trends.renewalRate) && <p className="-mt-2 text-xs text-clay-muted">Arrows compare with the {d.trends.period.days} days before.</p>}
         <Card title="Billed and collected by week"><MoneyBars weeks={d.weekly} /></Card>
         <Card title="When members come in" note={`${d.heat.total} visits, ${scope}`}><HeatMapView heat={d.heat} /></Card>
       </div>
       <div className="space-y-5">
         <Card title="Needs attention">
-          {d.alerts.length === 0 ? (
-            <p className="flex items-center gap-2 text-clay-muted"><CheckCircle2 className="h-5 w-5 text-status-active-fg" aria-hidden="true" />Nothing needs attention.</p>
-          ) : (
-            <ul aria-label="Alerts" className="space-y-3">
-              {d.alerts.map((a) => (
-                <li key={a.kind} className="rounded-2xl bg-clay-canvas p-3">
-                  <p className="flex items-start gap-2 font-semibold"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ember-700" aria-hidden="true" />{a.text}</p>
-                  <p className="mt-0.5 pl-6 text-sm text-clay-muted">{a.detail}</p>
-                  <Link to={`/owner/reports?report=${a.report}`} className="mt-1 inline-flex min-h-[2.75rem] items-center pl-6 font-semibold underline underline-offset-4">See the report</Link>
-                </li>
-              ))}
-            </ul>
-          )}
+          <AlertCards alerts={d.alerts} branchId={branchId} />
         </Card>
         <Card title="Trainer utilisation" note={d.utilisation.percent === null ? "No hours available" : `${d.utilisation.coachedHours} of ${d.utilisation.availableHours} hours coached, ${d.utilisation.percent}%`}>
           {d.utilisation.trainers.length === 0 ? <p className="text-clay-muted">No trainer was available to book in this range.</p> : (
@@ -97,10 +87,6 @@ function Body({ d }: { d: DashboardData }) {
       </div>
     </div>
   );
-}
-
-function Kpi({ label, value, note }: { label: string; value: string; note: string }) {
-  return <div className="clay p-4"><dt className="text-sm text-clay-muted">{label}</dt><dd className="font-display text-2xl font-extrabold tabular lg:text-3xl">{value}</dd><dd className="text-xs text-clay-muted">{note}</dd></div>;
 }
 
 function Card({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {

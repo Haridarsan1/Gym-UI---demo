@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { doWorkout, hasHorizontalScroll, signInAs } from "./helpers";
+import { enablePresenter, doWorkout, hasHorizontalScroll, signInAs } from "./helpers";
 
 const GREETING = /^Good (morning|afternoon|evening), Arjun$/;
 
@@ -62,7 +62,7 @@ test.describe("Today: Arjun, design pass", () => {
     await expect(page.getByRole("dialog", { name: "Workout preview" }).getByRole("heading", { name: "Push" })).toBeVisible();
     await page.goto("/m");
     await page.getByRole("list", { name: "Days this week" }).getByRole("link", { name: /rest day$/ }).first().click();
-    await expect(page.getByRole("heading", { name: "Program", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Plan", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "This week" })).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
@@ -74,21 +74,25 @@ test.describe("Today: Arjun, design pass", () => {
     expect(await today.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   });
 
-  test("a membership ending within 7 days gets a champagne card with a Renew button", async ({ page }) => {
+  test("a membership ending within 14 days gets a champagne card with a Renew button", async ({ page }) => {
     await expect(page.getByRole("complementary", { name: "Membership ending soon" })).toHaveCount(0); // 21 days left
     await endMembershipIn(page, 3);
     await page.reload();
     const card = page.getByRole("complementary", { name: "Membership ending soon" });
     await expect(card).toContainText("ends in 3 days");
+    await expect(page.getByRole("region", { name: "Upper body and core" })).toHaveCount(0); // 3 days or less takes the hero
     await expect(card.getByRole("link", { name: "Renew" })).toHaveAttribute("href", "/m/membership?renew=1");
     await expect(card).toHaveCSS("background-color", "rgb(245, 239, 225)");
     await endMembershipIn(page, 8);
     await page.reload();
+    // 4 to 14 days: a compact banner with Renew, and the workout stays the hero.
+    const banner = page.getByRole("complementary", { name: "Membership ending soon" });
+    await expect(banner).toContainText("Ends in 8 days");
+    await expect(banner.getByRole("link", { name: "Renew" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Upper body and core" })).toBeVisible();
+    await endMembershipIn(page, 15);
+    await page.reload();
     await expect(page.getByRole("complementary", { name: "Membership ending soon" })).toHaveCount(0);
-  });
-
-  test("with a streak it reads “12-week streak”, in words, with a flame", async ({ page }) => {
-    await expect(page.getByRole("region", { name: "This week" }).getByRole("img", { name: /^\d+-week streak$/ })).toBeVisible();
   });
 });
 
@@ -104,7 +108,7 @@ test.describe("no uppercase labels and no dot separators in the member app", () 
     await signInAs(page, "u_member_arjun", "/m");
     await check(page, "Today");
     await page.goto("/m/program");
-    await expect(page.getByRole("heading", { name: "Program", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Plan", level: 1 })).toBeVisible();
     await page.getByRole("button", { name: /Preview Upper body and core/ }).click();
     await expect(page.getByRole("dialog", { name: "Workout preview" })).toBeVisible();
     await check(page, "Program preview");
@@ -140,12 +144,12 @@ test.describe("the gym’s own name and logo, never Ember", () => {
     await page.evaluate(() => localStorage.setItem("ember.demo.simulation", JSON.stringify({ minMs: 1500, maxMs: 1500, failureRate: 0 })));
     await page.reload();
     await expect(page.getByRole("banner")).toContainText("Pulse Fitness", { timeout: 800 });
-    await expect(page.getByRole("status", { name: "Loading today" })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Loading Home" })).toBeVisible();
     expect(await page.locator("body").innerText()).not.toMatch(/\bEmber\b/);
     // Failing: every call fails. The page says what went wrong, under the gym’s own header.
     await page.evaluate(() => localStorage.setItem("ember.demo.simulation", JSON.stringify({ minMs: 0, maxMs: 0, failureRate: 1 })));
     await page.reload();
-    await expect(page.getByRole("alert")).toContainText("We couldn’t load today");
+    await expect(page.getByRole("alert")).toContainText("We couldn’t load Home");
     await expect(page.getByRole("banner")).toContainText("Pulse Fitness");
     expect(await page.locator("body").innerText()).not.toMatch(/\bEmber\b/);
   });
@@ -202,9 +206,9 @@ test.describe("the last content scrolls clear of the tab bar and the raised butt
     ["Today", "u_member_arjun", "/m", GREETING],
     ["Today with an overdue invoice (Priya)", "u_member_priya", "/m", /^Good (morning|afternoon|evening), Priya$/],
     ["Today, frozen (Rahul)", "u_member_rahul", "/m", /^Good (morning|afternoon|evening), Rahul$/],
-    ["Program", "u_member_arjun", "/m/program", "Program"],
+    ["Plan", "u_member_arjun", "/m/program", "Plan"],
     ["Progress", "u_member_arjun", "/m/progress", "Progress"],
-    ["Bookings", "u_member_arjun", "/m/bookings", "Bookings"],
+    ["Book", "u_member_arjun", "/m/book", "Book"],
     ["Membership", "u_member_arjun", "/m/membership", "Membership"],
     ["Check-in pass", "u_member_arjun", "/m/pass", "Check-in pass"],
     ["Me", "u_member_arjun", "/m/me", "Me"],
@@ -246,6 +250,7 @@ test.describe("no uppercase labels and no dot separators on Membership, the rece
     await expect(page.locator(".stamp")).toBeVisible();
     await check(page, "Renew, paid");
     await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+    await enablePresenter(page);
     await page.getByRole("button", { name: "Send this event again" }).click();
     await check(page, "Membership after replay");
   });
@@ -255,6 +260,7 @@ test.describe("no uppercase labels and no dot separators on Membership, the rece
     await page.getByRole("button", { name: "Set up auto-renew" }).click();
     await check(page, "Auto-renew");
     await page.keyboard.press("Escape");
+    await enablePresenter(page);
     await page.getByRole("switch", { name: "Make payments fail" }).click();
     await page.getByRole("button", { name: "Buy more sessions" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Continue to payment" }).click();

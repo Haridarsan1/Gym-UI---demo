@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousViolations, readStore, signInAs } from "./helpers";
+import { enablePresenter, expectNoSeriousViolations, readStore, signInAs } from "./helpers";
 
 /** The demo guide: six scenarios, each signing in as the right person and opening the right screen, resetting nothing; and the reset, kept apart and confirmed. */
 
@@ -66,6 +66,7 @@ test("reset on the guide asks first, and keeping changes does nothing", async ({
 
 test("reset in the account menu asks first", async ({ page }) => {
   await signInAs(page, "u_owner", "/owner");
+  await enablePresenter(page);
   await page.getByRole("button", { name: /Account menu/ }).click();
   await page.getByRole("button", { name: "Reset demo data" }).click();
   const confirm = page.getByRole("dialog", { name: "Reset demo data" });

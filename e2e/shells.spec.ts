@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { chrome, hasHorizontalScroll, signInAs } from "./helpers";
+import { enablePresenter, chrome, hasHorizontalScroll, signInAs } from "./helpers";
 
 const main = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "Main" });
 
@@ -53,26 +53,38 @@ test.describe("each role lands in its own home", () => {
 });
 
 test.describe("member app navigation", () => {
-  test("shows the five destinations Home, Train, Discover, Progress, Profile, and secondary links behind the avatar", async ({ page, isMobile }) => {
+  test("shows the five destinations Home, Plan, Book, Progress, Me, and secondary links behind the avatar", async ({ page, isMobile }) => {
     await signInAs(page, "u_member_arjun", "/m");
-    for (const tab of ["Home", "Train", "Discover", "Progress", "Profile"]) await expect(main(page).getByRole("link", { name: tab, exact: true })).toBeVisible();
+    for (const tab of ["Home", "Plan", "Book", "Progress", "Me"]) await expect(main(page).getByRole("link", { name: tab, exact: true })).toBeVisible();
     if (!isMobile) {
       // On tablet and desktop, the sidebar/rail also surfaces today's workout action.
       await expect(main(page).getByRole("link", { name: /^Start (today’s )?workout$/ })).toBeVisible();
     }
     await page.getByRole("button", { name: /Account menu/ }).click();
-    for (const item of ["Bookings", "Membership and receipts", "Check-in pass", "Sign out"]) {
+    for (const item of ["Membership and receipts", "Check-in pass", "Sign out"]) {
       await expect(page.getByRole("button", { name: item }).or(page.getByRole("link", { name: item })).first()).toBeVisible();
     }
+  });
+
+  test("the theme is chosen in Me, not in the header, and Book keeps the old Bookings address working", async ({ page }) => {
+    await signInAs(page, "u_member_arjun", "/m");
+    await expect(page.getByRole("button", { name: /Switch to (dark|light) theme/ })).toHaveCount(0);
+    await page.goto("/m/me");
+    const group = page.getByRole("group", { name: "Theme" });
+    await group.getByRole("button", { name: "Dark" }).click();
+    await expect(group.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+    await page.goto("/m/bookings?book=1");
+    await expect(page).toHaveURL(/\/m\/book\?book=1$/);
+    await expect(page.getByRole("heading", { name: "Book", level: 1 })).toBeVisible();
   });
 
   test("every tab opens its screen", async ({ page, isMobile }) => {
     await signInAs(page, "u_member_arjun", "/m");
     for (const [tab, heading] of [
-      ["Train", "Program"],
-      ["Discover", "Workout Studio"],
+      ["Plan", "Plan"],
+      ["Book", "Book"],
       ["Progress", "Progress"],
-      ["Profile", "Me"],
+      ["Me", "Me"],
       ["Home", /^Good (morning|afternoon|evening), Arjun$/],
     ] as const) {
       await main(page).getByRole("link", { name: tab, exact: true }).click();
@@ -83,12 +95,12 @@ test.describe("member app navigation", () => {
     await expect(page).toHaveURL(/\/m\/workout\/\d{4}-\d{2}-\d{2}$/);
   });
 
-  test("the avatar menu reaches bookings, membership and pass, and no longer lists reviews", async ({ page }) => {
+  test("the avatar menu reaches membership and pass, and no longer lists reviews", async ({ page }) => {
     await signInAs(page, "u_member_arjun", "/m");
     await page.getByRole("button", { name: /Account menu/ }).click();
     await expect(chrome(page).getByRole("link", { name: /Reviews/ })).toHaveCount(0);
     await page.keyboard.press("Escape");
-    for (const [link, heading] of [["Bookings", "Bookings"], ["Membership and receipts", "Membership"], ["Check-in pass", "Check-in pass"]] as const) {
+    for (const [link, heading] of [["Membership and receipts", "Membership"], ["Check-in pass", "Check-in pass"]] as const) {
       await page.getByRole("button", { name: /Account menu/ }).click();
       await chrome(page).getByRole("link", { name: link }).last().click();
       await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
@@ -100,12 +112,12 @@ test.describe("reviews live inside Progress", () => {
   test("Progress has a Reviews section, reachable by tab, and Progress stays the active tab", async ({ page }) => {
     await signInAs(page, "u_member_arjun", "/m/progress");
     const section = page.getByRole("navigation", { name: "Section" });
-    await expect(section.getByRole("link")).toHaveText(["Progress", "Reviews"]);
+    await expect(section.getByRole("link")).toHaveText(["Body", "Training", "Reviews"]);
     await section.getByRole("link", { name: "Reviews" }).click();
     await expect(page).toHaveURL(/\/m\/progress\/reviews$/);
     await expect(page.getByRole("heading", { name: "Reviews and check-ins", level: 1 })).toBeVisible();
     await expect(main(page).getByRole("link", { name: "Progress", exact: true })).toHaveAttribute("aria-current", "page");
-    await section.getByRole("link", { name: "Progress" }).click();
+    await section.getByRole("link", { name: "Body" }).click();
     await expect(page.getByRole("heading", { name: "Progress", level: 1 })).toBeVisible();
   });
 });
@@ -266,6 +278,7 @@ test.describe("sign out and reset", () => {
 
   test("reset demo data asks first, then confirms with a message", async ({ page }) => {
     await signInAs(page, "u_owner", "/owner");
+    await enablePresenter(page);
     await page.getByRole("button", { name: /Account menu/ }).click();
     await page.getByRole("button", { name: "Reset demo data" }).click();
     await page.getByRole("dialog", { name: "Reset demo data" }).getByRole("button", { name: "Reset demo data" }).click();
@@ -312,5 +325,6 @@ test("Button3D lowers by its lip when pressed", async ({ page }) => {
   const during = (await button.boundingBox())!;
   await page.mouse.up();
   expect(during.y - before.y).toBeCloseTo(4, 0);
-  expect(await button.evaluate((el) => /0px 0px 0px/.test(getComputedStyle(el).boxShadow))).toBe(true);
+  // The shadow settles after the press is let go; under load it can still be moving when this runs, so wait for it.
+  await expect.poll(() => button.evaluate((el) => /0px 0px 0px/.test(getComputedStyle(el).boxShadow))).toBe(true);
 });

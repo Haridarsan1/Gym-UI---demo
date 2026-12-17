@@ -9,7 +9,7 @@ import { formatDate, formatDayMonth } from "@/lib/when";
 
 type Rec = ProgressData["records"][number];
 
-const SHELF = 6;
+const SHELF = 5;
 
 /** The trophy shelf: personal records, newest first. Each opens that exercise’s history of records. */
 export function RecordsShelf({ data }: { data: ProgressData }) {
@@ -71,7 +71,7 @@ export function RecordsShelf({ data }: { data: ProgressData }) {
           </ul>
           {tiles.length > SHELF && (
             <button type="button" onClick={() => setAll(!all)} className="mt-3 min-h-[2.75rem] font-semibold text-w-ink underline underline-offset-4">
-              {all ? "Show fewer" : `Show all ${tiles.length} exercises`}
+              {all ? "Show fewer" : `See all ${tiles.length}`}
             </button>
           )}
         </>

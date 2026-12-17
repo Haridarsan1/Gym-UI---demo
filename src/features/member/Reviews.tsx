@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CalendarCheck, ChevronDown, ChevronUp, Lock, MessageSquareText, Sparkles } from "lucide-react";
 import { useMarkReviewsRead, useReviews } from "@/api";
 import type { CheckInView, ReviewView } from "@/api";
-import { SubNav } from "@/app/SubNav";
-import { SCREENS } from "@/app/screens";
+import { ProgressTabs } from "@/features/member/progress/ProgressTabs";
 import { QueryBoundary } from "@/design/QueryBoundary";
 import { SkeletonCard } from "@/design/Skeleton";
 import { EmptyState } from "@/design/States";
@@ -25,10 +24,9 @@ function checkInLine(c: CheckInView): string {
 /** Reviews: personal coaching journal with featured latest review, coaching insights, timeline, and check-ins. */
 export default function Reviews() {
   const query = useReviews();
-  const screen = SCREENS.member.find((s) => s.id === "reviews")!;
   return (
     <div>
-      <SubNav area="member" screen={screen} />
+      <div className="mb-5"><ProgressTabs current="reviews" /></div>
       <QueryBoundary query={query} errorTitle="We couldn’t load your reviews" skeleton={<SkeletonCard label="Loading your reviews" />}>
         {(data) => <ReviewsContent reviews={data.reviews} checkIns={data.checkIns} />}
       </QueryBoundary>

@@ -108,7 +108,7 @@ export function PayForm({ method, onMethod, fields, onFields, errors, showErrors
           </label>
         )}
       </div>
-      {demo && <p className="mt-3 text-sm text-clay-muted">Demo gateway: nothing is charged and these details are not stored.</p>}
+      {demo && <p className="mt-3 text-sm text-clay-muted">Nothing is charged here, and these details are not stored.</p>}
     </div>
   );
 }

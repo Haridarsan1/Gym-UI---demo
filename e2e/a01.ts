@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { hasHorizontalScroll, logRemainingSets, readStore } from "./helpers";
+import { enablePresenter, hasHorizontalScroll, logRemainingSets, readStore } from "./helpers";
 
 /**
  * A01, as one journey through the screens (M3 acceptance, strict): the front desk registers a member, records the payment, checks them in and assigns a trainer; the trainer publishes
@@ -12,6 +12,7 @@ const dialog = (page: Page, name: string | RegExp) => page.getByRole("dialog", {
 
 /** Opens the account menu and signs in as someone else from the demo role switcher. */
 async function switchTo(page: Page, who: RegExp, landing: RegExp) {
+  await enablePresenter(page);
   await page.getByRole("button", { name: /^Account menu for / }).first().click();
   await page.locator('header:visible, aside:visible, nav:visible').getByRole("button", { name: who }).first().click();
   await expect(page).toHaveURL(landing);

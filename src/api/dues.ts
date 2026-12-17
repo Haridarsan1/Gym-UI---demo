@@ -97,6 +97,24 @@ export async function getDues(session: Session | null, params: { branchId?: stri
   return { today: c.today, rows, totalPaise: rows.reduce((n, r) => n + r.duePaise, 0), overduePaise: rows.filter((r) => r.daysOverdue > 0).reduce((n, r) => n + r.duePaise, 0), failed };
 }
 
+/**
+ * Sends a payment reminder for every overdue invoice that has not had one in the last few days, one email each, each written to the delivery log and the audit log. Pressing it twice
+ * sends nothing the second time, because every invoice is then cooling off. Anyone who cannot be emailed or has turned reminders off is counted as not sent.
+ */
+export async function remindOverdue(session: Session | null, input: { branchId?: string } = {}): Promise<{ sent: number; notSent: number; cooling: number }> {
+  const data = await getDues(session, { branchId: input.branchId });
+  let sent = 0, notSent = 0, cooling = 0;
+  for (const r of data.rows) {
+    if (r.daysOverdue === 0) continue;
+    if (r.coolingUntil) { cooling += 1; continue; }
+    try {
+      const res = await sendReminder(session, { invoiceId: r.invoiceId });
+      if (res.skipped) notSent += 1; else sent += 1;
+    } catch { notSent += 1; }
+  }
+  return { sent, notSent, cooling };
+}
+
 /** Sends a payment reminder for one invoice by email. Refused if one went in the last few days, or if the invoice has been paid. */
 export async function sendReminder(session: Session | null, input: { invoiceId: string }): Promise<{ sentTo?: string; skipped: boolean }> {
   const c = await openDesk(session, "message.send");

@@ -87,7 +87,7 @@ export function PlayShell({ area, todaysWorkout }: { area: "member" | "trainer";
                   <p className="truncate text-sm font-semibold text-w-ink">{name}</p>
                   <p className="text-xs text-w-muted">{session ? ROLE_LABEL[session.role] : ""}</p>
                 </div>
-                <ThemeToggleButton className="!h-9 !w-9" />
+                {area === "trainer" && <ThemeToggleButton className="!h-9 !w-9" />}
               </div>
             }
           />
@@ -98,7 +98,7 @@ export function PlayShell({ area, todaysWorkout }: { area: "member" | "trainer";
           <div className="mx-auto flex h-16 max-w-2xl items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top,0px)]">
             {brand(false)}
             <div className="flex items-center gap-2">
-              <ThemeToggleButton />
+              {area === "trainer" && <ThemeToggleButton />}
               <AvatarMenu />
             </div>
           </div>

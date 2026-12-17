@@ -19,9 +19,9 @@ export function Goals({ goals }: { goals: GoalView[] }) {
   return (
     <section aria-labelledby="goals-title" className="w-card p-5 sm:p-6">
       <h2 id="goals-title" className="text-lg font-bold text-w-ink">Goals</h2>
-      <p className="mt-0.5 text-sm text-w-muted">Set with your trainer. Your readings and workouts move the bar, and your trainer confirms when a goal is achieved.</p>
+      <p className="mt-0.5 text-sm text-w-muted">Set with your trainer, who confirms when you reach one.</p>
       {goals.length === 0 ? (
-        <p className="mt-3 rounded-xl border border-w-border bg-w-surface-alt px-4 py-4 text-[0.95rem] text-w-muted">No goals yet. Your trainer sets goals with you at your assessment, and they appear here with a bar towards each target.</p>
+        <p className="mt-3 rounded-xl border border-w-border bg-w-surface-alt px-4 py-4 text-[0.95rem] text-w-muted">No goals yet. Your trainer sets them with you at your assessment.</p>
       ) : (
         <ul className="mt-4 space-y-3">
           {goals.map((g) => {

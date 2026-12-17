@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, CalendarClock, Check, ClipboardList, Clock, Dumbbell, Moon, Snowflake } from "lucide-react";
+import { CalendarClock, Check, ClipboardList, Clock, Dumbbell, Moon, Snowflake } from "lucide-react";
 import type { TodayData } from "@/api/member";
 import { Button3DLink } from "@/design/Button3D";
 import { formatDate, formatDayMonth, formatWeekdayDate } from "@/lib/when";
@@ -90,11 +90,9 @@ export function WorkoutCard({ t }: { t: TodayData }) {
             ? `${coach(t.trainerName)} is putting your plan together. It will appear here as soon as it is ready.`
             : "Your gym will assign a trainer and publish your plan. Ask the front desk if it has been a while."}
         </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Button3DLink to="/m/pass" variant="white">
-            Open check-in pass
-          </Button3DLink>
-        </div>
+        <Button3DLink to="/m/book" size="lg" className="mt-5 w-full sm:w-auto">
+          Book your first session
+        </Button3DLink>
       </Card>
     );
   }
@@ -106,17 +104,9 @@ export function WorkoutCard({ t }: { t: TodayData }) {
         <p className="mt-1 text-w-muted">
           {p.next ? `Your next workout is ${formatWeekdayDate(p.next.date)}: ${p.next.title}.` : "Nothing is planned for the next few weeks."} Rest is part of the plan.
         </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Button3DLink to="/m/pass" variant="white" className="w-full sm:w-auto">
-            Open check-in pass
-          </Button3DLink>
-          <Button3DLink to="/m/progress?log=weight" variant="white" className="w-full sm:w-auto">
-            Log your weight
-          </Button3DLink>
-          <Button3DLink to="/m/bookings" variant="white" className="w-full sm:w-auto">
-            Book a session
-          </Button3DLink>
-        </div>
+        <Button3DLink to="/m/book" variant="white" className="mt-5 w-full sm:w-auto">
+          Book a session
+        </Button3DLink>
       </Card>
     );
   }
@@ -151,13 +141,6 @@ export function WorkoutCard({ t }: { t: TodayData }) {
         <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-xs font-semibold text-[#F29561]">
           Today’s workout, week {p.weekNumber}
         </span>
-        <Link
-          to="/m/workouts"
-          className="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#C9C1B6] transition-colors hover:bg-white/[0.08] hover:text-white"
-        >
-          Workout Studio
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
       </div>
 
       <h2 id="hero-title" className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-[1.85rem]">
@@ -196,9 +179,6 @@ export function WorkoutCard({ t }: { t: TodayData }) {
       <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
         <Button3DLink to={`/m/workout/${p.date}`} size="lg" haptic className="flex-1">
           {resume ? "Continue workout" : "Start workout"}
-        </Button3DLink>
-        <Button3DLink to={`/m/workout/${p.date}/overview`} variant="white" size="lg" className="sm:w-auto">
-          3D Overview
         </Button3DLink>
       </div>
       {resume && <p className="mt-3 text-center text-sm text-[#B4ABA0]">Your sets are saved. Carry on where you stopped.</p>}

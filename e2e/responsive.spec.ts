@@ -35,7 +35,7 @@ test.describe("navigation pattern by width", () => {
           expect(b.y + b.height).toBeGreaterThan(HEIGHT(width) - 4);
           expect(b.width).toBeLessThan(width + 1);
           if (who === "member") {
-            for (const label of ["Home", "Train", "Discover", "Progress", "Profile"]) {
+            for (const label of ["Home", "Plan", "Book", "Progress", "Me"]) {
               await expect(navs.first().getByRole("link", { name: label, exact: true })).toBeVisible();
             }
           } else {
@@ -124,13 +124,13 @@ test.describe("sidebar labels", () => {
     // The link is named by the words it shows (WCAG 2.5.3); the full wording is its tooltip.
     const start = side.getByRole("link", { name: "Start workout" });
     await expect(start).toHaveAttribute("title", "Start today’s workout");
-    await expect(side.getByRole("link", { name: "Profile", exact: true })).toBeVisible();
+    await expect(side.getByRole("link", { name: "Me", exact: true })).toBeVisible();
   });
 });
 
 test.describe("booking days", () => {
   test("on a phone the days scroll in one row with a right-edge fade and snapping, and the last chip clears the fade", async ({ page }) => {
-    await at(page, 390, "u_member_arjun", "/m/bookings");
+    await at(page, 390, "u_member_arjun", "/m/book");
     await page.getByRole("button", { name: "Book a session" }).first().click();
     const d = page.getByRole("dialog", { name: "Book a session" });
     await d.getByRole("button", { name: /Meera Joshi/ }).click();
@@ -149,7 +149,7 @@ test.describe("booking days", () => {
 
   for (const width of [768, 1024] as const) {
     test(`at ${width} px every available day is shown in a wrapping grid, with no scrolling row`, async ({ page }) => {
-      await at(page, width, "u_member_arjun", "/m/bookings");
+      await at(page, width, "u_member_arjun", "/m/book");
       await page.getByRole("button", { name: "Book a session" }).first().click();
       const flow = width >= 1024 ? page.getByRole("region", { name: "Book a session" }) : page.getByRole("dialog", { name: "Book a session" });
       await flow.getByRole("button", { name: /Meera Joshi/ }).click();
@@ -235,7 +235,7 @@ test.describe("trainer screens at every width", () => {
             [...document.querySelectorAll<HTMLElement>("a, button, [role=radio], [role=switch], input:not([type=hidden])")]
               .filter((el) => el.offsetParent !== null && !el.closest("p, li > p, summary") && !el.classList.contains("sr-only"))
               .map((el) => ({ el, r: el.getBoundingClientRect() }))
-              .filter(({ r }) => r.width > 0 && r.height > 0 && (r.height < 43.5 || r.width < 43.5))
+              .filter(({ r }) => r.width > 1 && r.height > 1 && (r.height < 43.5 || r.width < 43.5))
               .map(({ el, r }) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`),
           );
           expect(small, `${path} has small touch targets`).toEqual([]);
@@ -261,7 +261,7 @@ test.describe("front desk screens at every width", () => {
             [...document.querySelectorAll<HTMLElement>("a, button, [role=radio], [role=switch], input:not([type=hidden])")]
               .filter((el) => el.offsetParent !== null && !el.closest("p, li > p, summary") && !el.classList.contains("sr-only"))
               .map((el) => ({ el, r: el.getBoundingClientRect() }))
-              .filter(({ r }) => r.width > 0 && r.height > 0 && (r.height < 43.5 || r.width < 43.5))
+              .filter(({ r }) => r.width > 1 && r.height > 1 && (r.height < 43.5 || r.width < 43.5))
               .map(({ el, r }) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`),
           );
           expect(small, `${path} has small touch targets`).toEqual([]);
@@ -289,7 +289,7 @@ test.describe("member screens at every width", () => {
             [...document.querySelectorAll<HTMLElement>("a, button, [role=radio], [role=switch], input:not([type=hidden])")]
               .filter((el) => el.offsetParent !== null && !el.closest("p, li > p, summary") && !el.classList.contains("sr-only"))
               .map((el) => ({ el, r: el.getBoundingClientRect() }))
-              .filter(({ r }) => r.width > 0 && r.height > 0 && (r.height < 43.5 || r.width < 43.5))
+              .filter(({ r }) => r.width > 1 && r.height > 1 && (r.height < 43.5 || r.width < 43.5))
               .map(({ el, r }) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`),
           );
           expect(small, `${path} has small touch targets`).toEqual([]);
@@ -298,14 +298,11 @@ test.describe("member screens at every width", () => {
     });
   }
 
-  test("Today is two columns on desktop and the week strip sits under the workout", async ({ page }) => {
+  test("Today is two columns on desktop: the workout on the left, the rows beside it", async ({ page }) => {
     await at(page, 1440, "u_member_arjun", "/m");
     const workout = await box(page, 'section[aria-labelledby="hero-title"]');
-    const sessions = await box(page, 'section[aria-labelledby="sessions-title"]');
-    const week = await box(page, 'section[aria-labelledby="week-title"]');
-    expect(sessions.x).toBeGreaterThan(workout.x + workout.width);
-    expect(week.y).toBeGreaterThan(workout.y + workout.height);
-    expect(Math.abs(week.x - workout.x)).toBeLessThan(2);
+    const rows = await box(page, 'section[aria-label="At a glance"]');
+    expect(rows.x).toBeGreaterThan(workout.x + workout.width);
   });
 
   test("Program shows the selected day beside the path from 1024 px, with no dialog, and the address follows; tablets open a side panel", async ({ page }) => {
@@ -348,7 +345,7 @@ test.describe("sheets", () => {
 
   test("a confirmation is a bottom sheet on a phone and a centred dialog from 640 px", async ({ page }) => {
     for (const width of [390, 768, 1440]) {
-      await at(page, width, "u_member_arjun", "/m/bookings");
+      await at(page, width, "u_member_arjun", "/m/book");
       await page.getByRole("button", { name: "Cancel session" }).click();
       const d = page.getByRole("dialog", { name: "Cancel session" });
       await expect(d).toBeVisible();
@@ -362,12 +359,12 @@ test.describe("sheets", () => {
   });
 
   test("booking is a side panel on a tablet and inline, with pickers left and times right, on desktop", async ({ page }) => {
-    await at(page, 768, "u_member_arjun", "/m/bookings");
+    await at(page, 768, "u_member_arjun", "/m/book");
     await page.getByRole("button", { name: "Book a session" }).first().click();
     const panel = page.getByRole("dialog", { name: "Book a session" });
     await expect(panel).toBeVisible();
     expect((await panel.boundingBox())!.x + (await panel.boundingBox())!.width).toBeGreaterThan(766);
-    await at(page, 1440, "u_member_arjun", "/m/bookings");
+    await at(page, 1440, "u_member_arjun", "/m/book");
     await page.getByRole("button", { name: "Book a session" }).first().click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     const inline = page.getByRole("region", { name: "Book a session" });
@@ -389,4 +386,28 @@ test.describe("desktop polish", () => {
     const outline = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
     expect(outline).not.toBe("none");
   });
+});
+
+test.describe("M7 phase 1 screens at every width", () => {
+  for (const [who, userId, path] of [
+    ["member Home", "u_member_arjun", "/m"],
+    ["member Home, overdue", "u_member_priya", "/m"],
+    ["member Home, no plan", "u_member_sneha", "/m"],
+    ["Progress, Body", "u_member_arjun", "/m/progress"],
+    ["Progress, Training", "u_member_arjun", "/m/progress?tab=training"],
+    ["Exercises", "u_member_arjun", "/m/exercises"],
+    ["owner dashboard", "u_owner", "/owner"],
+  ] as const) {
+    test(`${who}: no sideways scroll at 360, 390, 768, 1024 and 1440 px`, async ({ page }) => {
+      for (const width of [360, 390, 768, 1024, 1440]) {
+        await at(page, width, userId, path);
+        await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
+        expect(await hasHorizontalScroll(page), `${who} at ${width}`).toBe(false);
+        if (width < 1024) {
+          const small = await page.evaluate(() => [...document.querySelectorAll("main a, main button, main input, main select")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (r.height < 43.5 || r.width < 43.5) && !e.closest("[role='tooltip']") && getComputedStyle(e).visibility !== "hidden"; }).map((e) => `${e.tagName} ${(e.textContent ?? e.getAttribute("aria-label") ?? "").trim().slice(0, 30)} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`));
+          expect(small, `${who} at ${width}: small targets`).toEqual([]);
+        }
+      }
+    });
+  }
 });

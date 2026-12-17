@@ -1,6 +1,9 @@
 import type { ProgressData } from "@/api";
 import { formatValue } from "@/design/charts/scale";
+import { Stat } from "@/design/Stat";
+import { daysBetween } from "@/domain/dates";
 import { completionTotals, pointsFor, summarize } from "@/domain/progress";
+import { previousPeriod, trend, trendPoints, type Trend } from "@/domain/trend";
 import type { Range } from "@/features/member/progress/Charts";
 
 const ACCENTS = [
@@ -18,6 +21,23 @@ export function KeyStats({ data, range }: { data: ProgressData; range: Range }) 
   const average = visits.length ? Math.round((visits.reduce((n, v) => n + v, 0) / visits.length) * 10) / 10 : null;
   const records = data.records.filter((r) => r.date >= range.from);
   const exercises = new Set(records.map((r) => r.exerciseId)).size;
+  // The period of the same length just before this one. With less history than that there is nothing real to compare with, so no trend.
+  const weeksIn = data.completion.length - range.firstWeek;
+  const priorStart = range.firstWeek - weeksIn;
+  const prior = priorStart >= 0 && weeksIn > 0;
+  const before = previousPeriod(range.from, range.to);
+  const doneBefore = prior ? completionTotals(data.completion.slice(priorStart, range.firstWeek)) : null;
+  const visitsBefore = prior ? data.attendance.slice(priorStart, range.firstWeek).filter((v): v is number => v !== null) : [];
+  const averageBefore = visitsBefore.length ? visitsBefore.reduce((n, v) => n + v, 0) / visitsBefore.length : null;
+  const weightBefore = summarize(pointsFor(data.measurements, "weight", before.from, before.to));
+  const trends: Array<Trend | null> = [
+    // No weight direction is good for everyone (it depends on the goal), so the arrow is neutral.
+    weight && weightBefore ? trend(weight.latest.value, weightBefore.latest.value, "neither") : null,
+    done.completionRate !== null && doneBefore?.completionRate != null ? trendPoints(Math.round(done.completionRate * 100), Math.round(doneBefore.completionRate * 100)) : null,
+    average !== null ? trend(average, averageBefore) : null,
+    null,
+  ];
+  const days = daysBetween(range.from, range.to) + 1;
   const tiles: Array<{ label: string; value: string; unit?: string; note: string }> = [
     {
       label: "Weight",
@@ -33,18 +53,20 @@ export function KeyStats({ data, range }: { data: ProgressData; range: Range }) 
     <section aria-label="Key stats">
       <dl className="grid grid-cols-2 overflow-hidden rounded-[1.25rem] border border-w-border bg-w-surface shadow-sm md:grid-cols-4">
         {tiles.map((t, idx) => (
-          <div
+          <Stat
             key={t.label}
+            bare
+            label={t.label}
+            value={t.value}
+            unit={t.unit}
+            note={t.note}
+            trend={trends[idx]}
+            days={days}
+            valueClassName="mt-2 text-[2.2rem] leading-none text-w-ink sm:text-[2.6rem]"
             className="relative flex flex-col justify-between border-b border-r border-w-border p-4 transition-colors hover:bg-w-surface-alt/40 sm:p-5 [&:nth-child(2n)]:border-r-0 md:[&:nth-child(2n)]:border-r md:[&:nth-child(4n)]:border-r-0 [&:nth-last-child(-n+2)]:border-b-0 md:border-b-0"
           >
             <span aria-hidden="true" className={`absolute inset-x-4 top-0 h-[3px] rounded-b-full ${ACCENTS[idx]}`} />
-            <dt className="pt-1 text-xs font-semibold tracking-wide text-w-muted">{t.label}</dt>
-            <dd className="mt-2 font-display text-[2.2rem] font-extrabold leading-none text-w-ink tabular sm:text-[2.6rem]">
-              {t.value}
-              {t.unit && <span className="ml-1 font-sans text-sm font-semibold text-w-muted">{t.unit}</span>}
-            </dd>
-            <dd className="mt-2 text-xs font-medium text-w-muted">{t.note}</dd>
-          </div>
+          </Stat>
         ))}
       </dl>
     </section>

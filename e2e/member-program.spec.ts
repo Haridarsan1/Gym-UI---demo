@@ -5,9 +5,9 @@ test.describe("Program path: Arjun", () => {
   test.beforeEach(async ({ page }) => signInAs(page, "u_member_arjun", "/m/program"));
 
   test("shows the current plan, this week as a path, and today’s workout marked", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Program", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Plan", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Strength and size block" })).toBeVisible();
-    await expect(page.getByText(/Version 2 from Coach Meera/)).toBeVisible();
+    await expect(page.getByText(/Updated 4 Nov by Coach Meera/)).toBeVisible();
     const week = page.getByRole("list", { name: "Days of the week" });
     await expect(week.getByRole("button")).toHaveCount(4);
     await expect(week.getByText(/rest day/i).first()).toBeVisible();
@@ -47,8 +47,8 @@ test.describe("Program path: Arjun", () => {
   });
 
   test("keeps earlier plans, which stay as they were", async ({ page }) => {
-    await page.getByText(/^Earlier plans \(1\)/).click();
-    await expect(page.getByText(/kept exactly as they were/)).toBeVisible();
+    await page.getByText(/^Previous plans \(1\)/).click();
+    await expect(page.getByText(/Your past workouts and results are kept/)).toBeVisible();
   });
 
   test("touch targets are at least 44 px", async ({ page }) => {
@@ -72,7 +72,7 @@ test("Program path: shows an error with a retry when loading fails", async ({ pa
   await signInAs(page, "u_member_arjun", "/m/program");
   await page.evaluate(() => localStorage.setItem("ember.demo.simulation", JSON.stringify({ minMs: 0, maxMs: 0, failureRate: 1 })));
   await page.reload();
-  await expect(page.getByRole("alert")).toContainText("We couldn’t load your program");
+  await expect(page.getByRole("alert")).toContainText("We couldn’t load your plan");
   await page.evaluate(() => localStorage.setItem("ember.demo.simulation", JSON.stringify({ minMs: 0, maxMs: 0, failureRate: 0 })));
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { name: "Strength and size block" })).toBeVisible();

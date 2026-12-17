@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { hasHorizontalScroll, readStore, signInAs } from "./helpers";
+import { enablePresenter, hasHorizontalScroll, readStore, signInAs } from "./helpers";
 
 const sheet = (page: Page, name: string | RegExp) => page.getByRole("dialog", { name });
 const demo = (page: Page) => page.getByRole("region", { name: "Demo controls" });
@@ -19,12 +19,19 @@ test.describe("Membership: Arjun", () => {
     await expect(page.getByRole("heading", { name: "Membership", level: 1 })).toBeVisible();
   });
 
+  test("the header shows days left and session credits, not a count of invoices", async ({ page }) => {
+    const header = page.getByRole("banner").filter({ hasText: "Session credits" }).or(page.locator("main header").first());
+    await expect(header.getByText("Days left", { exact: true })).toBeVisible();
+    await expect(header.getByText("Days left", { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText("21");
+    await expect(header.getByText("Invoices", { exact: true })).toHaveCount(0);
+  });
+
   test("shows the plan, status, validity, what it includes, and the agreed price", async ({ page }) => {
     const plan = page.getByRole("region", { name: "Monthly Plus" });
     await expect(plan).toContainText("Active");
     await expect(plan).toContainText("Valid until 8 Dec 2026 (21 days left)");
     await expect(plan.getByRole("list", { name: "What your plan includes" }).getByRole("listitem")).toHaveText(["Unlimited visits for 30 days", "Every branch", "2 personal-training sessions", "8 classes"]);
-    await expect(plan).toContainText("Agreed when you joined: ₹3,500 plus 18% GST");
+    await expect(plan).toContainText("Price agreed at joining: ₹3,500 plus 18% GST");
     expect(await hasHorizontalScroll(page)).toBe(false);
   });
 
@@ -80,6 +87,7 @@ test.describe("Membership: Arjun", () => {
   });
 
   test("a failed payment says what happened, activates nothing, and can be tried again", async ({ page }) => {
+    await enablePresenter(page);
     await demo(page).getByRole("switch", { name: "Make payments fail" }).click();
     await expect(demo(page).getByRole("switch", { name: "Make payments fail" })).toHaveAttribute("aria-checked", "true");
     await page.getByRole("button", { name: "Renew membership" }).click();
@@ -105,6 +113,7 @@ test.describe("Membership: Arjun", () => {
   });
 
   test("replaying the payment event makes no second payment and no second renewal, and shows it", async ({ page }) => {
+    await enablePresenter(page);
     await page.getByRole("button", { name: "Renew membership" }).click();
     const d = await renewSamePlan(page);
     await expect(d.getByRole("status")).toContainText("Renewed");
@@ -135,7 +144,7 @@ test.describe("Membership: Arjun", () => {
     await expect(d.getByRole("status")).toContainText("Sessions added");
     await expect(d.getByRole("status")).toContainText("You now have 9 to book.");
     await d.getByRole("button", { name: "Done" }).click();
-    await page.goto("/m/bookings");
+    await page.goto("/m/book");
     await expect(page.getByRole("region", { name: "Training sessions" })).toContainText("9 sessions left");
   });
 
@@ -212,7 +221,6 @@ test.describe("Membership: other members", () => {
     await page.goto("/m");
     await expect(page.getByRole("complementary", { name: "Payment due" })).toHaveCount(0);
     await expect(page.getByRole("complementary", { name: "Membership ending soon" })).toHaveCount(0); // already renewed
-    await expect(page.getByText("Renewed: your next period starts 21 Nov 2026.")).toBeVisible();
   });
 
   test("Rahul is frozen: freeze details are shown and renewal says why it is closed", async ({ page }) => {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, LibraryBig, Sparkles } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useProgram } from "@/api";
 import type { ProgramData } from "@/api";
@@ -20,18 +20,18 @@ export default function Program() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-w-subtle">Your training plan, week by week</p>
-          <h1 className="text-[1.8rem] font-bold leading-tight tracking-tight text-w-ink lg:text-[2.2rem]">Program</h1>
+          <p className="text-xs font-semibold text-w-subtle">Your plan, week by week</p>
+          <h1 className="text-[1.8rem] font-bold leading-tight tracking-tight text-w-ink lg:text-[2.2rem]">Plan</h1>
         </div>
         <Link
-          to="/m/bookings"
+          to="/m/exercises"
           className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-full border border-w-border bg-w-surface px-4 text-sm font-semibold text-w-ink shadow-sm transition-colors hover:border-w-border-strong hover:bg-w-surface-alt"
         >
-          <CalendarDays className="h-4 w-4 text-w-accent-fg" aria-hidden="true" />
-          PT Bookings
+          <LibraryBig className="h-4 w-4 text-w-accent-fg" aria-hidden="true" />
+          Exercises
         </Link>
       </header>
-      <QueryBoundary query={query} errorTitle="We couldn’t load your program" skeleton={<ProgramSkeleton />}>
+      <QueryBoundary query={query} errorTitle="We couldn’t load your plan" skeleton={<ProgramSkeleton />}>
         {(p) => (p.weeks.length ? <ProgramContent p={p} /> : <NoPlan />)}
       </QueryBoundary>
     </div>
@@ -41,7 +41,7 @@ export default function Program() {
 function NoPlan() {
   return (
     <EmptyState title="Your plan is on its way" action={<Link to="/m" className="btn3d" data-variant="white">Back to Home</Link>}>
-      Your trainer will publish your plan here. When it is ready you will see each week as a path of workouts.
+      Your trainer will publish your plan here.
     </EmptyState>
   );
 }
@@ -73,14 +73,11 @@ function ProgramContent({ p }: { p: ProgramData }) {
           <div className="space-y-1">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-w-champagne-soft px-3 py-1 text-xs font-semibold text-w-champagne-fg">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Current plan, version {p.current!.versionNumber}
+              Updated {formatDayMonth(p.current!.startedOn)} by Coach {p.current!.authorName.split(" ")[0]}
             </span>
             <h2 id="plan-title" className="pt-1 text-xl font-bold tracking-tight text-w-ink sm:text-2xl">
               {p.current!.name}
             </h2>
-            <p className="text-sm text-w-muted">
-              Version {p.current!.versionNumber} from Coach {p.current!.authorName.split(" ")[0]}, started {formatDate(p.current!.startedOn)}
-            </p>
           </div>
           <div className="min-w-[9rem] rounded-xl border border-w-border bg-w-surface-alt px-3.5 py-2.5">
             <div className="flex items-center justify-between gap-2 text-xs font-semibold text-w-muted">
@@ -100,15 +97,15 @@ function ProgramContent({ p }: { p: ProgramData }) {
         {p.earlier.length > 0 && (
           <details className="mt-4 rounded-xl border border-w-border bg-w-lavender-soft/60 px-4 py-2">
             <summary className="flex min-h-[2.75rem] cursor-pointer items-center text-sm font-semibold text-w-ink">
-              Earlier plans ({p.earlier.length})
+              Previous plans ({p.earlier.length})
             </summary>
             <ul className="space-y-1.5 pb-2 text-sm text-w-muted">
               {p.earlier.map((e) => (
                 <li key={e.versionNumber}>
-                  <span className="font-semibold text-w-ink">{e.name}</span>, version {e.versionNumber}, {formatDayMonth(e.startedOn)} to {formatDate(e.endedOn)}
+                  <span className="font-semibold text-w-ink">{e.name}</span>, {formatDayMonth(e.startedOn)} to {formatDate(e.endedOn)}
                 </li>
               ))}
-              <li className="pt-1 text-xs text-w-subtle">Workouts and results from earlier plans are kept exactly as they were.</li>
+              <li className="pt-1 text-xs text-w-subtle">Your past workouts and results are kept.</li>
             </ul>
           </details>
         )}

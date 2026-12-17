@@ -139,7 +139,8 @@ test("the production build is in demo mode: the demo guide and the sample logins
   await expect(page.getByRole("list", { name: "Scenarios" }).getByRole("listitem")).toHaveCount(6);
   await page.getByRole("button", { name: "Start: See the dashboard as the owner" }).click();
   await expect(page.getByRole("heading", { name: "Dashboard", level: 1 })).toBeVisible();
-  // The demo gym is built in this browser, so the demo’s own controls are on offer.
+  // Presenter mode is off by default, so the account menu offers the guide but none of the demo-only controls.
   await page.getByRole("button", { name: /Account menu/ }).click();
-  await expect(page.getByRole("button", { name: "Reset demo data" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Demo guide" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reset demo data" })).toHaveCount(0);
 });

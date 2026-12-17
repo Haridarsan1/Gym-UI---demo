@@ -45,11 +45,11 @@ function OverviewContent({
     <div className="space-y-6 max-w-3xl mx-auto pb-12 p-1 sm:p-2">
       <div>
         <Link
-          to="/m/workouts"
+          to="/m/exercises"
           className="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-w-muted transition-colors hover:bg-w-surface-alt hover:text-w-ink"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          Back to Workout Studio
+          Back to Exercises
         </Link>
       </div>
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { hasHorizontalScroll, readStore, signInAs } from "./helpers";
+import { enablePresenter, hasHorizontalScroll, readStore, signInAs } from "./helpers";
 
 const addRow = (page: Page, store: string, row: Record<string, unknown>) =>
   page.evaluate(([name, value]) => new Promise<void>((resolve, reject) => {
@@ -26,7 +26,7 @@ test.describe("Check-in pass (M05)", () => {
     await expect(page.getByText("Pulse Fitness, Andheri")).toBeVisible();
     await expect(page.getByText("Ready to scan")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Turn your brightness up" })).toBeVisible();
-    await expect(page.getByText("A browser can’t do that for you.")).toBeVisible();
+    await expect(page.getByText("Raise your brightness first.")).toBeVisible();
     const list = page.getByRole("list", { name: "Recent check-ins" });
     await expect(list.getByRole("listitem")).toHaveCount(8);
     await expect(list.getByRole("listitem").first()).toContainText("Andheri");
@@ -67,6 +67,7 @@ test.describe("Check-in pass (M05)", () => {
   test("the demo scan checks in, and a second scan within 10 minutes uses no extra visit", async ({ page }) => {
     await signInAs(page, "u_member_sneha", "/m/pass");
     await expect(page.getByText("4 visits left on your pass")).toBeVisible();
+    await enablePresenter(page);
     await page.getByRole("button", { name: "Scan my pass at the door" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Checked in at Andheri" })).toBeVisible();
     await expect(page.getByRole("status")).toContainText("3 visits left");
@@ -106,8 +107,13 @@ test.describe("Me (S04, O04)", () => {
   test("consent: each one says what it allows and what turning it off does, and a change is saved, recorded and shown", async ({ page }) => {
     const consent = page.getByRole("region", { name: "Consent" });
     const photos = consent.getByRole("switch", { name: "Progress photos" });
-    await expect(consent).toContainText("The front desk and finance never can.");
-    await expect(consent).toContainText("Turning this off hides your photos from you and your trainer.");
+    // The one-line summary shows; the full wording and what turning it off does are behind the ⓘ.
+    await expect(consent).toContainText("Only you and your trainer see them.");
+    await consent.getByRole("button", { name: "About progress photos" }).click();
+    await expect(consent.getByRole("note")).toContainText("The front desk and finance never can.");
+    await expect(consent.getByRole("note")).toContainText("Turning this off hides your photos from you and your trainer.");
+    await page.keyboard.press("Escape");
+    await expect(consent.getByRole("note")).toHaveCount(0);
     await expect(consent.getByRole("switch", { name: "Assessments" })).toBeVisible();
     await expect(consent.getByRole("switch", { name: "Offers and news" })).toBeVisible();
     await expect(consent.getByRole("switch", { name: /Using your details/ })).toBeDisabled();
@@ -132,7 +138,7 @@ test.describe("Me (S04, O04)", () => {
   test("email preferences save one at a time and stay after a reload; receipts always come", async ({ page }) => {
     const prefs = page.getByRole("region", { name: "Emails we send you" });
     await expect(prefs).toContainText("We only contact you by email, at arjun.kumar@example.in.");
-    await expect(prefs).toContainText("Receipts and payment confirmations always come to you");
+    await expect(prefs).toContainText("Receipts and payment confirmations always reach you");
     const nudge = prefs.getByRole("switch", { name: "A nudge after a quiet spell" });
     await expect(nudge).toHaveAttribute("aria-checked", "true");
     await nudge.click();

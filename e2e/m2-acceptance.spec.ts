@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { chrome, hasHorizontalScroll, logRemainingSets, readStore, signInAs } from "./helpers";
+import { enablePresenter, chrome, hasHorizontalScroll, logRemainingSets, readStore, signInAs } from "./helpers";
 
 /**
  * M2 acceptance (the trainer app’s “done when”): trainer transfer (A02) through the API with the demo role switcher; a published plan that
@@ -27,6 +27,7 @@ async function api(page: Page, module: string, fn: string, userId: string, input
 
 /** Switches person with the demo role switcher in the account menu, as the screen offers it. */
 async function switchTo(page: Page, role: RegExp, landing: RegExp) {
+  await enablePresenter(page);
   await page.getByRole("button", { name: /Account menu/ }).first().click();
   await chrome(page).getByRole("button", { name: role }).click();
   await expect(page).toHaveURL(landing);

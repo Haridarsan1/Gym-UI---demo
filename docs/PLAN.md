@@ -71,12 +71,12 @@ Release labels follow the requirements: **R1** = proposed first release, **R2** 
 
 | Screen | What it does | Requirements | Delight |
 |---|---|---|---|
-| **Today** | Today’s workout, next booking, weekly ring, streak, sessions left, renewal date; a card when the trainer shares a new review | T07 | Streak flame, ring fills, greeting by time of day |
-| **Program path** | Current plan version as a path; tap a node to preview; see past weeks | T03, T06 | Duolingo-style path, “Start” bubble on today |
+| **Home** | Today’s workout, next booking, weekly ring, streak, sessions left, renewal date; a card when the trainer shares a new review | T07 | Streak flame, ring fills, greeting by time of day |
+| **Plan** | Current plan as a path (M7: was “Program path”); tap a node to preview; see past weeks | T03, T06 | Duolingo-style path, “Start” bubble on today |
 | **Workout session** | Exercise by exercise: instructions, alternatives, prescribed vs actual, pre-filled targets, one-tap “Done as prescribed”, rest timer, substitutions, skip set, notes, effort (RPE) | W03, T05, W01 | 3D buttons, rest timer ring, haptics, PR detection |
 | **Workout complete** | Summary: completed/partial/skipped, volume (load × reps), PRs, effort and feedback | W03, P02, P04 | Celebration, XP and volume count-up, badges |
 | **Progress** | Charts by metric and date range: weight, measurements, strength, volume, attendance, completion; baseline, latest, change; PR list; goals; a **Reviews** section (shared trainer reviews) | P01–P04 | Self-drawing charts, goal trophies |
-| **Bookings** | Book PT sessions against trainer availability and credits; reschedule/cancel with policy shown before confirming; upcoming and past | T04, O01, M06 | Slot picker with clear credit cost |
+| **Book** | Book personal training sessions (M7: was “Bookings”, a tab of its own; floor slots and classes arrive in phases 4 and 5) against trainer availability and credits; reschedule/cancel with policy shown before confirming; upcoming and past | T04, O01, M06 | Slot picker with clear credit cost |
 | **Membership** | Plan, status, validity, visits left, freeze info, renew/upgrade, auto-renew opt-in, invoices, receipts (download), payment history | M01–M04 | One-tap renew with confirmation stamp |
 | **Check-in pass** | Personal QR code, brightness boost, last check-ins | M05 | Pass flips when scanned (polling in demo) |
 | **Reviews and check-ins** | A section inside Progress (Progress → Reviews, not in the avatar menu): shared trainer reviews, submit feedback on effort, recovery and obstacles | P04, T06 | — |
@@ -430,9 +430,36 @@ The audit, decisions, schema and server layout are in [docs/BACKEND.md](BACKEND.
 - [ ] MFA for owners and platform admins (S04)
 - [ ] Switch from the demo API to HTTP (the same signatures in `src/api/`)
 
-### M7 · Release 2
+### M7 · Product polish and retention
 
-- [ ] Classes and waitlists · [ ] Leads and trials · [ ] Reports that need them: leads and conversions, class utilisation (attended seats over offered seats) and class no-shows (O06, O07) · [ ] Equipment and incidents · [ ] Notification settings · [ ] Advanced analytics · [ ] Automated reconciliation
+Product plan: [docs/PRODUCT_PLAN.md](PRODUCT_PLAN.md) (wins over older docs on product and UX; the architecture rules in `CLAUDE.md` still apply). Build notes: [docs/milestones/M7.md](milestones/M7.md). Work is on one branch per phase (`m7-phase1-polish`, …); nothing is pushed to `main` without approval.
+
+**Phase 1: polish and foundations** (branch `m7-phase1-polish`)
+- [x] Step 1: UX rules in `CLAUDE.md`
+- [x] Step 2: naming and member navigation (Home · Plan · Book · Progress · Me); Book holds personal training
+- [x] Step 3: presenter mode (demo controls hidden by default)
+- [x] Step 4: shared `Stat` with trends, on the owner dashboard and member Progress
+- [x] Step 5: copy pass on member and trainer screens
+- [x] Step 6: member Home hero and compact rows, goal on Home
+- [x] Step 7: Progress restructure (summary, Body · Training · Reviews, top 5 records)
+- [x] Step 8: Exercises as a category grid with search
+- [x] Step 9: owner “Needs attention” as action cards
+- [x] Step 10: after screenshots (`docs/checkpoints/m7-phase1/after/`, contact sheet in `contact/`), full checks, notes
+- **Done when:** member Home fits in about 1.5 phone screens, no internal terms on member screens, no demo controls with presenter mode off, Progress is at most 2 screens before the tabs.
+
+- [ ] Phase 2: notifications inbox, WhatsApp links, member photos, richer seed
+- [ ] Phase 3: retention engine (at-risk score, nudges, freeze instead of quit, owner Retention screen)
+- [ ] Phase 4: floor slot booking, check-out, crowd meter
+- [ ] Phase 5: classes and waitlists (was in Release 2)
+- [ ] Phase 6: leads, trials, referrals (was in Release 2)
+- [ ] Phase 7: engagement (challenges, streak milestones, share card, first day, client wins)
+- [ ] Phase 8: multi-branch comparison, set-up checklist, final demo scenarios
+
+### M8 · Release 2
+
+Classes and waitlists and leads and trials are built in M7 phases 5 and 6, with their reports (leads and conversions, class utilisation as attended seats over offered seats, class no-shows: O06, O07).
+
+- [ ] Equipment and incidents · [ ] Notification settings · [ ] Advanced analytics · [ ] Automated reconciliation
 
 ---
 

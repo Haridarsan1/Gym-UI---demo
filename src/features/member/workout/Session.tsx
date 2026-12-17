@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, X, Pause, AlertTriangle } from "lucide-react";
+import { Box, ChevronLeft, X, Pause, AlertTriangle } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSubmitWorkout } from "@/api/memberHooks";
 import type { WorkoutView } from "@/api/workout";
@@ -255,6 +255,13 @@ export function Session({ view }: { view: WorkoutView }) {
             >
               <Pause className="h-4 w-4" aria-hidden="true" />
             </button>
+            <Link
+              to={`/m/workout/${view.date}/overview`}
+              aria-label="3D overview"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-clay-muted dark:text-stadium-300 hover:bg-clay-lavender dark:hover:bg-stadium-800 transition-colors"
+            >
+              <Box className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
 
           <div className="min-w-0 flex-1 text-center">

@@ -74,7 +74,7 @@ export function CurrentCard({ d }: { d: MembershipData }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 rounded-xl bg-w-surface-alt px-3.5 py-2.5 text-sm text-w-muted">Agreed when you joined: {formatRupees(m.agreedPricePaise)} plus 18% GST. Later price changes don’t affect this membership.</p>
+      <p className="mt-3 rounded-xl bg-w-surface-alt px-3.5 py-2.5 text-sm text-w-muted">Price agreed at joining: {formatRupees(m.agreedPricePaise)} plus 18% GST.</p>
     </section>
   );
 }

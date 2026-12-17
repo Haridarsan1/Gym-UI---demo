@@ -810,9 +810,12 @@ export async function dashboardJourney(page: Page, signIn: (userId: string, path
   await expect(page.getByText("10 Nov 2026 to 17 Nov 2026")).toBeVisible();
   await noSideways(page, "Dashboard, 7 days");
 
-  // The report an alert points to is one tap away.
+  // Each alert has a button that does the work; the first is the overdue money, and the list behind it is one tap away.
   await page.goto("/owner");
-  await expect(page.getByRole("list", { name: "Alerts" }).getByRole("link", { name: "See the report" }).first()).toHaveAttribute("href", /\/owner\/reports\?report=/);
+  const alerts = page.getByRole("list", { name: "Alerts" });
+  await expect(alerts.getByRole("listitem").first().getByRole("button", { name: "Remind them" })).toBeVisible();
+  await expect(alerts.getByRole("link", { name: "See the list" }).first()).toHaveAttribute("href", /\/owner\/reports\?report=/);
+  await expect(alerts.getByRole("link", { name: "Review requests" })).toHaveAttribute("href", "/owner/reports?report=refunds");
 
   // A branch manager sees only their own branch.
   await signIn("u_bm_bandra", "/owner");

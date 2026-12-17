@@ -46,10 +46,10 @@ describe("screen registry matches docs/PLAN.md section 4", () => {
 });
 
 describe("member and trainer apps", () => {
-  it("shows the five member destinations Home, Train, Discover, Progress, Profile, with Bookings, Membership and Pass in the menu", () => {
+  it("shows the five member destinations Home, Plan, Book, Progress, Me, with Membership and Pass in the menu", () => {
     const can = canFor("u_member_arjun");
-    expect(titles(tabsFor("member", can))).toEqual(["Home", "Train", "Discover", "Progress", "Profile"]);
-    expect(titles(menuFor("member", can))).toEqual(["Bookings", "Membership and receipts", "Check-in pass"]);
+    expect(titles(tabsFor("member", can))).toEqual(["Home", "Plan", "Book", "Progress", "Me"]);
+    expect(titles(menuFor("member", can))).toEqual(["Membership and receipts", "Check-in pass"]);
   });
 
   it("shows the trainer tabs Today, Clients, Schedule, Library, with Me behind the avatar", () => {
