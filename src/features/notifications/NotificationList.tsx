@@ -1,10 +1,13 @@
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck, MessageCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { isApiError } from "@/api/errors";
 import { useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from "@/api/notificationHooks";
-import { useSession } from "@/app/SessionContext";
+import { useOpenWhatsApp } from "@/api/whatsappHooks";
+import { useCan, useSession } from "@/app/SessionContext";
 import { Button3D, Button3DLink } from "@/design/Button3D";
 import { SkeletonRows } from "@/design/Skeleton";
 import { EmptyState, ErrorState } from "@/design/States";
+import { useToast } from "@/design/Toast";
 import { AREA_PATH, areaFor, type Area } from "@/domain/roles";
 import { addDays, istDateOf, todayIST } from "@/domain/dates";
 import { formatDate, formatTime } from "@/lib/when";
@@ -33,6 +36,9 @@ export function NotificationList({ onNavigate }: { onNavigate?: () => void }) {
   const query = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
+  const canSendWa = useCan()("message.send");
+  const openWa = useOpenWhatsApp();
+  const toast = useToast();
 
   const area: Area = session ? areaFor(session.role) : "member";
   const playful = area === "member" || area === "trainer";
@@ -94,12 +100,16 @@ export function NotificationList({ onNavigate }: { onNavigate?: () => void }) {
         <ul className="divide-y divide-w-border overflow-hidden rounded-2xl border border-w-border bg-w-surface">
           {list.map((n) => {
             const unread = n.readAt === null;
+            const bookingId =
+              !playful && canSendWa && n.kind === "booking_made" && n.sourceKey?.startsWith("booking_made:")
+                ? n.sourceKey.slice("booking_made:".length)
+                : null;
             return (
-              <li key={n.id}>
+              <li key={n.id} className="flex flex-wrap items-center gap-2 pr-2">
                 <button
                   type="button"
                   onClick={() => openItem(n)}
-                  className="flex min-h-[3.25rem] w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-w-surface-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-accent"
+                  className="flex min-h-[3.25rem] min-w-0 flex-1 items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-w-surface-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-w-accent"
                 >
                   <span
                     aria-hidden="true"
@@ -117,6 +127,28 @@ export function NotificationList({ onNavigate }: { onNavigate?: () => void }) {
                     </span>
                   </span>
                 </button>
+                {bookingId ? (
+                  <button
+                    type="button"
+                    disabled={openWa.isPending}
+                    onClick={() => {
+                      void openWa
+                        .mutateAsync({ kind: "booking_confirmed", bookingId })
+                        .then((res) => window.open(res.url, "_blank", "noopener"))
+                        .catch((err) =>
+                          toast({
+                            title: "Couldn’t open WhatsApp",
+                            description: isApiError(err) ? err.message : "Try again.",
+                            tone: "error",
+                          }),
+                        );
+                    }}
+                    className="inline-flex min-h-[2.75rem] shrink-0 items-center gap-1.5 rounded-xl border border-w-border bg-w-surface px-3 text-xs font-semibold text-w-ink transition-colors hover:bg-w-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    Send on WhatsApp
+                  </button>
+                ) : null}
               </li>
             );
           })}

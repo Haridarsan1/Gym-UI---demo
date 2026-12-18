@@ -119,6 +119,7 @@ export interface CreditLedgerRepo {
 }
 
 export interface BookingRepo {
+  get(id: string): Promise<Booking | undefined>;
   listForMember(memberId: string): Promise<Booking[]>;
 }
 

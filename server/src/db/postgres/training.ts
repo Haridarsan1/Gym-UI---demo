@@ -23,6 +23,7 @@ export const creditLedger = (t: string, run: Run): CreditLedgerRepo => ({
 });
 
 export const bookings = (t: string, run: Run): BookingRepo => ({
+  get: async (id) => (await run((tx) => tx.select().from(s.bookings).where(and(eq(s.bookings.gymId, t), eq(s.bookings.id, id))))).map(bookingFromRow)[0],
   listForMember: async (memberId) => (await run((tx) => tx.select().from(s.bookings).where(and(eq(s.bookings.gymId, t), eq(s.bookings.memberId, memberId))))).map(bookingFromRow),
 });
 

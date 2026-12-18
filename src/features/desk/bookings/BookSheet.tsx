@@ -10,6 +10,7 @@ import { QueryBoundary } from "@/design/QueryBoundary";
 import { Sheet } from "@/design/Sheet";
 import { SkeletonRows } from "@/design/Skeleton";
 import { useToast } from "@/design/Toast";
+import { WhatsAppButton } from "@/design/WhatsAppButton";
 import { istDateOf } from "@/domain/dates";
 import type { Slot } from "@/domain/slots";
 import { formatTime, formatWeekdayDate } from "@/lib/when";
@@ -30,6 +31,13 @@ export function BookSheet({ cal, lane, date, slot, onClose }: { cal: CalendarDat
   const [room, setRoom] = useState("");
   const [error, setError] = useState<string>();
   const [next, setNext] = useState<Slot[]>([]);
+  const [confirmed, setConfirmed] = useState<{
+    bookingId: string;
+    memberName: string;
+    firstName: string;
+    phone: string;
+    available: number;
+  } | null>(null);
   const [key] = useState(newKey);
   const search = useMembers({ search: q, branchId: cal.branch.id, pageSize: 6 });
   const facts = useBookingFacts(memberId);
@@ -39,13 +47,38 @@ export function BookSheet({ cal, lane, date, slot, onClose }: { cal: CalendarDat
     setNext([]);
     try {
       const r = await book.mutateAsync({ memberId, trainerId: lane.trainerId, startsAt: chosen, roomId: room || undefined, key });
-      toast({ title: "Session booked", description: `${facts.data?.firstName ?? "The member"} has ${r.credits.available} ${r.credits.available === 1 ? "session" : "sessions"} left. They have been emailed.`, tone: "success" });
-      onClose();
+      const firstName = facts.data?.firstName ?? "The member";
+      toast({ title: "Session booked", description: `${firstName} has ${r.credits.available} ${r.credits.available === 1 ? "session" : "sessions"} left. They have been emailed.`, tone: "success" });
+      setConfirmed({
+        bookingId: r.bookingId,
+        memberName: facts.data?.name ?? firstName,
+        firstName,
+        phone: facts.data?.phone ?? "",
+        available: r.credits.available,
+      });
     } catch (e) {
       setError(isApiError(e) ? e.message : "We couldn’t book it. Nothing was saved. Try again.");
       if (isApiError(e)) setNext(((e.details as { nextFree?: Slot[] } | undefined)?.nextFree) ?? []);
     }
   };
+  if (confirmed) {
+    return (
+      <Sheet open onClose={onClose} label="Session booked" className="p-5">
+        <h2 className="text-xl font-bold">Session booked</h2>
+        <p className="mt-2 text-clay-muted">
+          {confirmed.firstName} has {confirmed.available} {confirmed.available === 1 ? "session" : "sessions"} left. They have been emailed.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <WhatsAppButton
+            target={{ kind: "booking_confirmed", bookingId: confirmed.bookingId }}
+            phone={confirmed.phone}
+            memberName={confirmed.memberName}
+          />
+          <Button3D variant="ember" size="lg" onClick={onClose}>Done</Button3D>
+        </div>
+      </Sheet>
+    );
+  }
   return (
     <Sheet open onClose={onClose} label="Book a session" className="p-5">
       <h2 className="text-xl font-bold">Book a session with {lane.name.split(" ")[0]}</h2>

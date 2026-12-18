@@ -11,6 +11,7 @@ import { Button3D, Button3DLink } from "@/design/Button3D";
 import { QueryBoundary } from "@/design/QueryBoundary";
 import { SkeletonCard } from "@/design/Skeleton";
 import { MembershipStatusPill } from "@/design/StatusPills";
+import { WhatsAppButton } from "@/design/WhatsAppButton";
 import { CancelSheet, ChangePlanSheet, CollectSheet, FreezeSheet, GraceSheet, KeepSheet, RefundRequestSheet, TransferSheet, UnfreezeSheet } from "@/features/desk/member/Sheets";
 import { Activity, Billing, Credits, Messages, Trainer } from "@/features/desk/member/Tabs";
 import { formatDate, formatRupees } from "@/lib/when";
@@ -164,6 +165,14 @@ function MembershipTab({ p, canManage, canPay, canRefund, open, collect }: { p: 
             {A.keep.allowed && btn("Take the cancellation back", <Hand className="h-4 w-4" aria-hidden="true" />, "keep", A.keep)}
             {btn("Grace period", <Hourglass className="h-4 w-4" aria-hidden="true" />, "grace", A.grace)}
             {btn("Cancel membership", <XCircle className="h-4 w-4" aria-hidden="true" />, "cancel", A.cancel)}
+            {m && (
+              <WhatsAppButton
+                target={{ kind: "renewal_reminder", memberId: p.member.id, planName: m.planName }}
+                phone={p.member.phone}
+                memberName={p.member.name}
+                label="Send renewal on WhatsApp"
+              />
+            )}
           </div>
         )}
       </section>

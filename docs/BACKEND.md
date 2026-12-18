@@ -161,6 +161,8 @@ trainer_reviews  badge_awards
 
 -- COMMUNICATION
 email_templates  email_outbox(gym_id, id, template, to, subject, body, status, attempts, next_attempt_at, provider_msg_id)
+-- Future MessageChannel interface: email and whatsapp providers share a common send/log contract;
+-- WhatsApp currently opens wa.me links with status = 'opened' and can swap to a Business API provider without changing callers.
 
 -- SYSTEM
 audit_events(gym_id NULL for platform, actor, actor_role, at, action, reason, entity_type, entity_id, member_id, details)

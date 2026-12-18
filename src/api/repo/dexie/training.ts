@@ -1,6 +1,6 @@
 import { db } from "@/demo/db";
 import type { BookingRepo, CreditLedgerRepo, ExerciseRepo, PlanVersionRepo, ReviewRepo, TrainerAssignmentRepo, WorkoutLogRepo } from "@/api/repo/ports";
-import { ownAll } from "@/api/repo/dexie/scope";
+import { own, ownAll } from "@/api/repo/dexie/scope";
 
 export const trainerAssignments = (t: string): TrainerAssignmentRepo => ({
   listForMember: async (memberId) => ownAll(t, await db.trainerAssignments.where("memberId").equals(memberId).toArray()),
@@ -20,6 +20,7 @@ export const creditLedger = (t: string): CreditLedgerRepo => ({
 });
 
 export const bookings = (t: string): BookingRepo => ({
+  get: async (id) => own(t, await db.bookings.get(id)),
   listForMember: async (memberId) => ownAll(t, await db.bookings.where("memberId").equals(memberId).toArray()),
 });
 

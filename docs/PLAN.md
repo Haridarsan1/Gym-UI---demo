@@ -449,7 +449,8 @@ Product plan: [docs/PRODUCT_PLAN.md](PRODUCT_PLAN.md) (wins over older docs on p
 - **Done when:** member Home fits in about 1.5 phone screens, no internal terms on member screens, no demo controls with presenter mode off, Progress is at most 2 screens before the tabs.
 
 - [x] Phase 2 item 1: notifications inbox (all roles, Dexie & Postgres repos, Drizzle migration, events & shell bell)
-- [ ] Phase 2: WhatsApp links, member photos, richer seed
+- [x] Phase 2 item 2: WhatsApp links & templates (communications repos, wa.me helper & templates, desk/owner actions)
+- [ ] Phase 2: member photos, richer seed
 - [ ] Phase 3: retention engine (at-risk score, nudges, freeze instead of quit, owner Retention screen)
 - [ ] Phase 4: floor slot booking, check-out, crowd meter
 - [ ] Phase 5: classes and waitlists (was in Release 2)

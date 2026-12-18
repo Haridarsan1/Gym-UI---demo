@@ -118,6 +118,7 @@ export interface BookingFacts {
   memberId: string;
   name: string;
   firstName: string;
+  phone: string;
   credits: { available: number; reserved: number };
   /** Why a session can’t be booked for this member now, in words for the desk, or nothing. */
   blocked?: string;
@@ -132,7 +133,7 @@ export async function getBookingFacts(session: Session | null, memberId: string)
   const cur = currentMembership(memberships);
   const status = cur ? effectiveStatus(cur, c.today) : undefined;
   const blocked = !cur ? "This member has no membership, so no session can be booked." : status === "frozen" ? "Their membership is frozen, so booking is paused." : status !== "active" ? `Their membership is ${status}, so no session can be booked.` : bal.available < PT_CREDIT_COST ? "They have no training sessions left. Sell a sessions pack first." : undefined;
-  return { memberId, name: member.name, firstName: member.name.split(" ")[0] ?? member.name, credits: { available: bal.available, reserved: bal.reserved }, blocked };
+  return { memberId, name: member.name, firstName: member.name.split(" ")[0] ?? member.name, phone: member.phone, credits: { available: bal.available, reserved: bal.reserved }, blocked };
 }
 
 const BookInput = z.object({ memberId: z.string().min(1), trainerId: z.string().min(1), startsAt: z.string().datetime(), roomId: z.string().min(1).optional(), key: z.string().min(8) });
